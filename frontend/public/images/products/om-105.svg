@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#20242E"/>
+      <stop offset="100%" stop-color="#0E1014"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect x="250" y="190" width="300" height="170" rx="22" fill="#181B22" stroke="#3B4252" stroke-width="6"/><circle cx="400" cy="275" r="56" fill="#0A0A0C" stroke="#FF5A1F" stroke-width="6"/><circle cx="400" cy="275" r="24" fill="#FF5A1F" fill-opacity="0.7"/>
+  <text x="400" y="510" text-anchor="middle" fill="#FFFFFF" font-family="Rajdhani, Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="2">4K DUAL DASH CAM</text>
+  <text x="400" y="542" text-anchor="middle" fill="#FF5A1F" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="3">OPTIONAL MOTORS • ELECTRONICS</text>
+</svg>

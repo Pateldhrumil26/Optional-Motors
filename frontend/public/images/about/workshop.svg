@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none">
+  <rect width="960" height="600" fill="#121419"/>
+  <circle cx="760" cy="120" r="240" fill="#FF5A1F" fill-opacity="0.14"/>
+  <rect x="70" y="90" width="820" height="420" rx="22" fill="#181B22" stroke="#2A2F3A" stroke-width="2"/>
+  <path d="M140 390 L220 280 C270 230 380 205 530 205 L700 205 C770 205 820 250 850 315 L850 390 Z" fill="#20242E" stroke="#FF5A1F" stroke-width="2.5"/>
+  <circle cx="290" cy="395" r="54" fill="#0A0A0C" stroke="#FF5A1F" stroke-width="5"/>
+  <circle cx="710" cy="395" r="54" fill="#0A0A0C" stroke="#FF5A1F" stroke-width="5"/>
+  <text x="140" y="155" fill="#FFFFFF" font-family="Rajdhani, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="3">OPTIONAL MOTORS GARAGE</text>
+  <text x="140" y="190" fill="#FF5A1F" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="2">PRECISION FITMENT &amp; QC LAB — AHMEDABAD</text>
+</svg>

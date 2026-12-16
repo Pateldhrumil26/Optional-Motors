@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#20242E"/>
+      <stop offset="100%" stop-color="#0E1014"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <path d="M270 155 H500 L535 405 H245 Z" fill="#181B22" stroke="#FF5A1F" stroke-width="5"/><path d="M300 205 H480 M290 265 H490 M280 325 H500" stroke="#3B4252" stroke-width="10" stroke-linecap="round"/>
+  <text x="400" y="510" text-anchor="middle" fill="#FFFFFF" font-family="Rajdhani, Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="2">3D TPE FLOOR MATS</text>
+  <text x="400" y="542" text-anchor="middle" fill="#FF5A1F" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="3">OPTIONAL MOTORS • INTERIOR</text>
+</svg>

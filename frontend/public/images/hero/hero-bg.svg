@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <radialGradient id="g1" cx="72%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#FF5A1F" stop-opacity="0.32"/>
+      <stop offset="60%" stop-color="#181B22" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#0A0A0C" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="carBody" x1="200" y1="500" x2="1450" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D2027"/>
+      <stop offset="50%" stop-color="#2A2F3A"/>
+      <stop offset="100%" stop-color="#14161B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#0A0A0C"/>
+  <rect width="1600" height="900" fill="url(#g1)"/>
+  <path d="M0 710 H1600" stroke="#2A2F3A" stroke-width="2"/>
+  <path d="M260 660 L340 530 C390 470 520 430 740 430 L1020 430 C1150 430 1290 490 1390 555 L1430 645 L1380 675 H310 Z" fill="url(#carBody)" stroke="#3B4252" stroke-width="3"/>
+  <path d="M510 520 L620 455 H980 L1140 520 Z" fill="#0A0A0C" stroke="#4B5563" stroke-width="2"/>
+  <ellipse cx="475" cy="670" rx="86" ry="86" fill="#0A0A0C" stroke="#3B4252" stroke-width="10"/>
+  <ellipse cx="475" cy="670" rx="46" ry="46" fill="#181B22" stroke="#FF5A1F" stroke-width="4"/>
+  <ellipse cx="1210" cy="670" rx="86" ry="86" fill="#0A0A0C" stroke="#3B4252" stroke-width="10"/>
+  <ellipse cx="1210" cy="670" rx="46" ry="46" fill="#181B22" stroke="#FF5A1F" stroke-width="4"/>
+  <path d="M1320 565 L1410 572 L1390 595 L1315 588 Z" fill="#FF5A1F"/>
+  <path d="M285 570 L330 570 L320 590 L275 590 Z" fill="#FF5A1F" opacity="0.85"/>
+</svg>

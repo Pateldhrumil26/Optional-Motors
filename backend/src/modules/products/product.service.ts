@@ -1,0 +1,105 @@
+import httpStatus from 'http-status';
+import { FilterQuery } from 'mongoose';
+import { attachDynamicPricingToProducts } from '@/modules/discounts/discount.service';
+import { IProduct, Product } from '@/modules/products/product.model';
+import { ApiError } from '@/shared/utils/ApiError';
+
+export interface ProductFilter {
+  category?: string;
+  search?: string;
+  featured?: boolean;
+}
+
+export const listProducts = async (filter: ProductFilter) => {
+  const query: FilterQuery<IProduct> = {};
+
+  if (filter.category && filter.category !== 'All') {
+    query.category = filter.category;
+  }
+
+  if (typeof filter.featured === 'boolean') {
+    query.featured = filter.featured;
+  }
+
+  if (filter.search) {
+    const escaped = filter.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(escaped, 'i');
+    query.$or = [
+      { name: regex },
+      { sku: regex },
+      { brand: regex },
+      { compatibleModels: regex },
+      { description: regex },
+      { category: regex },
+    ];
+  }
+
+  const list = await Product.find(query).sort({
+    featured: -1,
+    createdAt: -1,
+    productId: 1,
+  });
+  return attachDynamicPricingToProducts(list);
+};
+
+export const getProductById = async (id: string) => {
+  const product = await Product.findOne({ productId: id });
+  if (!product) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Product not found');
+  }
+  const [enriched] = await attachDynamicPricingToProducts([product]);
+  return enriched;
+};
+
+export const createProduct = async (payload: Partial<IProduct>) => {
+  const rawSku = (payload.sku || payload.productId || '').trim();
+  const productId = (
+    payload.productId ||
+    rawSku.toLowerCase().replace(/[^a-z0-9-_]+/g, '-')
+  ).trim();
+
+  if (!productId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Product SKU / Code is required');
+  }
+
+  const exists = await Product.findOne({ productId });
+  if (exists) {
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      `Product SKU/ID "${productId}" already exists`,
+    );
+  }
+
+  const images = (payload.images || []).map((s) => s.trim()).filter(Boolean).slice(0, 3);
+  const primaryImage = images[0] || payload.image || '/images/products/om-101.svg';
+
+  return Product.create({
+    ...payload,
+    productId,
+    sku: payload.sku || productId.toUpperCase(),
+    image: primaryImage,
+    images: images.length > 0 ? images : [primaryImage],
+  });
+};
+
+export const updateProduct = async (
+  id: string,
+  payload: Partial<IProduct>,
+) => {
+  const product = await Product.findOne({ productId: id });
+  if (!product) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Product not found');
+  }
+
+  Object.assign(product, payload);
+  await product.save();
+  return product;
+};
+
+export const deleteProduct = async (id: string) => {
+  const deleted = await Product.findOneAndDelete({ productId: id });
+  if (!deleted) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Product not found');
+  }
+  return deleted;
+};

@@ -1,0 +1,174 @@
+/* ==========================================================================
+   Global Animation & Interaction Rules
+   ========================================================================== */
+
+@keyframes om-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes om-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes om-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes om-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes om-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes om-scale-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes om-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes om-bar-grow {
+  from {
+    transform: scaleY(0.15);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes om-pulse-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 90, 31, 0);
+  }
+}
+
+.om-spinner {
+  display: inline-block;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: om-spin 0.65s linear infinite;
+}
+
+.om-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface) 25%,
+    var(--bg-surface-hover) 50%,
+    var(--bg-surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: om-shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+.om-modal-animate {
+  animation: om-scale-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.om-fade-animate {
+  animation: om-fade-in 0.22s ease-out;
+}
+
+.om-fade-up {
+  animation: om-fade-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.om-toast-animate {
+  animation: om-toast-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-content {
+  animation: om-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-badge {
+  animation: om-pulse-ring 3s ease-in-out infinite;
+}
+
+.auth-card-wrap {
+  animation: om-scale-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.portal-main > * {
+  animation: om-fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.portal-main > *:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.portal-main > *:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.bar-fill {
+  transform-origin: bottom;
+  animation: om-bar-grow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.product-card,
+.category-card,
+.review-card {
+  animation: om-fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
