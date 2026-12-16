@@ -1,6 +1,7 @@
 import { Eye, Mail, Search, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
+  ActionMenu,
   GlobalButton,
   GlobalCard,
   GlobalConfirmModal,
@@ -73,6 +74,7 @@ export function ContactMessages() {
           <strong>{r.name}</strong>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
             {r.email}
+            {r.mobile ? ` · ${r.mobile}` : ''}
           </div>
         </div>
       ),
@@ -103,24 +105,21 @@ export function ContactMessages() {
       key: 'actions',
       header: 'Actions',
       render: (r) => (
-        <div style={{ display: 'flex', gap: '0.4rem' }}>
-          <GlobalButton
-            variant="outline"
-            size="sm"
-            leftIcon={<Eye size={13} />}
-            onClick={() => setViewTarget(r)}
-          >
-            View
-          </GlobalButton>
-          <GlobalButton
-            variant="danger"
-            size="sm"
-            leftIcon={<Trash2 size={13} />}
-            onClick={() => setDeleteTarget(r)}
-          >
-            Delete
-          </GlobalButton>
-        </div>
+        <ActionMenu
+          items={[
+            {
+              label: 'View Message',
+              icon: <Eye size={14} />,
+              onClick: () => setViewTarget(r),
+            },
+            {
+              label: 'Delete',
+              icon: <Trash2 size={14} />,
+              tone: 'danger',
+              onClick: () => setDeleteTarget(r),
+            },
+          ]}
+        />
       ),
     },
   ];
@@ -162,18 +161,32 @@ export function ContactMessages() {
         {viewTarget && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <a
-                href={`mailto:${viewTarget.email}`}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                  color: 'var(--accent)',
-                  fontWeight: 600,
-                }}
-              >
-                <Mail size={15} /> {viewTarget.email}
-              </a>
+              <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <a
+                  href={`mailto:${viewTarget.email}`}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                    color: 'var(--accent)',
+                    fontWeight: 600,
+                  }}
+                >
+                  <Mail size={15} /> {viewTarget.email}
+                </a>
+                {viewTarget.mobile && (
+                  <a
+                    href={`tel:${viewTarget.mobile}`}
+                    style={{
+                      color: 'var(--text-primary)',
+                      fontWeight: 600,
+                      fontSize: '0.9rem',
+                    }}
+                  >
+                    {viewTarget.mobile}
+                  </a>
+                )}
+              </div>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 {new Date(viewTarget.createdAt).toLocaleString('en-IN')}
               </span>

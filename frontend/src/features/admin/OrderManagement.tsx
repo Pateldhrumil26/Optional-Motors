@@ -1,6 +1,7 @@
 import { Eye } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
+  ActionMenu,
   GlobalBadge,
   GlobalButton,
   GlobalCard,
@@ -212,13 +213,15 @@ export function OrderManagement() {
       key: 'actions',
       header: 'Actions',
       render: (r) => (
-        <GlobalButton
-          variant="outline"
-          size="sm"
-          onClick={() => openOrderModal(r)}
-        >
-          <Eye size={13} /> Manage
-        </GlobalButton>
+        <ActionMenu
+          items={[
+            {
+              label: 'Manage Order',
+              icon: <Eye size={14} />,
+              onClick: () => openOrderModal(r),
+            },
+          ]}
+        />
       ),
     },
   ];

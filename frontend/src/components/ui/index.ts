@@ -6,3 +6,4 @@ export * from './GlobalTable';
 export * from './GlobalNavigation';
 export * from './GlobalFeedback';
 export * from './AdminSkeletons';
+export * from './ActionMenu';

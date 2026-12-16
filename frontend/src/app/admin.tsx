@@ -10,6 +10,7 @@ import { ContactMessages } from '@/features/admin/ContactMessages';
 import { CustomerManagement } from '@/features/admin/CustomerManagement';
 import { DiscountManagement } from '@/features/admin/DiscountManagement';
 import { GenericMasterManager } from '@/features/admin/GenericMasterManager';
+import { LegalManagement } from '@/features/admin/LegalManagement';
 import { OrderManagement } from '@/features/admin/OrderManagement';
 import { ProductManagement } from '@/features/admin/ProductManagement';
 import { ReportsAnalytics } from '@/features/admin/ReportsAnalytics';
@@ -206,6 +207,16 @@ export const adminShippingRoute = createRoute({
   component: () => (
     <AdminLayout>
       <ShippingManagement />
+    </AdminLayout>
+  ),
+});
+
+export const adminLegalRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/legal',
+  component: () => (
+    <AdminLayout>
+      <LegalManagement />
     </AdminLayout>
   ),
 });

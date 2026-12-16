@@ -74,9 +74,10 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         await navigate({ to: '/' });
       }
     } catch (err) {
-      setServerError(
-        err instanceof Error ? err.message : 'Unable to sign in. Please try again.',
-      );
+      const msg =
+        err instanceof Error ? err.message : 'Unable to sign in. Please try again.';
+      setServerError(msg);
+      showToast(msg);
     } finally {
       setSubmitting(false);
     }
@@ -91,24 +92,22 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
             <p>Access your Optional Motors account, orders, or admin dashboard.</p>
           </div>
 
-          {serverError && (
+          {serverError && serverError.toLowerCase().includes('not verified') && (
             <div style={{ marginBottom: '1rem' }}>
               <GlobalAlert tone="danger" title="Sign in failed">
                 <p style={{ margin: 0 }}>{serverError}</p>
-                {serverError.toLowerCase().includes('not verified') && (
-                  <p style={{ margin: '0.4rem 0 0' }}>
-                    <Link
-                      to="/verify-otp"
-                      style={{
-                        color: 'inherit',
-                        fontWeight: 600,
-                        textDecoration: 'underline',
-                      }}
-                    >
-                      Verify your email OTP now
-                    </Link>
-                  </p>
-                )}
+                <p style={{ margin: '0.4rem 0 0' }}>
+                  <Link
+                    to="/verify-otp"
+                    style={{
+                      color: 'inherit',
+                      fontWeight: 600,
+                      textDecoration: 'underline',
+                    }}
+                  >
+                    Verify your email OTP now
+                  </Link>
+                </p>
               </GlobalAlert>
             </div>
           )}

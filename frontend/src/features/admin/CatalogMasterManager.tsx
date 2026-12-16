@@ -8,6 +8,7 @@ import {
   type FormEvent,
 } from 'react';
 import {
+  ActionMenu,
   GlobalBadge,
   GlobalButton,
   GlobalCard,
@@ -405,18 +406,21 @@ export function CatalogMasterManager() {
       key: 'actions',
       header: 'Actions',
       render: (r) => (
-        <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
-          <GlobalButton variant="outline" size="sm" onClick={() => openEdit(r)}>
-            <Pencil size={13} /> Edit
-          </GlobalButton>
-          <GlobalButton
-            variant="danger"
-            size="sm"
-            onClick={() => setDeleteTarget(r)}
-          >
-            <Trash2 size={13} />
-          </GlobalButton>
-        </div>
+        <ActionMenu
+          items={[
+            {
+              label: 'Edit',
+              icon: <Pencil size={14} />,
+              onClick: () => openEdit(r),
+            },
+            {
+              label: 'Delete',
+              icon: <Trash2 size={14} />,
+              tone: 'danger',
+              onClick: () => setDeleteTarget(r),
+            },
+          ]}
+        />
       ),
     },
   ];

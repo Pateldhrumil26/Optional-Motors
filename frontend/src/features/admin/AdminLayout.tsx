@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Moon,
   Package,
+  Scale,
   Search,
   Settings,
   ShoppingBag,
@@ -54,7 +55,10 @@ const navGroups = [
   },
   {
     label: 'System',
-    items: [{ to: '/admin/settings' as const, label: 'Settings', icon: Settings }],
+    items: [
+      { to: '/admin/legal' as const, label: 'Terms & Conditions', icon: Scale },
+      { to: '/admin/settings' as const, label: 'Settings', icon: Settings },
+    ],
   },
 ];
 
@@ -97,6 +101,7 @@ const PAGE_META: Record<string, { title: string; breadcrumb: string }> = {
   },
   '/admin/products': { title: 'Products', breadcrumb: 'Commerce • Products' },
   '/admin/discounts': { title: 'Discounts & Pricing', breadcrumb: 'Commerce • Discounts' },
+  '/admin/legal': { title: 'Terms & Conditions', breadcrumb: 'System • Terms & Conditions' },
   '/admin/settings': { title: 'Settings', breadcrumb: 'System • Settings' },
   '/admin/master/products': {
     title: 'Product Management',
@@ -275,47 +280,30 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const renderSidebarContent = () => (
     <div className="om-arc-sidebar-inner">
       <div className="om-arc-sidebar-brand">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <svg
-            viewBox="0 0 40 40"
-            width="32"
-            height="32"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' }}>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              background: '#ffffff',
+              padding: '5px 9px',
+              borderRadius: '8px',
+              border: '1px solid var(--border-color)',
+              width: 'fit-content',
+            }}
           >
-            <rect
-              x="2"
-              y="2"
-              width="36"
-              height="36"
-              rx="8"
-              fill="#18191E"
-              stroke="#FF5A1F"
-              strokeWidth="2.5"
+            <img
+              src="/images/logo.png"
+              alt="Optional Motors"
+              style={{
+                height: '28px',
+                width: 'auto',
+                display: 'block',
+                objectFit: 'contain',
+              }}
             />
-            <path
-              d="M10 24L14 14H26L30 24"
-              stroke="#FFFFFF"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="14.5" cy="25.5" r="2.5" fill="#FF5A1F" />
-            <circle cx="25.5" cy="25.5" r="2.5" fill="#FF5A1F" />
-            <path
-              d="M16 19H24"
-              stroke="#FF5A1F"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-          <div>
-            <div className="om-admin-brand-title">
-              OPTIONAL <span className="accent">MOTORS</span>
-            </div>
-            <div className="om-arc-brand-meta">ADMIN PORTAL</div>
           </div>
+          <div className="om-arc-brand-meta">ADMIN PORTAL</div>
         </div>
       </div>
 

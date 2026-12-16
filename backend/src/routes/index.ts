@@ -11,6 +11,10 @@ import {
 } from '@/modules/discounts/discount.route';
 import { healthRouter } from '@/modules/health/health.route';
 import {
+  adminLegalRouter,
+  publicLegalRouter,
+} from '@/modules/legal/legal.route';
+import {
   adminMastersRouter,
   publicMastersRouter,
 } from '@/modules/masters/master.route';
@@ -36,8 +40,10 @@ const routes: IRoute[] = [
   { path: '/admin', route: adminRouter },
   { path: '/admin/contacts', route: adminContactsRouter },
   { path: '/admin/discounts', route: adminDiscountsRouter },
+  { path: '/admin/legal', route: adminLegalRouter },
   { path: '/admin/reports', route: reportsRouter },
   { path: '/discounts', route: publicDiscountsRouter },
+  { path: '/legal', route: publicLegalRouter },
   { path: '/admin/masters', route: adminMastersRouter },
   { path: '/masters', route: publicMastersRouter },
   { path: '/products', route: productsRouter },

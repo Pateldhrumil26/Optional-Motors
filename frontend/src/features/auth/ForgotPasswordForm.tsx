@@ -53,9 +53,10 @@ export function ForgotPasswordForm() {
       setStep('otp');
       showToast('6-digit password reset OTP sent!');
     } catch (err) {
-      setServerError(
-        err instanceof Error ? err.message : 'Could not send reset OTP',
-      );
+      const msg =
+        err instanceof Error ? err.message : 'Could not send reset OTP';
+      setServerError(msg);
+      showToast(msg);
     } finally {
       setSubmitting(false);
     }
@@ -120,9 +121,10 @@ export function ForgotPasswordForm() {
       showToast('Password reset successfully! Please sign in.');
       await navigate({ to: '/login' });
     } catch (err) {
-      setServerError(
-        err instanceof Error ? err.message : 'Could not reset password',
-      );
+      const msg =
+        err instanceof Error ? err.message : 'Could not reset password';
+      setServerError(msg);
+      showToast(msg);
     } finally {
       setSubmitting(false);
     }

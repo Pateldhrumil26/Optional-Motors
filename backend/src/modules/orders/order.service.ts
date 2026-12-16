@@ -15,6 +15,7 @@ import {
   type PaymentMethod,
 } from '@/modules/orders/order.model';
 import { checkServiceability } from '@/modules/shipping/shiprocket.service';
+import { validateAndRecordCheckoutAcceptances } from '@/modules/legal/legal.service';
 import { ApiError } from '@/shared/utils/ApiError';
 
 export const FREE_SHIPPING_THRESHOLD = 2999;
@@ -27,6 +28,8 @@ export interface CreateOrderInput {
   couponCode?: string;
   idempotencyKey?: string;
   courierId?: number;
+  acceptedLegalTerms?: boolean;
+  acceptedLegalSlugs?: string[];
   userId?: string | null;
 }
 
@@ -232,6 +235,16 @@ export const createOrder = async (input: CreateOrderInput) => {
         updatedAt: new Date(),
       },
     ],
+  });
+
+  await validateAndRecordCheckoutAcceptances({
+    userId: input.userId,
+    orderId: order._id as mongoose.Types.ObjectId,
+    acceptedLegalTerms: input.acceptedLegalTerms,
+    acceptedLegalSlugs: input.acceptedLegalSlugs,
+  }).catch(async (err) => {
+    await Order.findByIdAndDelete(order._id);
+    throw err;
   });
 
   return order;

@@ -1,11 +1,13 @@
 import { ExternalLink, RefreshCw, Truck } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
+  ActionMenu,
   GlobalAlert,
   GlobalBadge,
   GlobalButton,
   GlobalCard,
   GlobalModal,
+  GlobalPageHeader,
   GlobalTable,
 } from '@/components/ui';
 import type { TableColumn } from '@/components/ui/GlobalTable';
@@ -144,43 +146,44 @@ export function ShippingManagement() {
       key: 'actions',
       header: 'Actions',
       render: (order) => (
-        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-          <GlobalButton
-            size="sm"
-            variant="secondary"
-            onClick={() => setSelectedOrder(order)}
-          >
-            Manage
-          </GlobalButton>
-          {order.shippingDetails?.labelUrl && (
-            <a
-              href={order.shippingDetails.labelUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-secondary btn-sm"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
-            >
-              Label <ExternalLink size={12} />
-            </a>
-          )}
-        </div>
+        <ActionMenu
+          items={[
+            {
+              label: 'Manage Shipment',
+              icon: <Truck size={14} />,
+              onClick: () => setSelectedOrder(order),
+            },
+            ...(order.shippingDetails?.labelUrl
+              ? [
+                  {
+                    label: 'Open Label',
+                    icon: <ExternalLink size={14} />,
+                    onClick: () =>
+                      window.open(order.shippingDetails?.labelUrl, '_blank', 'noreferrer'),
+                  },
+                ]
+              : []),
+          ]}
+        />
       ),
     },
   ];
 
   return (
     <>
-      <div className="admin-page-head">
-        <div>
-          <h1>Shiprocket Shipments</h1>
-          <p className="text-muted">
-            Create shipments, assign AWB numbers, generate labels, schedule pickups, and track deliveries.
-          </p>
-        </div>
-        <GlobalButton variant="secondary" onClick={() => void loadShipments()}>
-          <RefreshCw size={15} /> Refresh
-        </GlobalButton>
-      </div>
+      <GlobalPageHeader
+        title="Shiprocket Shipments"
+        subtitle="Create shipments, assign AWB numbers, generate labels, schedule pickups, and track deliveries."
+        actions={
+          <GlobalButton
+            variant="secondary"
+            size="sm"
+            onClick={() => void loadShipments()}
+          >
+            <RefreshCw size={14} /> Refresh
+          </GlobalButton>
+        }
+      />
 
       {error && (
         <div style={{ marginBottom: '1rem' }}>
@@ -200,31 +203,16 @@ export function ShippingManagement() {
           const count = data?.counts?.[tab.key] ?? 0;
           const active = statusFilter === tab.key;
           return (
-            <button
+            <GlobalButton
               key={tab.key}
               type="button"
+              size="sm"
+              variant={active ? 'primary' : 'outline'}
               onClick={() => setStatusFilter(tab.key)}
-              style={{
-                padding: '0.5rem 0.9rem',
-                borderRadius: '999px',
-                border: active
-                  ? '1px solid var(--accent-color)'
-                  : '1px solid var(--border-color)',
-                background: active
-                  ? 'var(--accent-color)'
-                  : 'var(--bg-card)',
-                color: active ? '#fff' : 'var(--text-primary)',
-                fontSize: '0.84rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-              }}
             >
               <Truck size={14} />
               {tab.label} ({count})
-            </button>
+            </GlobalButton>
           );
         })}
       </div>

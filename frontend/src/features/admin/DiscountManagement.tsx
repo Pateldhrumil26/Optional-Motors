@@ -16,6 +16,7 @@ import {
   type FormEvent,
 } from 'react';
 import {
+  ActionMenu,
   GlobalAlert,
   GlobalBadge,
   GlobalButton,
@@ -258,31 +259,26 @@ export function DiscountManagement() {
       key: 'actions',
       header: 'Actions',
       render: (r) => (
-        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-          <GlobalButton
-            variant="outline"
-            size="sm"
-            onClick={() => void handleToggle(r)}
-          >
-            {r.isActive ? 'Deactivate' : 'Activate'}
-          </GlobalButton>
-          <GlobalButton
-            variant="secondary"
-            size="sm"
-            leftIcon={<Pencil size={13} />}
-            onClick={() => openEdit(r)}
-          >
-            Edit
-          </GlobalButton>
-          <GlobalButton
-            variant="danger"
-            size="sm"
-            leftIcon={<Trash2 size={13} />}
-            onClick={() => setDeleteTarget(r)}
-          >
-            Delete
-          </GlobalButton>
-        </div>
+        <ActionMenu
+          items={[
+            {
+              label: r.isActive ? 'Deactivate' : 'Activate',
+              icon: <CheckCircle2 size={14} />,
+              onClick: () => void handleToggle(r),
+            },
+            {
+              label: 'Edit',
+              icon: <Pencil size={14} />,
+              onClick: () => openEdit(r),
+            },
+            {
+              label: 'Delete',
+              icon: <Trash2 size={14} />,
+              tone: 'danger',
+              onClick: () => setDeleteTarget(r),
+            },
+          ]}
+        />
       ),
     },
   ];

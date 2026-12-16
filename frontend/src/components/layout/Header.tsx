@@ -37,46 +37,26 @@ export function Header() {
     <header className="site-header" id="top">
       <div className="container header-inner">
         <Link to="/" className="brand" aria-label="Optional Motors Home">
-          <span className="brand-logo" aria-hidden="true">
-            <svg
-              viewBox="0 0 40 40"
-              width="36"
-              height="36"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <rect
-                x="2"
-                y="2"
-                width="36"
-                height="36"
-                rx="8"
-                fill="#18191E"
-                stroke="#FF5A1F"
-                strokeWidth="2.5"
-              />
-              <path
-                d="M10 24L14 14H26L30 24"
-                stroke="#FFFFFF"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="14.5" cy="25.5" r="2.5" fill="#FF5A1F" />
-              <circle cx="25.5" cy="25.5" r="2.5" fill="#FF5A1F" />
-              <path
-                d="M16 19H24"
-                stroke="#FF5A1F"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          <span className="brand-text">
-            <span className="brand-name">
-              OPTIONAL <span className="accent">MOTORS</span>
-            </span>
-            <span className="brand-tag">Performance &amp; Accessories</span>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              background: '#ffffff',
+              padding: '5px 10px',
+              borderRadius: '8px',
+              border: '1px solid var(--border-color)',
+            }}
+          >
+            <img
+              src="/images/logo.png"
+              alt="Optional Motors"
+              style={{
+                height: '30px',
+                width: 'auto',
+                display: 'block',
+                objectFit: 'contain',
+              }}
+            />
           </span>
         </Link>
 

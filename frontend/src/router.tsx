@@ -14,6 +14,7 @@ import {
   adminDashboardRoute,
   adminDiscountsRoute,
   adminIndexRoute,
+  adminLegalRoute,
   adminLoginRoute,
   adminMasterCatalogsRoute,
   adminMasterCategoriesRoute,
@@ -32,6 +33,7 @@ import { checkoutRoute } from '@/app/checkout';
 import { contactRoute } from '@/app/contact';
 import { forgotPasswordRoute } from '@/app/forgot-password';
 import { indexRoute } from '@/app/index';
+import { legalDetailRoute, legalIndexRoute } from '@/app/legal';
 import { loginRoute } from '@/app/login';
 import { paymentRoute } from '@/app/payment';
 import { productDetailRoute, productsRoute } from '@/app/products';
@@ -51,6 +53,8 @@ const routeTree = rootRoute.addChildren([
   paymentRoute,
   aboutRoute,
   contactRoute,
+  legalIndexRoute,
+  legalDetailRoute,
   loginRoute,
   registerRoute,
   verifyOtpRoute,
@@ -74,6 +78,7 @@ const routeTree = rootRoute.addChildren([
   adminProductsRoute,
   adminReportsRoute,
   adminSettingsRoute,
+  adminLegalRoute,
   adminMasterProductsRoute,
   adminMasterCategoriesRoute,
   adminMasterCatalogsRoute,

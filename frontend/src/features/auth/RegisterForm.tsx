@@ -98,11 +98,12 @@ export function RegisterForm() {
       setOtpChallenge(challenge);
       showToast('6-digit OTP sent to your Gmail!');
     } catch (err) {
-      setServerError(
+      const msg =
         err instanceof Error
           ? err.message
-          : 'Registration failed. Please check your details.',
-      );
+          : 'Registration failed. Please check your details.';
+      setServerError(msg);
+      showToast(msg);
     } finally {
       setSubmitting(false);
     }

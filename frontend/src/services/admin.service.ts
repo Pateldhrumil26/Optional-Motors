@@ -216,6 +216,7 @@ export async function deleteAdminMasterApi(
 export interface ContactMessageItem {
   id: string;
   name: string;
+  mobile?: string;
   email: string;
   message: string;
   createdAt: string;

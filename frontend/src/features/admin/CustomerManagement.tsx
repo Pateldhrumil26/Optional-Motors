@@ -1,6 +1,7 @@
 import { Ban, CheckCircle, Eye } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
+  ActionMenu,
   GlobalBadge,
   GlobalButton,
   GlobalCard,
@@ -168,31 +169,26 @@ export function CustomerManagement() {
       key: 'actions',
       header: 'Actions',
       render: (r) => (
-        <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
-          <GlobalButton
-            variant="outline"
-            size="sm"
-            onClick={() => handleOpenDetail(r.id)}
-          >
-            <Eye size={13} /> Details
-          </GlobalButton>
-          <GlobalButton
-            variant={r.accountStatus === 'active' ? 'danger' : 'success'}
-            size="sm"
-            loading={updatingId === r.id}
-            onClick={() => handleToggleStatus(r)}
-          >
-            {r.accountStatus === 'active' ? (
-              <>
-                <Ban size={13} /> Block
-              </>
-            ) : (
-              <>
-                <CheckCircle size={13} /> Unblock
-              </>
-            )}
-          </GlobalButton>
-        </div>
+        <ActionMenu
+          items={[
+            {
+              label: 'View Details',
+              icon: <Eye size={14} />,
+              onClick: () => handleOpenDetail(r.id),
+            },
+            {
+              label: r.accountStatus === 'active' ? 'Block Customer' : 'Unblock Customer',
+              icon:
+                r.accountStatus === 'active' ? (
+                  <Ban size={14} />
+                ) : (
+                  <CheckCircle size={14} />
+                ),
+              tone: r.accountStatus === 'active' ? 'danger' : 'default',
+              onClick: () => void handleToggleStatus(r),
+            },
+          ]}
+        />
       ),
     },
   ];

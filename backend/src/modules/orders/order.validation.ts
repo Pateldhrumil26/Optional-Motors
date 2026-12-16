@@ -29,6 +29,8 @@ export const createOrderSchema = {
     couponCode: z.string().trim().max(40).optional(),
     idempotencyKey: z.string().trim().min(8).max(128).optional(),
     courierId: z.number().int().positive().optional(),
+    acceptedLegalTerms: z.boolean().optional(),
+    acceptedLegalSlugs: z.array(z.string().trim()).optional(),
   }),
 };
 

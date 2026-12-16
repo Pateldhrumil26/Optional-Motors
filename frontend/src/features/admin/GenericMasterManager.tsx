@@ -1,6 +1,7 @@
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
+  ActionMenu,
   GlobalBadge,
   GlobalButton,
   GlobalCard,
@@ -199,28 +200,30 @@ export function GenericMasterManager({ type }: { type: MasterType }) {
       key: 'actions',
       header: 'Actions',
       render: (r) => (
-        <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
-          {type !== 'catalogs' && (
-            <GlobalButton
-              variant="outline"
-              size="sm"
-              onClick={() => setViewing(r)}
-              title="View details"
-            >
-              <Eye size={13} /> View
-            </GlobalButton>
-          )}
-          <GlobalButton variant="outline" size="sm" onClick={() => openEdit(r)}>
-            <Pencil size={13} /> Edit
-          </GlobalButton>
-          <GlobalButton
-            variant="danger"
-            size="sm"
-            onClick={() => setDeleteTarget(r)}
-          >
-            <Trash2 size={13} />
-          </GlobalButton>
-        </div>
+        <ActionMenu
+          items={[
+            ...(type !== 'catalogs'
+              ? [
+                  {
+                    label: 'View',
+                    icon: <Eye size={14} />,
+                    onClick: () => setViewing(r),
+                  },
+                ]
+              : []),
+            {
+              label: 'Edit',
+              icon: <Pencil size={14} />,
+              onClick: () => openEdit(r),
+            },
+            {
+              label: 'Delete',
+              icon: <Trash2 size={14} />,
+              tone: 'danger' as const,
+              onClick: () => setDeleteTarget(r),
+            },
+          ]}
+        />
       ),
     },
   ];

@@ -33,7 +33,9 @@ export const ENDPOINTS = {
   ADMIN_DISCOUNTS: '/admin/discounts',
   ADMIN_MASTERS: '/admin/masters',
   ADMIN_REPORTS: '/admin/reports',
+  ADMIN_LEGAL: '/admin/legal',
   DISCOUNTS: '/discounts',
+  LEGAL: '/legal',
   SHIPPING: '/shipping',
   MASTERS_PUBLIC: '/masters/public',
 } as const;

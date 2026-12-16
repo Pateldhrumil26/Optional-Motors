@@ -19,6 +19,10 @@ import {
   fetchRazorpayConfig,
   verifyOrderPayment,
 } from '@/services/storefront.service';
+import {
+  fetchCheckoutPoliciesApi,
+  type LegalPageItem,
+} from '@/services/legal.service';
 import { checkServiceabilityApi } from '@/services/shipping.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
@@ -69,6 +73,8 @@ export function CheckoutPageView() {
   );
   const [loadingShipping, setLoadingShipping] = useState(false);
   const [shippingError, setShippingError] = useState<string | null>(null);
+  const [checkoutPolicies, setCheckoutPolicies] = useState<LegalPageItem[]>([]);
+  const [acceptedLegalTerms, setAcceptedLegalTerms] = useState(false);
   const [idempotencyKey] = useState<string>(makeIdempotencyKey);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -120,6 +126,12 @@ export function CheckoutPageView() {
       .then((res) => setPricing(res))
       .catch(() => setPricing(null));
   }, [cart]);
+
+  useEffect(() => {
+    void fetchCheckoutPoliciesApi()
+      .then((list) => setCheckoutPolicies(list))
+      .catch(() => setCheckoutPolicies([]));
+  }, []);
 
   useEffect(() => {
     const pin = customer.pin.trim();
@@ -237,6 +249,12 @@ export function CheckoutPageView() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!validate() || cart.length === 0) return;
+    if (checkoutPolicies.length > 0 && !acceptedLegalTerms) {
+      setSubmitError(
+        'Please accept the Terms & Conditions, Privacy Policy, Return Policy, and Refund Policy to place your order.',
+      );
+      return;
+    }
 
     setSubmitting(true);
     setSubmitError(null);
@@ -254,6 +272,8 @@ export function CheckoutPageView() {
         items: cart.map((item) => ({ productId: item.id, qty: item.qty })),
         paymentMethod,
         courierId: selectedCourier?.courierCompanyId,
+        acceptedLegalTerms: true,
+        acceptedLegalSlugs: checkoutPolicies.map((p) => p.slug),
         idempotencyKey,
       });
 
@@ -499,7 +519,7 @@ export function CheckoutPageView() {
                               padding: '0.7rem 0.9rem',
                               borderRadius: '10px',
                               border: isSelected
-                                ? '1.5px solid var(--accent-color)'
+                                ? '1.5px solid var(--accent)'
                                 : '1px solid var(--border-color)',
                               background: isSelected
                                 ? 'rgba(249, 115, 22, 0.08)'
@@ -513,7 +533,7 @@ export function CheckoutPageView() {
                               <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
                                 {courier.courierName}{' '}
                                 {isRecommended && (
-                                  <span style={{ fontSize: '0.72rem', color: 'var(--accent-color)', fontWeight: 700, marginLeft: '0.35rem' }}>
+                                  <span style={{ fontSize: '0.72rem', color: 'var(--accent)', fontWeight: 700, marginLeft: '0.35rem' }}>
                                     Recommended
                                   </span>
                                 )}
@@ -569,6 +589,63 @@ export function CheckoutPageView() {
                   </div>
                 </div>
 
+                <div
+                  style={{
+                    margin: '0.75rem 0 1rem',
+                    padding: '0.85rem 1rem',
+                    borderRadius: '10px',
+                    border: '1px solid var(--border-color)',
+                    background: 'var(--bg-secondary)',
+                  }}
+                >
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '0.6rem',
+                      cursor: 'pointer',
+                      fontSize: '0.85rem',
+                      lineHeight: 1.5,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={acceptedLegalTerms}
+                      onChange={(e) => setAcceptedLegalTerms(e.target.checked)}
+                      style={{ marginTop: '0.2rem', accentColor: 'var(--accent)' }}
+                    />
+                    <span>
+                      I agree to the{' '}
+                      {(checkoutPolicies.length > 0
+                        ? checkoutPolicies
+                        : [
+                            { slug: 'terms-and-conditions', title: 'Terms & Conditions' },
+                            { slug: 'privacy-policy', title: 'Privacy Policy' },
+                            { slug: 'return-policy', title: 'Return Policy' },
+                            { slug: 'refund-policy', title: 'Refund Policy' },
+                          ]
+                      ).map((policy, idx, arr) => (
+                        <span key={policy.slug}>
+                          <Link
+                            to="/legal/$slug"
+                            params={{ slug: policy.slug }}
+                            target="_blank"
+                            style={{
+                              color: 'var(--accent)',
+                              fontWeight: 600,
+                              textDecoration: 'underline',
+                            }}
+                          >
+                            {policy.title}
+                          </Link>
+                          {idx < arr.length - 1 ? ', ' : '.'}
+                        </span>
+                      ))}
+                    </span>
+                  </label>
+                </div>
+
                 {submitError && (
                   <div style={{ marginBottom: '0.85rem' }}>
                     <GlobalAlert tone="danger">{submitError}</GlobalAlert>
@@ -580,6 +657,7 @@ export function CheckoutPageView() {
                   variant="primary"
                   size="lg"
                   fullWidth
+                  disabled={!acceptedLegalTerms}
                   loading={submitting}
                 >
                   {paymentMethod === 'RAZORPAY'

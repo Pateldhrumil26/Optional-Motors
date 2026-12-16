@@ -58,9 +58,10 @@ export function ResetPasswordForm({ initialToken = '' }: ResetPasswordFormProps)
       showToast('Password reset successfully. Please sign in.');
       await navigate({ to: '/login' });
     } catch (err) {
-      setServerError(
-        err instanceof Error ? err.message : 'Could not reset password',
-      );
+      const msg =
+        err instanceof Error ? err.message : 'Could not reset password';
+      setServerError(msg);
+      showToast(msg);
     } finally {
       setSubmitting(false);
     }

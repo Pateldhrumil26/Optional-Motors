@@ -34,8 +34,29 @@ export function Footer() {
         {/* Main 4-Column Footer Grid */}
         <div className="footer-grid">
           <div className="footer-brand-col">
-            <Link to="/" className="brand-name footer-logo">
-              OPTIONAL <span className="accent">MOTORS</span>
+            <Link
+              to="/"
+              className="footer-logo"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                background: '#ffffff',
+                padding: '6px 12px',
+                borderRadius: '8px',
+                border: '1px solid var(--border-color)',
+                width: 'fit-content',
+              }}
+            >
+              <img
+                src="/images/logo.png"
+                alt="Optional Motors"
+                style={{
+                  height: '32px',
+                  width: 'auto',
+                  display: 'block',
+                  objectFit: 'contain',
+                }}
+              />
             </Link>
             <p className="footer-tagline">
               Premium automotive accessories, high-output LED lighting, and smart
@@ -93,6 +114,14 @@ export function Footer() {
               <li>
                 <Link to="/account/addresses">Saved Addresses</Link>
               </li>
+              <li>
+                <Link
+                  to="/legal/$slug"
+                  params={{ slug: 'terms-and-conditions' }}
+                >
+                  Terms &amp; Conditions
+                </Link>
+              </li>
               {!user && (
                 <li>
                   <Link to="/login">Sign In / Register</Link>
@@ -142,8 +171,11 @@ export function Footer() {
         </div>
 
         {/* Bottom Copyright Bar */}
-        <div className="footer-bottom">
-          <p className="footer-copy">
+        <div
+          className="footer-bottom"
+          style={{ justifyContent: 'center', textAlign: 'center' }}
+        >
+          <p className="footer-copy" style={{ margin: '0 auto', textAlign: 'center' }}>
             &copy; 2026 Optional Motors. All rights reserved.
           </p>
         </div>

@@ -10,6 +10,7 @@ import { submitContactMessage } from '@/services/storefront.service';
 
 export function ContactSection() {
   const [name, setName] = useState('');
+  const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -26,11 +27,13 @@ export function ContactSection() {
     try {
       const res = await submitContactMessage({
         name: name.trim(),
+        mobile: mobile.trim(),
         email: email.trim(),
         message: message.trim(),
       });
       setFeedback({ text: res.message, type: 'success' });
       setName('');
+      setMobile('');
       setEmail('');
       setMessage('');
     } catch (err) {
@@ -98,6 +101,18 @@ export function ContactSection() {
                 placeholder="Enter your name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                required
+              />
+              <GlobalInput
+                id="contactMobile"
+                type="tel"
+                label="Mobile Number"
+                placeholder="10-digit mobile number"
+                maxLength={10}
+                value={mobile}
+                onChange={(e) =>
+                  setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))
+                }
                 required
               />
               <GlobalInput

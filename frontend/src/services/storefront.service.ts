@@ -58,6 +58,8 @@ export async function createOrder(payload: {
   couponCode?: string;
   idempotencyKey?: string;
   courierId?: number;
+  acceptedLegalTerms?: boolean;
+  acceptedLegalSlugs?: string[];
 }): Promise<CreatedOrder> {
   const res = await apiRequest<CreatedOrder>(ENDPOINTS.ORDERS, {
     method: 'POST',
@@ -96,6 +98,7 @@ export async function subscribeNewsletter(
 
 export async function submitContactMessage(payload: {
   name: string;
+  mobile: string;
   email: string;
   message: string;
 }): Promise<{ message: string }> {

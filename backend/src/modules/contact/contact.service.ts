@@ -5,11 +5,13 @@ import { ApiError } from '@/shared/utils/ApiError';
 
 export const submitContact = async (payload: {
   name: string;
+  mobile: string;
   email: string;
   message: string;
 }) => {
   return ContactMessage.create({
     name: payload.name,
+    mobile: payload.mobile,
     email: payload.email.toLowerCase(),
     message: payload.message,
   });
@@ -22,7 +24,12 @@ export const listAdminContacts = async (search?: string) => {
       search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
       'i',
     );
-    filter.$or = [{ name: regex }, { email: regex }, { message: regex }];
+    filter.$or = [
+      { name: regex },
+      { mobile: regex },
+      { email: regex },
+      { message: regex },
+    ];
   }
 
   const docs = await ContactMessage.find(filter)
@@ -32,6 +39,7 @@ export const listAdminContacts = async (search?: string) => {
   return docs.map((d) => ({
     id: String(d._id),
     name: d.name,
+    mobile: d.mobile || '',
     email: d.email,
     message: d.message,
     createdAt: (d as { createdAt?: Date }).createdAt,

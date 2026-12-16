@@ -702,18 +702,27 @@ h6,
 
 .toast {
   position: fixed;
-  bottom: var(--space-6);
-  left: 50%;
-  transform: translateX(-50%);
+  top: 1.25rem;
+  right: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 260px;
+  max-width: min(420px, calc(100vw - 2rem));
   background-color: var(--bg-surface);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--success);
   color: var(--text-primary);
-  padding: 0.75rem 1.35rem;
-  border-radius: var(--radius-pill);
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
   box-shadow: var(--shadow-card);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  z-index: var(--z-toast);
+  z-index: 9999;
+}
+
+.toast.toast-error {
+  border-left-color: var(--danger);
 }
 
 /* ==========================================================================
