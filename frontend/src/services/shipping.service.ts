@@ -40,6 +40,25 @@ export interface TrackingResponse {
   orderStatus: string;
 }
 
+export function openShippingDocumentUrl(url?: string | null): void {
+  if (!url) return;
+  if (!url.startsWith('data:')) {
+    window.open(url, '_blank', 'noreferrer');
+    return;
+  }
+  const commaIdx = url.indexOf(',');
+  const rawBody =
+    commaIdx >= 0 ? decodeURIComponent(url.slice(commaIdx + 1)) : url;
+  const isHtml = url.startsWith('data:text/html');
+  const htmlContent = isHtml
+    ? rawBody
+    : `<!doctype html><html><head><meta charset="utf-8"><title>Optional Motors Shipping Document</title><style>body{font-family:Arial,sans-serif;padding:32px;background:#f8fafc;color:#111827} .box{max-width:560px;margin:0 auto;background:#fff;border:2px solid #111827;border-radius:10px;padding:24px} pre{white-space:pre-wrap;font-family:monospace;font-size:14px;line-height:1.6;margin:0 0 18px} button{background:#ff5a1f;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer}@media print{button{display:none}}</style></head><body><div class="box"><pre>${rawBody.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre><button onclick="window.print()">Print Label</button></div></body></html>`;
+  const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+  const blobUrl = URL.createObjectURL(blob);
+  window.open(blobUrl, '_blank', 'noopener,noreferrer');
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+}
+
 export async function checkServiceabilityApi(payload: {
   deliveryPincode: string;
   paymentMethod?: PaymentMethod;

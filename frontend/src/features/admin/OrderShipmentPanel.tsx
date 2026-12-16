@@ -7,6 +7,7 @@ import {
   fetchOrderCouriersApi,
   generateLabelApi,
   generateManifestApi,
+  openShippingDocumentUrl,
   schedulePickupApi,
   trackOrderShipmentApi,
 } from '@/services/shipping.service';
@@ -295,26 +296,24 @@ export function OrderShipmentPanel({
             <RefreshCw size={14} /> Track Live
           </GlobalButton>
           {sd.labelUrl && (
-            <a
-              href={sd.labelUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-secondary btn-sm"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+            <GlobalButton
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => openShippingDocumentUrl(sd.labelUrl)}
             >
               Open Label <ExternalLink size={13} />
-            </a>
+            </GlobalButton>
           )}
           {sd.manifestUrl && (
-            <a
-              href={sd.manifestUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-secondary btn-sm"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+            <GlobalButton
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => openShippingDocumentUrl(sd.manifestUrl)}
             >
               Open Manifest <ExternalLink size={13} />
-            </a>
+            </GlobalButton>
           )}
           {sd.trackingUrl && (
             <a

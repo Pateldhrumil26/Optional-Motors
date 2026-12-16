@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { CheckCircle2, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import {
   useEffect,
   useMemo,
@@ -220,6 +220,19 @@ export function ProductManagement() {
     }
   };
 
+  const handleToggleActive = async (product: Product) => {
+    const nextState = product.inStock === false;
+    try {
+      await updateAdminProductApi(product.id, { inStock: nextState });
+      showToast(`${product.name} ${nextState ? 'activated' : 'disabled'}`);
+      await loadProducts();
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Failed to update product status',
+      );
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -291,25 +304,57 @@ export function ProductManagement() {
       },
     },
     {
+      key: 'inStock',
+      header: 'Status',
+      render: (r) => {
+        const active = r.inStock !== false;
+        return (
+          <button
+            type="button"
+            onClick={() => void handleToggleActive(r)}
+            style={{
+              background: 'none',
+              border: 'none',
+              padding: 0,
+              cursor: 'pointer',
+            }}
+            title="Click to toggle status"
+          >
+            <GlobalBadge tone={active ? 'success' : 'danger'}>
+              {active ? 'Active' : 'Disabled'}
+            </GlobalBadge>
+          </button>
+        );
+      },
+    },
+    {
       key: 'actions',
       header: 'Actions',
-      render: (r) => (
-        <ActionMenu
-          items={[
-            {
-              label: 'Edit',
-              icon: <Pencil size={14} />,
-              onClick: () => openEdit(r),
-            },
-            {
-              label: 'Delete',
-              icon: <Trash2 size={14} />,
-              tone: 'danger',
-              onClick: () => setDeleteTarget(r),
-            },
-          ]}
-        />
-      ),
+      render: (r) => {
+        const active = r.inStock !== false;
+        return (
+          <ActionMenu
+            items={[
+              {
+                label: 'Edit',
+                icon: <Pencil size={14} />,
+                onClick: () => openEdit(r),
+              },
+              {
+                label: active ? 'Disable' : 'Activate',
+                icon: <CheckCircle2 size={14} />,
+                onClick: () => void handleToggleActive(r),
+              },
+              {
+                label: 'Delete',
+                icon: <Trash2 size={14} />,
+                tone: 'danger',
+                onClick: () => setDeleteTarget(r),
+              },
+            ]}
+          />
+        );
+      },
     },
   ];
 

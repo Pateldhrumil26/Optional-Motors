@@ -13,6 +13,7 @@ import {
 import type { TableColumn } from '@/components/ui/GlobalTable';
 import {
   fetchAdminShipmentsApi,
+  openShippingDocumentUrl,
   type AdminShipmentFilterStatus,
   type AdminShipmentsResponse,
 } from '@/services/shipping.service';
@@ -159,7 +160,7 @@ export function ShippingManagement() {
                     label: 'Open Label',
                     icon: <ExternalLink size={14} />,
                     onClick: () =>
-                      window.open(order.shippingDetails?.labelUrl, '_blank', 'noreferrer'),
+                      openShippingDocumentUrl(order.shippingDetails?.labelUrl),
                   },
                 ]
               : []),

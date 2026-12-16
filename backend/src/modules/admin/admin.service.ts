@@ -544,6 +544,32 @@ export const updateAdminOrderStatus = async (
     updatedAt: new Date(),
   });
 
+  if (order.shippingDetails) {
+    const trackingLabelMap: Partial<Record<OrderStatus, string>> = {
+      Confirmed: 'Order Placed',
+      Processing: 'Shipment Created',
+      Packed: 'Ready to Ship',
+      Shipped: 'In Transit',
+      'Out for Delivery': 'Out for Delivery',
+      Delivered: 'Delivered',
+      Cancelled: 'Cancelled',
+      Returned: 'RTO / Returned',
+    };
+    const nextTrackingLabel = trackingLabelMap[payload.orderStatus];
+    if (nextTrackingLabel) {
+      order.shippingDetails.trackingStatus = nextTrackingLabel;
+      order.shippingDetails.trackingHistory = [
+        ...(order.shippingDetails.trackingHistory || []),
+        {
+          status: nextTrackingLabel,
+          activity: payload.note || `Status updated to ${payload.orderStatus} by admin`,
+          date: new Date(),
+          eventKey: `admin-${payload.orderStatus}-${Date.now()}`,
+        },
+      ];
+    }
+  }
+
   await order.save();
   return order.toJSON();
 };

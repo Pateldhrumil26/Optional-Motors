@@ -10,6 +10,10 @@ import {
 } from '@/components/ui';
 import { fetchMyAddressesApi } from '@/services/account.service';
 import {
+  fetchCheckoutPoliciesApi,
+  type LegalPageItem,
+} from '@/services/legal.service';
+import {
   createOrder,
   fetchRazorpayConfig,
   verifyOrderPayment,
@@ -57,6 +61,8 @@ export function CheckoutModal() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [checkoutPolicies, setCheckoutPolicies] = useState<LegalPageItem[]>([]);
+  const [acceptedLegalTerms, setAcceptedLegalTerms] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<CreatedOrder | null>(
     null,
   );
@@ -67,6 +73,10 @@ export function CheckoutModal() {
   useEffect(() => {
     if (!isCheckoutOpen) return;
     setIdempotencyKey(makeIdempotencyKey());
+    setAcceptedLegalTerms(false);
+    void fetchCheckoutPoliciesApi()
+      .then((list) => setCheckoutPolicies(list))
+      .catch(() => setCheckoutPolicies([]));
     if (!user) return;
 
     setCustomer((prev) => ({
@@ -159,6 +169,8 @@ export function CheckoutModal() {
         })),
         paymentMethod,
         couponCode: couponCode || undefined,
+        acceptedLegalTerms: true,
+        acceptedLegalSlugs: checkoutPolicies.map((p) => p.slug),
         idempotencyKey,
       });
 
@@ -224,9 +236,10 @@ export function CheckoutModal() {
         showToast('Order placed successfully!');
       }
     } catch (err) {
-      setSubmitError(
-        err instanceof Error ? err.message : 'Could not place order.',
-      );
+      const msg =
+        err instanceof Error ? err.message : 'Could not place order.';
+      setSubmitError(msg);
+      showToast(msg);
     } finally {
       setSubmitting(false);
     }
@@ -385,6 +398,51 @@ export function CheckoutModal() {
               </div>
             </div>
 
+            <div
+              style={{
+                margin: '0.5rem 0 0.85rem',
+                padding: '0.75rem 0.9rem',
+                borderRadius: '10px',
+                border: '1px solid var(--border-color)',
+                background: 'var(--bg-secondary)',
+              }}
+            >
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '0.55rem',
+                  cursor: 'pointer',
+                  fontSize: '0.84rem',
+                  lineHeight: 1.45,
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={acceptedLegalTerms}
+                  onChange={(e) => setAcceptedLegalTerms(e.target.checked)}
+                  style={{ marginTop: '0.2rem', accentColor: 'var(--accent)' }}
+                />
+                <span>
+                  I agree to the{' '}
+                  <Link
+                    to="/legal/$slug"
+                    params={{ slug: 'terms-and-conditions' }}
+                    target="_blank"
+                    style={{
+                      color: 'var(--accent)',
+                      fontWeight: 600,
+                      textDecoration: 'underline',
+                    }}
+                  >
+                    Terms &amp; Conditions and Policies
+                  </Link>
+                  .
+                </span>
+              </label>
+            </div>
+
             {submitError && (
               <p
                 className="form-feedback error"
@@ -399,6 +457,7 @@ export function CheckoutModal() {
               variant="primary"
               size="lg"
               fullWidth
+              disabled={!acceptedLegalTerms}
               loading={submitting}
             >
               {submitting ? 'Placing Order...' : 'Confirm & Place Order'}

@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { CheckCircle2, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import {
   useCallback,
   useEffect,
@@ -397,7 +397,7 @@ export function CatalogMasterManager() {
           title="Click to toggle status"
         >
           <GlobalBadge tone={r.isActive ? 'success' : 'danger'}>
-            {r.isActive ? 'Active' : 'Inactive'}
+            {r.isActive ? 'Active' : 'Disabled'}
           </GlobalBadge>
         </button>
       ),
@@ -412,6 +412,11 @@ export function CatalogMasterManager() {
               label: 'Edit',
               icon: <Pencil size={14} />,
               onClick: () => openEdit(r),
+            },
+            {
+              label: r.isActive ? 'Disable' : 'Activate',
+              icon: <CheckCircle2 size={14} />,
+              onClick: () => void handleToggleActive(r),
             },
             {
               label: 'Delete',

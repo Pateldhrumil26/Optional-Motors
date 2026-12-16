@@ -41,31 +41,43 @@ export function OrderDetailView({ orderId }: OrderDetailViewProps) {
         ),
       )
       .finally(() => setLoading(false));
+
+    const handleFocus = () => {
+      void fetchOrderDetailApi(orderId)
+        .then((res) => setOrder(res))
+        .catch(() => {});
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
   }, [orderId]);
 
   const handleTrackOrder = async () => {
     if (!order) return;
     setTrackingLoading(true);
     try {
-      const res = await trackOrderShipmentApi(order.id);
-      setOrder((prev) =>
-        prev
-          ? {
-              ...prev,
-              shippingDetails: {
-                ...prev.shippingDetails,
-                trackingStatus: res.trackingStatus,
-                awbCode: res.awbCode || prev.shippingDetails?.awbCode,
-                courierName: res.courierName || prev.shippingDetails?.courierName,
-                estimatedDeliveryDate:
-                  res.estimatedDeliveryDate ||
-                  prev.shippingDetails?.estimatedDeliveryDate,
-                trackingUrl: res.trackingUrl || prev.shippingDetails?.trackingUrl,
-                trackingHistory: res.trackingHistory,
-              },
-            }
-          : prev,
-      );
+      const [res, refreshed] = await Promise.all([
+        trackOrderShipmentApi(order.id),
+        fetchOrderDetailApi(orderId).catch(() => null),
+      ]);
+      setOrder((prev) => {
+        const base = refreshed || prev;
+        if (!base) return prev;
+        return {
+          ...base,
+          orderStatus: (res.orderStatus as CreatedOrder['orderStatus']) || base.orderStatus,
+          shippingDetails: {
+            ...base.shippingDetails,
+            trackingStatus: res.trackingStatus,
+            awbCode: res.awbCode || base.shippingDetails?.awbCode,
+            courierName: res.courierName || base.shippingDetails?.courierName,
+            estimatedDeliveryDate:
+              res.estimatedDeliveryDate ||
+              base.shippingDetails?.estimatedDeliveryDate,
+            trackingUrl: res.trackingUrl || base.shippingDetails?.trackingUrl,
+            trackingHistory: res.trackingHistory,
+          },
+        };
+      });
       showToast(`Shipment status: ${res.trackingStatus}`);
     } catch (err) {
       showToast(
