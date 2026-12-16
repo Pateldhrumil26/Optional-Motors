@@ -2,7 +2,8 @@ import { ArrowDown, ArrowUp, Search } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { GlobalInput } from '@/components/ui/GlobalInput';
 import { GlobalPagination } from '@/components/ui/GlobalNavigation';
-import { EmptyState, Skeleton } from '@/components/ui/GlobalFeedback';
+import { EmptyState } from '@/components/ui/GlobalFeedback';
+import { SkeletonBlock } from '@/components/ui/AdminSkeletons';
 
 export interface TableColumn<T> {
   key: keyof T | string;
@@ -127,11 +128,20 @@ export function GlobalTable<T extends object>({
           </thead>
           <tbody>
             {loading ? (
-              Array.from({ length: 4 }).map((_, idx) => (
+              Array.from({ length: 5 }).map((_, idx) => (
                 <tr key={idx}>
-                  {columns.map((col) => (
+                  {columns.map((col, cIdx) => (
                     <td key={String(col.key)}>
-                      <Skeleton height={16} />
+                      {cIdx === 0 ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                          <SkeletonBlock width="80%" height={14} tone="strong" />
+                          <SkeletonBlock width="52%" height={10} tone="muted" />
+                        </div>
+                      ) : cIdx === columns.length - 1 ? (
+                        <SkeletonBlock width={68} height={24} radius={999} tone="muted" />
+                      ) : (
+                        <SkeletonBlock width="72%" height={14} tone="muted" />
+                      )}
                     </td>
                   ))}
                 </tr>

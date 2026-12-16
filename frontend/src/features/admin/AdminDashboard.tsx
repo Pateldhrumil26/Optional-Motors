@@ -18,7 +18,7 @@ import {
   GlobalButton,
   GlobalCard,
   GlobalTable,
-  Skeleton,
+  PageSkeleton,
   type TableColumn,
 } from '@/components/ui';
 import { fetchAdminDashboardApi } from '@/services/admin.service';
@@ -139,22 +139,7 @@ export function AdminDashboard() {
   ];
 
   if (loading) {
-    return (
-      <>
-        <div className="portal-page-header">
-          <div>
-            <h1>Admin Dashboard</h1>
-            <p>Loading real-time store metrics...</p>
-          </div>
-        </div>
-        <div className="om-stat-grid">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} height="118px" />
-          ))}
-        </div>
-        <Skeleton height="260px" />
-      </>
-    );
+    return <PageSkeleton variant="table" />;
   }
 
   if (error || !data) {

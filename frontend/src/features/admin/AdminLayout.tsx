@@ -20,7 +20,12 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { GlobalBadge, GlobalButton, Spinner } from '@/components/ui';
+import {
+  GlobalBadge,
+  GlobalButton,
+  PageSkeleton,
+  SkeletonBlock,
+} from '@/components/ui';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
 
@@ -208,15 +213,43 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   if (!initialized || !user || (user.roleCode !== 1 && user.role !== 'admin')) {
     return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Spinner size={34} />
+      <div className="om-arc-app-shell">
+        <aside className="om-arc-sidebar-desktop">
+          <div className="om-arc-sidebar-inner" style={{ padding: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '1.5rem' }}>
+              <SkeletonBlock width={34} height={34} radius={8} tone="strong" />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: 1 }}>
+                <SkeletonBlock width="70%" height={14} tone="strong" />
+                <SkeletonBlock width="45%" height={10} tone="muted" />
+              </div>
+            </div>
+            <SkeletonBlock width="100%" height={36} radius={10} tone="muted" style={{ marginBottom: '1.25rem' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <SkeletonBlock key={idx} width="100%" height={36} radius={10} tone="muted" />
+              ))}
+            </div>
+          </div>
+        </aside>
+        <div className="om-arc-main-col">
+          <header className="om-arc-topbar">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+              <SkeletonBlock width={140} height={16} tone="strong" />
+              <SkeletonBlock width={190} height={11} tone="muted" />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+              <SkeletonBlock width={34} height={34} radius={8} tone="muted" />
+              <SkeletonBlock width={150} height={36} radius={999} tone="muted" />
+            </div>
+          </header>
+          <main className="om-arc-content-scroll">
+            <div className="om-admin-content">
+              <div className="portal-main">
+                <PageSkeleton variant="table" />
+              </div>
+            </div>
+          </main>
+        </div>
       </div>
     );
   }
@@ -509,7 +542,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
         <main className="om-arc-content-scroll">
           <div className="om-admin-content">
-            <div className="portal-main">{children}</div>
+            <div key={pathname} className="portal-main om-page-fade-in">
+              {children}
+            </div>
           </div>
         </main>
       </div>

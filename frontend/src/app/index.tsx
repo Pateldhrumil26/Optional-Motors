@@ -1,7 +1,6 @@
 import { createRoute } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { rootRoute } from '@/app/__root';
-import { FALLBACK_PRODUCTS, FALLBACK_REVIEWS } from '@/data/catalog';
 import { AboutSummarySection } from '@/features/home/AboutSummarySection';
 import { CatalogSection } from '@/features/home/CatalogSection';
 import { CategoriesSection } from '@/features/home/CategoriesSection';
@@ -15,8 +14,8 @@ import { fetchProducts, fetchReviews } from '@/services/storefront.service';
 import type { Product, Review } from '@/types';
 
 function HomePage() {
-  const [products, setProducts] = useState<Product[]>(FALLBACK_PRODUCTS);
-  const [reviews, setReviews] = useState<Review[]>(FALLBACK_REVIEWS);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -28,17 +27,17 @@ function HomePage() {
         }
       })
       .catch(() => {
-        // Fallback catalog remains active if backend is offline
+        if (active) setProducts([]);
       });
 
     fetchReviews()
       .then((data) => {
-        if (active && Array.isArray(data) && data.length > 0) {
+        if (active && Array.isArray(data)) {
           setReviews(data);
         }
       })
       .catch(() => {
-        // Fallback reviews remain active if backend is offline
+        if (active) setReviews([]);
       });
 
     return () => {

@@ -5,3 +5,4 @@ export * from './GlobalModal';
 export * from './GlobalTable';
 export * from './GlobalNavigation';
 export * from './GlobalFeedback';
+export * from './AdminSkeletons';
