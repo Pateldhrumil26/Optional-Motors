@@ -35,7 +35,6 @@ export const listProducts = async (filter: ProductFilter) => {
   }
 
   const list = await Product.find(query).sort({
-    featured: -1,
     createdAt: -1,
     productId: 1,
   });
@@ -52,15 +51,20 @@ export const getProductById = async (id: string) => {
 };
 
 export const createProduct = async (payload: Partial<IProduct>) => {
-  const rawSku = (payload.sku || payload.productId || '').trim();
+  let rawSku = (payload.sku || payload.productId || '').trim();
+  if (!rawSku) {
+    const count = await Product.countDocuments();
+    let seq = count + 101;
+    while (await Product.exists({ productId: `om-${seq}` })) {
+      seq += 1;
+    }
+    rawSku = `OM-${seq}`;
+  }
+
   const productId = (
     payload.productId ||
     rawSku.toLowerCase().replace(/[^a-z0-9-_]+/g, '-')
   ).trim();
-
-  if (!productId) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Product SKU / Code is required');
-  }
 
   const exists = await Product.findOne({ productId });
   if (exists) {
@@ -76,7 +80,7 @@ export const createProduct = async (payload: Partial<IProduct>) => {
   return Product.create({
     ...payload,
     productId,
-    sku: payload.sku || productId.toUpperCase(),
+    sku: payload.sku?.trim() || rawSku.toUpperCase(),
     image: primaryImage,
     images: images.length > 0 ? images : [primaryImage],
   });

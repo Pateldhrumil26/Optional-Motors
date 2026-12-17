@@ -37,27 +37,20 @@ export function Header() {
     <header className="site-header" id="top">
       <div className="container header-inner">
         <Link to="/" className="brand" aria-label="Optional Motors Home">
-          <span
+          <img
+            src={
+              theme === 'light'
+                ? '/images/logo-light.png'
+                : '/images/logo-dark.png'
+            }
+            alt="Optional Motors"
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              background: '#ffffff',
-              padding: '5px 10px',
-              borderRadius: '8px',
-              border: '1px solid var(--border-color)',
+              height: 'clamp(28px, 5vw, 36px)',
+              width: 'auto',
+              display: 'block',
+              objectFit: 'contain',
             }}
-          >
-            <img
-              src="/images/logo.png"
-              alt="Optional Motors"
-              style={{
-                height: '30px',
-                width: 'auto',
-                display: 'block',
-                objectFit: 'contain',
-              }}
-            />
-          </span>
+          />
         </Link>
 
         <nav
@@ -110,6 +103,29 @@ export function Header() {
               >
                 Contact
               </Link>
+            </li>
+            <li className="mobile-nav-only">
+              <button
+                type="button"
+                className={`nav-link${pathname === '/cart' ? ' active' : ''}`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  background: 'transparent',
+                  border: 'none',
+                  padding: '0.25rem 0',
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  setMenuOpen(false);
+                  openCart();
+                }}
+              >
+                <ShoppingCart size={17} />
+                <span>Cart</span>
+                <span className="cart-badge">{totalItems}</span>
+              </button>
             </li>
             {user ? (
               <>
@@ -189,16 +205,18 @@ export function Header() {
             {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
           </GlobalButton>
 
-          <GlobalButton
-            variant="secondary"
-            size="md"
-            onClick={openCart}
-            aria-label="Open shopping cart"
-            leftIcon={<ShoppingCart size={18} />}
-          >
-            <span className="cart-label">Cart</span>
-            <span className="cart-badge">{totalItems}</span>
-          </GlobalButton>
+          <div className="header-cart-desktop">
+            <GlobalButton
+              variant="secondary"
+              size="md"
+              onClick={openCart}
+              aria-label="Open shopping cart"
+              leftIcon={<ShoppingCart size={18} />}
+            >
+              <span className="cart-label">Cart</span>
+              <span className="cart-badge">{totalItems}</span>
+            </GlobalButton>
+          </div>
 
           {user ? (
             <div className="header-user-menu">

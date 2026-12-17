@@ -305,28 +305,22 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     <div className="om-arc-sidebar-inner">
       <div className="om-arc-sidebar-brand">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' }}>
-          <div
+          <img
+            src={
+              theme === 'light'
+                ? '/images/logo-light.png'
+                : '/images/logo-dark.png'
+            }
+            alt="Optional Motors"
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              background: '#ffffff',
-              padding: '5px 9px',
-              borderRadius: '8px',
-              border: '1px solid var(--border-color)',
-              width: 'fit-content',
+              height: '30px',
+              width: 'auto',
+              maxWidth: '100%',
+              display: 'block',
+              objectFit: 'contain',
+              alignSelf: 'flex-start',
             }}
-          >
-            <img
-              src="/images/logo.png"
-              alt="Optional Motors"
-              style={{
-                height: '28px',
-                width: 'auto',
-                display: 'block',
-                objectFit: 'contain',
-              }}
-            />
-          </div>
+          />
           <div className="om-arc-brand-meta">ADMIN PORTAL</div>
         </div>
       </div>

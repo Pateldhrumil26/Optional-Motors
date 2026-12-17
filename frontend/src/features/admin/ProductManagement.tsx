@@ -1,4 +1,4 @@
-import { CheckCircle2, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { CheckCircle2, Eye, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import {
   useEffect,
   useMemo,
@@ -63,6 +63,9 @@ export function ProductManagement() {
 
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
+  const [activeDetailImg, setActiveDetailImg] = useState(0);
 
   const categoryOptions = useMemo(() => {
     const names = masterCategories
@@ -188,9 +191,27 @@ export function ProductManagement() {
 
     setSaving(true);
     try {
+      let resolvedSku = form.sku.trim();
+      if (!resolvedSku && !editingId) {
+        const existingIds = new Set(
+          products.flatMap((p) => [
+            p.id.toLowerCase(),
+            (p.sku || '').toLowerCase(),
+          ]),
+        );
+        let seq = products.length + 101;
+        while (
+          existingIds.has(`om-${seq}`) ||
+          existingIds.has(`om-${seq}`.toLowerCase())
+        ) {
+          seq += 1;
+        }
+        resolvedSku = `OM-${seq}`;
+      }
+
       const payload = {
         name: form.name.trim(),
-        sku: form.sku.trim(),
+        ...(resolvedSku ? { sku: resolvedSku } : {}),
         category: form.category,
         brand: form.brand.trim() || undefined,
         vehicleType: form.vehicleType,
@@ -205,14 +226,21 @@ export function ProductManagement() {
       };
 
       if (editingId) {
-        await updateAdminProductApi(editingId, payload);
+        const updated = await updateAdminProductApi(editingId, payload);
+        setProducts((prev) =>
+          prev.map((p) => (p.id === editingId ? { ...p, ...updated } : p)),
+        );
+        setViewingProduct((prev) =>
+          prev && prev.id === editingId ? { ...prev, ...updated } : prev,
+        );
         showToast('Product updated');
+        setModalOpen(false);
       } else {
         await createAdminProductApi(payload);
         showToast('Product created');
+        setModalOpen(false);
+        await loadProducts();
       }
-      setModalOpen(false);
-      await loadProducts();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to save product');
     } finally {
@@ -222,11 +250,26 @@ export function ProductManagement() {
 
   const handleToggleActive = async (product: Product) => {
     const nextState = product.inStock === false;
+    setProducts((prev) =>
+      prev.map((p) => (p.id === product.id ? { ...p, inStock: nextState } : p)),
+    );
+    setViewingProduct((prev) =>
+      prev && prev.id === product.id ? { ...prev, inStock: nextState } : prev,
+    );
     try {
       await updateAdminProductApi(product.id, { inStock: nextState });
       showToast(`${product.name} ${nextState ? 'activated' : 'disabled'}`);
-      await loadProducts();
     } catch (err) {
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === product.id ? { ...p, inStock: product.inStock } : p,
+        ),
+      );
+      setViewingProduct((prev) =>
+        prev && prev.id === product.id
+          ? { ...prev, inStock: product.inStock }
+          : prev,
+      );
       showToast(
         err instanceof Error ? err.message : 'Failed to update product status',
       );
@@ -250,24 +293,41 @@ export function ProductManagement() {
     }
   };
 
+  const openDetail = (product: Product) => {
+    setViewingProduct(product);
+    setActiveDetailImg(0);
+  };
+
   const columns: TableColumn<Product>[] = [
-    {
-      key: 'sku',
-      header: 'SKU / Code',
-      render: (r) => <code>{r.sku || r.id.toUpperCase()}</code>,
-    },
     {
       key: 'name',
       header: 'Product Name',
       sortable: true,
       render: (r) => (
-        <div>
-          <strong>{r.name}</strong>
-          {r.brand && (
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-              {r.brand} • {r.vehicleType || 'Universal'}
-            </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          {r.image && (
+            <img
+              src={r.image}
+              alt={r.name}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 8,
+                objectFit: 'cover',
+                border: '1px solid var(--border-color)',
+                background: 'var(--bg-surface)',
+                flexShrink: 0,
+              }}
+            />
           )}
+          <div>
+            <strong>{r.name}</strong>
+            {(r.brand || r.vehicleType) && (
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                {[r.brand, r.vehicleType || 'Universal'].filter(Boolean).join(' • ')}
+              </div>
+            )}
+          </div>
         </div>
       ),
     },
@@ -336,6 +396,11 @@ export function ProductManagement() {
           <ActionMenu
             items={[
               {
+                label: 'View Details',
+                icon: <Eye size={14} />,
+                onClick: () => openDetail(r),
+              },
+              {
                 label: 'Edit',
                 icon: <Pencil size={14} />,
                 onClick: () => openEdit(r),
@@ -376,43 +441,285 @@ export function ProductManagement() {
           data={products}
           loading={loading}
           searchable
-          searchPlaceholder="Search by name, SKU, brand, or vehicle..."
+          searchPlaceholder="Search by name, brand, category, or vehicle..."
           pageSize={10}
+          onRowClick={openDetail}
         />
       </GlobalCard>
 
       <GlobalModal
+        open={Boolean(viewingProduct)}
+        onClose={() => setViewingProduct(null)}
+        title={viewingProduct ? viewingProduct.name : 'Product Details'}
+        subtitle={
+          viewingProduct
+            ? [viewingProduct.category, viewingProduct.brand]
+                .filter(Boolean)
+                .join(' • ')
+            : undefined
+        }
+        size="lg"
+        footer={
+          viewingProduct && (
+            <>
+              <GlobalButton
+                variant="outline"
+                onClick={() => setViewingProduct(null)}
+              >
+                Close
+              </GlobalButton>
+              <GlobalButton
+                variant="secondary"
+                onClick={() => void handleToggleActive(viewingProduct)}
+              >
+                <CheckCircle2 size={14} />{' '}
+                {viewingProduct.inStock !== false ? 'Disable' : 'Activate'}
+              </GlobalButton>
+              <GlobalButton
+                variant="primary"
+                onClick={() => {
+                  const target = viewingProduct;
+                  setViewingProduct(null);
+                  openEdit(target);
+                }}
+              >
+                <Pencil size={14} /> Edit Product
+              </GlobalButton>
+            </>
+          )
+        }
+      >
+        {viewingProduct && (() => {
+          const gallery =
+            viewingProduct.images && viewingProduct.images.length > 0
+              ? viewingProduct.images.filter(Boolean)
+              : [viewingProduct.image].filter(Boolean);
+          const currentImg = gallery[activeDetailImg] || gallery[0] || '';
+          const vActive = viewingProduct.inStock !== false;
+          const vDisc =
+            viewingProduct.discountPercent ??
+            (viewingProduct.mrp && viewingProduct.mrp > viewingProduct.price
+              ? Math.round(
+                  ((viewingProduct.mrp - viewingProduct.price) /
+                    viewingProduct.mrp) *
+                    100,
+                )
+              : 0);
+
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                  gap: '1.15rem',
+                  alignItems: 'start',
+                }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  {currentImg && (
+                    <div
+                      style={{
+                        border: '1px solid var(--border-color)',
+                        borderRadius: 'var(--radius-md)',
+                        background: 'var(--bg-surface)',
+                        padding: '0.6rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        height: 220,
+                      }}
+                    >
+                      <img
+                        src={currentImg}
+                        alt={viewingProduct.name}
+                        style={{
+                          maxHeight: '100%',
+                          maxWidth: '100%',
+                          objectFit: 'contain',
+                          borderRadius: 8,
+                        }}
+                      />
+                    </div>
+                  )}
+                  {gallery.length > 1 && (
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      {gallery.map((imgUrl, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setActiveDetailImg(idx)}
+                          style={{
+                            width: 58,
+                            height: 58,
+                            padding: 3,
+                            borderRadius: 8,
+                            border:
+                              idx === activeDetailImg
+                                ? '2px solid var(--accent)'
+                                : '1px solid var(--border-color)',
+                            background: 'var(--bg-surface)',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <img
+                            src={imgUrl}
+                            alt={`Thumbnail ${idx + 1}`}
+                            style={{
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'cover',
+                              borderRadius: 5,
+                            }}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                    <GlobalBadge tone="info">{viewingProduct.category}</GlobalBadge>
+                    <GlobalBadge tone={vActive ? 'success' : 'danger'}>
+                      {vActive ? 'Active' : 'Disabled'}
+                    </GlobalBadge>
+                    {viewingProduct.featured && (
+                      <GlobalBadge tone="accent">Featured</GlobalBadge>
+                    )}
+                  </div>
+
+                  <div
+                    style={{
+                      padding: '0.85rem 1rem',
+                      borderRadius: 'var(--radius-sm)',
+                      border: '1px solid var(--border-color)',
+                      background: 'var(--bg-surface)',
+                    }}
+                  >
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                      Selling Price
+                    </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'baseline',
+                        gap: '0.6rem',
+                        flexWrap: 'wrap',
+                        marginTop: '0.15rem',
+                      }}
+                    >
+                      <strong style={{ fontSize: '1.35rem' }}>
+                        {formatCurrency(viewingProduct.price)}
+                      </strong>
+                      {viewingProduct.mrp &&
+                        viewingProduct.mrp > viewingProduct.price && (
+                          <>
+                            <span
+                              style={{
+                                textDecoration: 'line-through',
+                                color: 'var(--text-muted)',
+                                fontSize: '0.9rem',
+                              }}
+                            >
+                              {formatCurrency(viewingProduct.mrp)}
+                            </span>
+                            <span
+                              style={{
+                                color: 'var(--success)',
+                                fontWeight: 700,
+                                fontSize: '0.85rem',
+                              }}
+                            >
+                              {vDisc}% OFF
+                            </span>
+                          </>
+                        )}
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1fr',
+                      gap: '0.75rem',
+                      fontSize: '0.86rem',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                        Brand Name
+                      </div>
+                      <strong>{viewingProduct.brand || '—'}</strong>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                        Vehicle Type
+                      </div>
+                      <strong>{viewingProduct.vehicleType || 'Universal'}</strong>
+                    </div>
+                    <div style={{ gridColumn: '1 / -1' }}>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                        Compatible Vehicle Model
+                      </div>
+                      <strong>{viewingProduct.compatibleModels || 'Universal'}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  borderTop: '1px solid var(--border-color)',
+                  paddingTop: '0.9rem',
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: '0.76rem',
+                    color: 'var(--text-muted)',
+                    marginBottom: '0.35rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  Product Description
+                </div>
+                <p
+                  style={{
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.9rem',
+                    lineHeight: 1.65,
+                    whiteSpace: 'pre-wrap',
+                  }}
+                >
+                  {viewingProduct.description}
+                </p>
+              </div>
+            </div>
+          );
+        })()}
+      </GlobalModal>
+
+      <GlobalModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingId ? `Edit Product (${editingId})` : 'Add New Product'}
+        title={editingId ? 'Edit Product' : 'Add New Product'}
         size="lg"
       >
         <form onSubmit={handleSave} className="auth-form">
-          <div className="form-row">
-            <GlobalInput
-              id="prodName"
-              label="1. Product Name"
-              required
-              placeholder="e.g., ProBeam H7 LED Headlight Kit"
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-            />
-            <GlobalInput
-              id="prodSku"
-              label="3. Product SKU / Code"
-              required
-              placeholder="e.g., OM-LED-109"
-              value={form.sku}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, sku: e.target.value.toUpperCase() }))
-              }
-            />
-          </div>
+          <GlobalInput
+            id="prodName"
+            label="1. Product Name"
+            required
+            placeholder="e.g., ProBeam H7 LED Headlight Kit"
+            value={form.name}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+          />
 
           <div className="form-row">
             <GlobalSelect
               id="prodCategory"
-              label="4. Category"
+              label="2. Category"
               value={form.category}
               onChange={(e) =>
                 setForm((f) => ({ ...f, category: e.target.value }))
@@ -421,7 +728,7 @@ export function ProductManagement() {
             />
             <GlobalInput
               id="prodBrand"
-              label="5. Brand Name"
+              label="3. Brand Name"
               placeholder="e.g., Optional Motors OEM+"
               value={form.brand}
               onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))}
@@ -431,7 +738,7 @@ export function ProductManagement() {
           <div className="form-row">
             <GlobalSelect
               id="prodVehicleType"
-              label="6. Vehicle Type"
+              label="4. Vehicle Type"
               value={form.vehicleType}
               onChange={(e) =>
                 setForm((f) => ({
@@ -443,7 +750,7 @@ export function ProductManagement() {
             />
             <GlobalInput
               id="prodModels"
-              label="7. Compatible Vehicle Model"
+              label="5. Compatible Vehicle Model"
               placeholder="e.g., Swift, Creta, Nexon / Universal"
               value={form.compatibleModels}
               onChange={(e) =>
@@ -456,7 +763,7 @@ export function ProductManagement() {
             <GlobalInput
               id="prodMrp"
               type="number"
-              label="9. MRP / Regular Price (₹)"
+              label="6. MRP / Regular Price (₹)"
               placeholder="e.g., 3999"
               value={form.mrp}
               onChange={(e) => setForm((f) => ({ ...f, mrp: e.target.value }))}
@@ -464,7 +771,7 @@ export function ProductManagement() {
             <GlobalInput
               id="prodPrice"
               type="number"
-              label="10. Selling Price (₹)"
+              label="7. Selling Price (₹)"
               required
               placeholder="e.g., 2999"
               value={form.price}
@@ -484,7 +791,7 @@ export function ProductManagement() {
               className="field-label"
               style={{ display: 'block', marginBottom: '0.45rem' }}
             >
-              2. Product Images (Up to 3 Images) *
+              8. Product Images (Up to 3 Images) *
             </label>
             <div className="form-row form-row-3">
               {([0, 1, 2] as const).map((idx) => (
@@ -596,7 +903,7 @@ export function ProductManagement() {
 
           <GlobalTextarea
             id="prodDesc"
-            label="8. Product Description"
+            label="9. Product Description"
             required
             rows={3}
             value={form.description}

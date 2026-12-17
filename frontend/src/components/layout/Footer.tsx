@@ -21,6 +21,7 @@ const SHOP_CATEGORIES: Array<{ label: string; category: CategoryFilter }> = [
 
 export function Footer() {
   const setActiveCategory = useStorefrontStore((s) => s.setActiveCategory);
+  const theme = useStorefrontStore((s) => s.theme);
   const user = useAuthStore((s) => s.user);
 
   const handleCategoryClick = (category: CategoryFilter) => {
@@ -37,21 +38,22 @@ export function Footer() {
             <Link
               to="/"
               className="footer-logo"
+              aria-label="Optional Motors Home"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                background: '#ffffff',
-                padding: '6px 12px',
-                borderRadius: '8px',
-                border: '1px solid var(--border-color)',
                 width: 'fit-content',
               }}
             >
               <img
-                src="/images/logo.png"
+                src={
+                  theme === 'light'
+                    ? '/images/logo-light.png'
+                    : '/images/logo-dark.png'
+                }
                 alt="Optional Motors"
                 style={{
-                  height: '32px',
+                  height: '36px',
                   width: 'auto',
                   display: 'block',
                   objectFit: 'contain',

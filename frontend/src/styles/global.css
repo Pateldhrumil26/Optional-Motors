@@ -816,6 +816,11 @@ h6,
   gap: 0.65rem;
 }
 
+.header-cart-desktop {
+  display: inline-flex;
+  align-items: center;
+}
+
 .cart-badge {
   display: inline-flex;
   align-items: center;
@@ -1815,7 +1820,8 @@ h6,
     display: inline-flex;
   }
 
-  .header-user-menu {
+  .header-user-menu,
+  .header-cart-desktop {
     display: none;
   }
 
