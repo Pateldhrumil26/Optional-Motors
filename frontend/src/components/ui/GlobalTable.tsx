@@ -20,6 +20,7 @@ export interface GlobalTableProps<T extends object> {
   pageSize?: number;
   loading?: boolean;
   emptyMessage?: string;
+  onRowClick?: (row: T) => void;
 }
 
 export function GlobalTable<T extends object>({
@@ -30,6 +31,7 @@ export function GlobalTable<T extends object>({
   pageSize = 10,
   loading = false,
   emptyMessage = 'No records found.',
+  onRowClick,
 }: GlobalTableProps<T>) {
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<string | null>(null);
@@ -154,7 +156,25 @@ export function GlobalTable<T extends object>({
               </tr>
             ) : (
               rows.map((row, idx) => (
-                <tr key={idx}>
+                <tr
+                  key={idx}
+                  onClick={
+                    onRowClick
+                      ? (e) => {
+                          const target = e.target as HTMLElement | null;
+                          if (
+                            target?.closest(
+                              'button, a, input, select, textarea, [role="menu"]',
+                            )
+                          ) {
+                            return;
+                          }
+                          onRowClick(row);
+                        }
+                      : undefined
+                  }
+                  style={onRowClick ? { cursor: 'pointer' } : undefined}
+                >
                   {columns.map((col) => (
                     <td key={String(col.key)}>
                       {col.render

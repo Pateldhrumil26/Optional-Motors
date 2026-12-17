@@ -129,6 +129,7 @@ export const getPublicSiteMasters = async () => {
     categories: [],
     catalogs: [],
     'vehicle-types': [],
+    'shipping-charges': [],
   };
 
   for (const doc of allActive) {

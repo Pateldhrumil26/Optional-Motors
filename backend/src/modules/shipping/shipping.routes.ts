@@ -26,6 +26,9 @@ const serviceabilitySchema = {
 
 export const shippingRouter = Router();
 
+// Public PIN code city/state auto-fill
+shippingRouter.get('/pincode/:pin', shippingController.lookupPincode);
+
 // Public / Checkout rate calculation
 shippingRouter.post(
   '/serviceability',

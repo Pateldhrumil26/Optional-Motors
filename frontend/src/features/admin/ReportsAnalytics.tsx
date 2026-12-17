@@ -23,6 +23,7 @@ import {
   GlobalBadge,
   GlobalButton,
   GlobalCard,
+  GlobalDatePicker,
   GlobalInput,
   GlobalModal,
   GlobalPageHeader,
@@ -633,20 +634,18 @@ export function ReportsAnalytics() {
                 maxWidth: '460px',
               }}
             >
-              <GlobalInput
-                type="date"
+              <GlobalDatePicker
                 label="Start Date"
                 value={filters.startDate || ''}
-                onChange={(e) =>
-                  setFilters((f) => ({ ...f, startDate: e.target.value }))
+                onChange={(val) =>
+                  setFilters((f) => ({ ...f, startDate: val }))
                 }
               />
-              <GlobalInput
-                type="date"
+              <GlobalDatePicker
                 label="End Date"
                 value={filters.endDate || ''}
-                onChange={(e) =>
-                  setFilters((f) => ({ ...f, endDate: e.target.value }))
+                onChange={(val) =>
+                  setFilters((f) => ({ ...f, endDate: val }))
                 }
               />
             </div>

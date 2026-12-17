@@ -27,6 +27,11 @@ export function CartPageView() {
   const removeFromCart = useStorefrontStore((s) => s.removeFromCart);
   const clearCart = useStorefrontStore((s) => s.clearCart);
 
+  const siteMasters = useStorefrontStore((s) => s.siteMasters);
+  const hasZoneCharges = Boolean(
+    siteMasters?.['shipping-charges']?.some((m) => m.isActive),
+  );
+
   const [pricing, setPricing] = useState<CartPricingResponse | null>(null);
   const [offers, setOffers] = useState<PublicOfferItem[]>([]);
 
@@ -223,7 +228,11 @@ export function CartPageView() {
                 <div className="total-row">
                   <span>Shipping</span>
                   <span>
-                    {shipping === 0 ? 'Free' : formatCurrency(shipping)}
+                    {hasZoneCharges
+                      ? 'Calculated at checkout'
+                      : shipping === 0
+                        ? 'Free'
+                        : formatCurrency(shipping)}
                   </span>
                 </div>
                 <div className="total-row grand-total">

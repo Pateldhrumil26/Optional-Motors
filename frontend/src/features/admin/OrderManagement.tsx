@@ -5,6 +5,7 @@ import {
   GlobalBadge,
   GlobalButton,
   GlobalCard,
+  GlobalDatePicker,
   GlobalInput,
   GlobalModal,
   GlobalPagination,
@@ -19,7 +20,6 @@ import {
 import { useStorefrontStore } from '@/store/useStorefrontStore';
 import type { CreatedOrder, OrderStatus, PaymentStatus } from '@/types';
 import { formatCurrency } from '@/utils/format';
-import { OrderShipmentPanel } from './OrderShipmentPanel';
 
 const ORDER_STATUS_OPTIONS: OrderStatus[] = [
   'Pending',
@@ -114,7 +114,6 @@ export function OrderManagement() {
     try {
       const updated = await updateAdminOrderStatusApi(selectedOrder.id, {
         orderStatus: nextOrderStatus,
-        paymentStatus: nextPaymentStatus,
         note: statusNote.trim() || undefined,
       });
       setSelectedOrder(updated);
@@ -295,26 +294,24 @@ export function OrderManagement() {
               ]}
             />
           </div>
-          <div style={{ minWidth: '145px' }}>
-            <GlobalInput
+          <div style={{ minWidth: '155px' }}>
+            <GlobalDatePicker
               id="dateFrom"
-              type="date"
               label="From Date"
               value={dateFrom}
-              onChange={(e) => {
-                setDateFrom(e.target.value);
+              onChange={(val) => {
+                setDateFrom(val);
                 setPage(1);
               }}
             />
           </div>
-          <div style={{ minWidth: '145px' }}>
-            <GlobalInput
+          <div style={{ minWidth: '155px' }}>
+            <GlobalDatePicker
               id="dateTo"
-              type="date"
               label="To Date"
               value={dateTo}
-              onChange={(e) => {
-                setDateTo(e.target.value);
+              onChange={(val) => {
+                setDateTo(val);
                 setPage(1);
               }}
             />
@@ -326,6 +323,7 @@ export function OrderManagement() {
           data={orders}
           searchable={false}
           loading={loading}
+          onRowClick={openOrderModal}
           emptyMessage="No orders match filters. Adjust your filters to view matching orders."
         />
 
@@ -372,6 +370,20 @@ export function OrderManagement() {
                   <strong>{selectedOrder.paymentMethod}</strong>
                 </div>
                 <div className="summary-row">
+                  <span>Payment Status</span>
+                  <GlobalBadge
+                    tone={
+                      selectedOrder.paymentStatus === 'Paid'
+                        ? 'success'
+                        : selectedOrder.paymentStatus === 'Failed'
+                          ? 'danger'
+                          : 'warning'
+                    }
+                  >
+                    {selectedOrder.paymentStatus}
+                  </GlobalBadge>
+                </div>
+                <div className="summary-row">
                   <span>Subtotal</span>
                   <span>{formatCurrency(selectedOrder.subtotal)}</span>
                 </div>
@@ -402,33 +414,19 @@ export function OrderManagement() {
                 gap: '0.9rem',
               }}
             >
-              <h4>Update Order &amp; Payment Status</h4>
-              <div className="form-row">
-                <GlobalSelect
-                  id="updateOrderStatus"
-                  label="Order Status"
-                  value={nextOrderStatus}
-                  onChange={(e) =>
-                    setNextOrderStatus(e.target.value as OrderStatus)
-                  }
-                  options={ORDER_STATUS_OPTIONS.map((s) => ({
-                    value: s,
-                    label: s,
-                  }))}
-                />
-                <GlobalSelect
-                  id="updatePaymentStatus"
-                  label="Payment Status"
-                  value={nextPaymentStatus}
-                  onChange={(e) =>
-                    setNextPaymentStatus(e.target.value as PaymentStatus)
-                  }
-                  options={PAYMENT_STATUS_OPTIONS.map((s) => ({
-                    value: s,
-                    label: s,
-                  }))}
-                />
-              </div>
+              <h4>Update Order Status</h4>
+              <GlobalSelect
+                id="updateOrderStatus"
+                label="Order Status"
+                value={nextOrderStatus}
+                onChange={(e) =>
+                  setNextOrderStatus(e.target.value as OrderStatus)
+                }
+                options={ORDER_STATUS_OPTIONS.map((s) => ({
+                  value: s,
+                  label: s,
+                }))}
+              />
               <GlobalInput
                 id="statusNote"
                 label="Status Note (Optional)"
@@ -442,16 +440,6 @@ export function OrderManagement() {
                 </GlobalButton>
               </div>
             </form>
-
-            <OrderShipmentPanel
-              order={selectedOrder}
-              onOrderUpdated={(updated) => {
-                setSelectedOrder(updated);
-                setOrders((prev) =>
-                  prev.map((o) => (o.id === updated.id ? updated : o)),
-                );
-              }}
-            />
 
             <div>
               <h4 style={{ marginBottom: '0.5rem' }}>Items</h4>

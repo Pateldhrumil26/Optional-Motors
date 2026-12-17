@@ -21,6 +21,10 @@ export function CartDrawer() {
   const removeFromCart = useStorefrontStore((s) => s.removeFromCart);
   const openCheckout = useStorefrontStore((s) => s.openCheckout);
   const showToast = useStorefrontStore((s) => s.showToast);
+  const siteMasters = useStorefrontStore((s) => s.siteMasters);
+  const hasZoneCharges = Boolean(
+    siteMasters?.['shipping-charges']?.some((m) => m.isActive),
+  );
 
   const [pricing, setPricing] = useState<CartPricingResponse | null>(null);
   const [offers, setOffers] = useState<PublicOfferItem[]>([]);
@@ -197,9 +201,11 @@ export function CartDrawer() {
             <div className="total-row">
               <span>Shipping</span>
               <span>
-                {shipping === 0 && subtotal > 0
-                  ? 'Free'
-                  : formatCurrency(shipping)}
+                {hasZoneCharges
+                  ? 'Calculated at checkout'
+                  : shipping === 0 && subtotal > 0
+                    ? 'Free'
+                    : formatCurrency(shipping)}
               </span>
             </div>
             <div className="total-row grand-total">

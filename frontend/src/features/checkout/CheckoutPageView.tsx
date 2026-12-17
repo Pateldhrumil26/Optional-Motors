@@ -23,7 +23,10 @@ import {
   fetchCheckoutPoliciesApi,
   type LegalPageItem,
 } from '@/services/legal.service';
-import { checkServiceabilityApi } from '@/services/shipping.service';
+import {
+  checkServiceabilityApi,
+  lookupPincodeApi,
+} from '@/services/shipping.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
 import type {
@@ -61,6 +64,7 @@ export function CheckoutPageView() {
   const cart = useStorefrontStore((s) => s.cart);
   const clearCart = useStorefrontStore((s) => s.clearCart);
   const showToast = useStorefrontStore((s) => s.showToast);
+  const siteMasters = useStorefrontStore((s) => s.siteMasters);
 
   const [customer, setCustomer] = useState<OrderCustomer>(INITIAL_CUSTOMER);
   const [savedAddresses, setSavedAddresses] = useState<CustomerAddress[]>([]);
@@ -146,6 +150,17 @@ export function CheckoutPageView() {
     setLoadingShipping(true);
     setShippingError(null);
 
+    void lookupPincodeApi(pin)
+      .then((info) => {
+        if (cancelled || !info.found) return;
+        setCustomer((prev) => ({
+          ...prev,
+          city: info.city || prev.city,
+          state: info.state || prev.state,
+        }));
+      })
+      .catch(() => {});
+
     void checkServiceabilityApi({
       deliveryPincode: pin,
       paymentMethod,
@@ -203,14 +218,37 @@ export function CheckoutPageView() {
     ) ||
     serviceability?.recommendedCourier ||
     null;
-  const shipping = selectedCourier
-    ? Math.round(selectedCourier.rate)
-    : pricing
-      ? pricing.shipping
-      : fallback.shipping;
+  const isGujaratZone =
+    customer.state.trim().toLowerCase().includes('gujarat') ||
+    /^3[6-9]\d{4}$/.test(customer.pin.trim());
+  const hasLocationInput =
+    /^\d{6}$/.test(customer.pin.trim()) || customer.state.trim().length >= 2;
+  const masterZoneCharges = siteMasters?.['shipping-charges'] || [];
+  const activeZoneCharge = hasLocationInput
+    ? masterZoneCharges.find(
+        (m) =>
+          m.isActive &&
+          m.data?.zone === (isGujaratZone ? 'gujarat' : 'out_of_state'),
+      ) || null
+    : null;
+  const masterShippingAmount =
+    activeZoneCharge && typeof activeZoneCharge.data?.charge === 'number'
+      ? Math.round(activeZoneCharge.data.charge)
+      : null;
+
+  const shipping =
+    masterShippingAmount !== null
+      ? masterShippingAmount
+      : !hasLocationInput && masterZoneCharges.some((m) => m.isActive)
+        ? null
+        : selectedCourier
+          ? Math.round(selectedCourier.rate)
+          : pricing
+            ? pricing.shipping
+            : fallback.shipping;
   const total = Math.max(
     0,
-    (pricing ? pricing.subtotalAfterDiscount : subtotal) + shipping,
+    (pricing ? pricing.subtotalAfterDiscount : subtotal) + (shipping ?? 0),
   );
 
   const applySavedAddress = (addr: CustomerAddress) => {
@@ -693,15 +731,23 @@ export function CheckoutPageView() {
                 <div className="total-row">
                   <span>Shipping</span>
                   <span>
-                    {shipping === 0 ? 'Free' : formatCurrency(shipping)}
+                    {shipping === null
+                      ? 'Enter PIN to calculate'
+                      : shipping === 0
+                        ? 'Free'
+                        : formatCurrency(shipping)}
                   </span>
                 </div>
-                {selectedCourier && (
+                {activeZoneCharge ? (
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '-0.25rem', marginBottom: '0.35rem' }}>
+                    {activeZoneCharge.title} ({isGujaratZone ? 'Gujarat' : 'Out of State'})
+                  </div>
+                ) : selectedCourier ? (
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '-0.25rem', marginBottom: '0.35rem' }}>
                     Via {selectedCourier.courierName}
                     {selectedCourier.etd ? ` · Est. ${selectedCourier.etd}` : ''}
                   </div>
-                )}
+                ) : null}
                 <div className="total-row grand-total">
                   <span>Total Amount</span>
                   <span>{formatCurrency(total)}</span>

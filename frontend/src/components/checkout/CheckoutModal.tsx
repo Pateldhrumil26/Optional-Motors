@@ -9,10 +9,8 @@ import {
   GlobalModal,
 } from '@/components/ui';
 import { fetchMyAddressesApi } from '@/services/account.service';
-import {
-  fetchCheckoutPoliciesApi,
-  type LegalPageItem,
-} from '@/services/legal.service';
+import { fetchCheckoutPoliciesApi, type LegalPageItem } from '@/services/legal.service';
+import { lookupPincodeApi } from '@/services/shipping.service';
 import {
   createOrder,
   fetchRazorpayConfig,
@@ -52,6 +50,7 @@ export function CheckoutModal() {
   const clearCart = useStorefrontStore((s) => s.clearCart);
   const couponCode = useStorefrontStore((s) => s.couponCode);
   const showToast = useStorefrontStore((s) => s.showToast);
+  const siteMasters = useStorefrontStore((s) => s.siteMasters);
 
   const user = useAuthStore((s) => s.user);
 
@@ -68,7 +67,47 @@ export function CheckoutModal() {
   );
 
   const activeItems = checkoutOverride || cart;
-  const { subtotal, shipping, total } = calculateTotals(activeItems);
+  const baseTotals = calculateTotals(activeItems);
+  const subtotal = baseTotals.subtotal;
+  const isGujaratZone =
+    customer.state.trim().toLowerCase().includes('gujarat') ||
+    /^3[6-9]\d{4}$/.test(customer.pin.trim());
+  const hasLocationInput =
+    /^\d{6}$/.test(customer.pin.trim()) || customer.state.trim().length >= 2;
+  const masterZoneCharges = siteMasters?.['shipping-charges'] || [];
+  const activeZoneCharge = hasLocationInput
+    ? masterZoneCharges.find(
+        (m) =>
+          m.isActive &&
+          m.data?.zone === (isGujaratZone ? 'gujarat' : 'out_of_state'),
+      ) || null
+    : null;
+  const shipping =
+    activeZoneCharge && typeof activeZoneCharge.data?.charge === 'number'
+      ? Math.round(activeZoneCharge.data.charge)
+      : !hasLocationInput && masterZoneCharges.some((m) => m.isActive)
+        ? null
+        : baseTotals.shipping;
+  const total = Math.max(0, subtotal + (shipping ?? 0));
+
+  useEffect(() => {
+    const pin = customer.pin.trim();
+    if (!/^\d{6}$/.test(pin)) return;
+    let cancelled = false;
+    void lookupPincodeApi(pin)
+      .then((info) => {
+        if (cancelled || !info.found) return;
+        setCustomer((prev) => ({
+          ...prev,
+          city: info.city || prev.city,
+          state: info.state || prev.state,
+        }));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [customer.pin]);
 
   useEffect(() => {
     if (!isCheckoutOpen) return;
@@ -484,9 +523,18 @@ export function CheckoutModal() {
               <div className="total-row">
                 <span>Shipping</span>
                 <span>
-                  {shipping === 0 ? 'Free' : formatCurrency(shipping)}
+                  {shipping === null
+                    ? 'Enter PIN to calculate'
+                    : shipping === 0
+                      ? 'Free'
+                      : formatCurrency(shipping)}
                 </span>
               </div>
+              {activeZoneCharge && (
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '-0.2rem', marginBottom: '0.3rem' }}>
+                  {activeZoneCharge.title} ({isGujaratZone ? 'Gujarat' : 'Out of State'})
+                </div>
+              )}
               <div className="total-row grand-total">
                 <span>Total Amount</span>
                 <span>{formatCurrency(total)}</span>

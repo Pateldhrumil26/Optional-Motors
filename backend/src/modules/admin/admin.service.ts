@@ -527,9 +527,7 @@ export const updateAdminOrderStatus = async (
   order.orderStatus = payload.orderStatus;
   order.status = payload.orderStatus;
 
-  if (payload.paymentStatus) {
-    order.paymentStatus = payload.paymentStatus;
-  } else if (
+  if (
     payload.orderStatus === 'Delivered' &&
     order.paymentMethod === 'COD' &&
     order.paymentStatus === 'Pending'

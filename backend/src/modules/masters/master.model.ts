@@ -1,6 +1,11 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
-export const MASTER_TYPES = ['categories', 'catalogs', 'vehicle-types'] as const;
+export const MASTER_TYPES = [
+  'categories',
+  'catalogs',
+  'vehicle-types',
+  'shipping-charges',
+] as const;
 
 export type MasterType = (typeof MASTER_TYPES)[number];
 

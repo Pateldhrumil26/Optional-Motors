@@ -53,6 +53,13 @@ export const MASTER_CONFIGS: Record<MasterType, MasterConfig> = {
     itemLabel: 'Vehicle Type',
     titleLabel: 'Vehicle Type Name',
   },
+  'shipping-charges': {
+    type: 'shipping-charges',
+    heading: 'Shipment Charges',
+    description: 'Configure shipping charges for Gujarat and Out of State.',
+    itemLabel: 'Charge',
+    titleLabel: 'Charge Name',
+  },
 };
 
 export function GenericMasterManager({ type }: { type: MasterType }) {

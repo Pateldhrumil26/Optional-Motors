@@ -59,6 +59,21 @@ export function openShippingDocumentUrl(url?: string | null): void {
   setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
 }
 
+export async function lookupPincodeApi(pin: string): Promise<{
+  pin: string;
+  city: string;
+  state: string;
+  found: boolean;
+}> {
+  const res = await apiRequest<{
+    pin: string;
+    city: string;
+    state: string;
+    found: boolean;
+  }>(`${ENDPOINTS.SHIPPING}/pincode/${encodeURIComponent(pin)}`);
+  return res.data;
+}
+
 export async function checkServiceabilityApi(payload: {
   deliveryPincode: string;
   paymentMethod?: PaymentMethod;

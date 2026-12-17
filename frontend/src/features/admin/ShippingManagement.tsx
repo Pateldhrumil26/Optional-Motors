@@ -224,6 +224,7 @@ export function ShippingManagement() {
           data={data?.items ?? []}
           loading={loading}
           searchable
+          onRowClick={setSelectedOrder}
           searchPlaceholder="Search by order #, customer, city, AWB, courier..."
           emptyMessage="No shipments match the selected status."
         />

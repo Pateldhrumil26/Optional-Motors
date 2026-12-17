@@ -50,13 +50,11 @@ const navGroups = [
       { to: '/admin/orders' as const, label: 'Orders', icon: ShoppingBag },
       { to: '/admin/shipping' as const, label: 'Shipping', icon: Truck },
       { to: '/admin/products' as const, label: 'Products', icon: Package },
-      { to: '/admin/discounts' as const, label: 'Discounts', icon: Tag },
     ],
   },
   {
     label: 'System',
     items: [
-      { to: '/admin/legal' as const, label: 'Terms & Conditions', icon: Scale },
       { to: '/admin/settings' as const, label: 'Settings', icon: Settings },
     ],
   },
@@ -79,6 +77,21 @@ const masterDirectItems = [
     label: 'Catalog Master',
     icon: BookOpen,
   },
+  {
+    to: '/admin/master/shipping-charges' as const,
+    label: 'Shipment Charges',
+    icon: Truck,
+  },
+  {
+    to: '/admin/discounts' as const,
+    label: 'Discounts & Pricing',
+    icon: Tag,
+  },
+  {
+    to: '/admin/legal' as const,
+    label: 'Terms & Conditions',
+    icon: Scale,
+  },
 ];
 
 const PRODUCT_MASTER_PATHS = new Set<string>([
@@ -100,8 +113,8 @@ const PAGE_META: Record<string, { title: string; breadcrumb: string }> = {
     breadcrumb: 'Commerce • Shipping',
   },
   '/admin/products': { title: 'Products', breadcrumb: 'Commerce • Products' },
-  '/admin/discounts': { title: 'Discounts & Pricing', breadcrumb: 'Commerce • Discounts' },
-  '/admin/legal': { title: 'Terms & Conditions', breadcrumb: 'System • Terms & Conditions' },
+  '/admin/discounts': { title: 'Discounts & Pricing', breadcrumb: 'Master • Discounts & Pricing' },
+  '/admin/legal': { title: 'Terms & Conditions', breadcrumb: 'Master • Terms & Conditions' },
   '/admin/settings': { title: 'Settings', breadcrumb: 'System • Settings' },
   '/admin/master/products': {
     title: 'Product Management',
@@ -114,6 +127,10 @@ const PAGE_META: Record<string, { title: string; breadcrumb: string }> = {
   '/admin/master/catalogs': {
     title: 'Catalog Master',
     breadcrumb: 'Master • Catalog Master',
+  },
+  '/admin/master/shipping-charges': {
+    title: 'Shipment Charges',
+    breadcrumb: 'Master • Shipment Charges',
   },
   '/admin/master/vehicle-types': {
     title: 'Vehicle Type Master',
@@ -134,15 +151,22 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [masterOpen, setMasterOpen] = useState(() =>
-    pathname.startsWith('/admin/master'),
+  const [masterOpen, setMasterOpen] = useState(
+    () =>
+      pathname.startsWith('/admin/master') ||
+      pathname === '/admin/legal' ||
+      pathname === '/admin/discounts',
   );
   const [productMasterOpen, setProductMasterOpen] = useState(() =>
     PRODUCT_MASTER_PATHS.has(pathname),
   );
 
   useEffect(() => {
-    if (pathname.startsWith('/admin/master')) {
+    if (
+      pathname.startsWith('/admin/master') ||
+      pathname === '/admin/legal' ||
+      pathname === '/admin/discounts'
+    ) {
       setMasterOpen(true);
     }
     if (PRODUCT_MASTER_PATHS.has(pathname)) {

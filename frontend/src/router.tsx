@@ -19,6 +19,7 @@ import {
   adminMasterCatalogsRoute,
   adminMasterCategoriesRoute,
   adminMasterProductsRoute,
+  adminMasterShippingChargesRoute,
   adminMasterVehicleTypesRoute,
   adminOrdersRoute,
   adminProductsRoute,
@@ -82,6 +83,7 @@ const routeTree = rootRoute.addChildren([
   adminMasterProductsRoute,
   adminMasterCategoriesRoute,
   adminMasterCatalogsRoute,
+  adminMasterShippingChargesRoute,
   adminMasterVehicleTypesRoute,
 ]);
 

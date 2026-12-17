@@ -14,6 +14,7 @@ import { LegalManagement } from '@/features/admin/LegalManagement';
 import { OrderManagement } from '@/features/admin/OrderManagement';
 import { ProductManagement } from '@/features/admin/ProductManagement';
 import { ReportsAnalytics } from '@/features/admin/ReportsAnalytics';
+import { ShippingChargeMaster } from '@/features/admin/ShippingChargeMaster';
 import { ShippingManagement } from '@/features/admin/ShippingManagement';
 import { useAuthStore } from '@/store/useAuthStore';
 
@@ -187,6 +188,16 @@ export const adminMasterCatalogsRoute = createRoute({
   component: () => (
     <AdminLayout>
       <CatalogMasterManager />
+    </AdminLayout>
+  ),
+});
+
+export const adminMasterShippingChargesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/master/shipping-charges',
+  component: () => (
+    <AdminLayout>
+      <ShippingChargeMaster />
     </AdminLayout>
   ),
 });

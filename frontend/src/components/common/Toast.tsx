@@ -1,4 +1,5 @@
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
 
 const ERROR_KEYWORDS =
@@ -8,11 +9,11 @@ export function Toast() {
   const toastMessage = useStorefrontStore((s) => s.toastMessage);
   const showToast = useStorefrontStore((s) => s.showToast);
 
-  if (!toastMessage) return null;
+  if (!toastMessage || typeof document === 'undefined') return null;
 
   const isError = ERROR_KEYWORDS.test(toastMessage);
 
-  return (
+  return createPortal(
     <div
       className={`toast om-toast-animate${isError ? ' toast-error' : ''}`}
       role={isError ? 'alert' : 'status'}
@@ -47,6 +48,7 @@ export function Toast() {
       >
         <X size={15} />
       </button>
-    </div>
+    </div>,
+    document.body,
   );
 }

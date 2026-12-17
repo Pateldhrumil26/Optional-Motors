@@ -88,7 +88,11 @@ export interface Product {
   bogoLabel?: string | null;
 }
 
-export type MasterType = 'categories' | 'catalogs' | 'vehicle-types';
+export type MasterType =
+  | 'categories'
+  | 'catalogs'
+  | 'vehicle-types'
+  | 'shipping-charges';
 
 export interface MasterRecordItem {
   id: string;

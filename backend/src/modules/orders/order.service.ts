@@ -14,6 +14,7 @@ import {
   Order,
   type PaymentMethod,
 } from '@/modules/orders/order.model';
+import { MasterRecord } from '@/modules/masters/master.model';
 import { checkServiceability } from '@/modules/shipping/shiprocket.service';
 import { validateAndRecordCheckoutAcceptances } from '@/modules/legal/legal.service';
 import { ApiError } from '@/shared/utils/ApiError';
@@ -149,7 +150,27 @@ export const createOrder = async (input: CreateOrderInput) => {
   let shipping = pricing.shipping;
   let initialShippingDetails: IShippingDetails | undefined;
 
-  if (input.courierId && /^\d{6}$/.test(input.customer.pin)) {
+  const isGujarat =
+    input.customer.state.trim().toLowerCase().includes('gujarat') ||
+    /^3[6-9]\d{4}$/.test(input.customer.pin.trim());
+  const targetZone = isGujarat ? 'gujarat' : 'out_of_state';
+
+  const activeMasterCharge = await MasterRecord.findOne({
+    type: 'shipping-charges',
+    isActive: true,
+    'data.zone': targetZone,
+  }).sort({ sortOrder: 1, createdAt: -1 });
+
+  const masterChargeAmount =
+    activeMasterCharge &&
+    typeof activeMasterCharge.data?.charge === 'number' &&
+    activeMasterCharge.data.charge >= 0
+      ? Math.round(activeMasterCharge.data.charge)
+      : null;
+
+  if (masterChargeAmount !== null) {
+    shipping = masterChargeAmount;
+  } else if (input.courierId && /^\d{6}$/.test(input.customer.pin)) {
     try {
       const serviceability = await checkServiceability({
         deliveryPincode: input.customer.pin,
