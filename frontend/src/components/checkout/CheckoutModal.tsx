@@ -8,6 +8,7 @@ import {
   GlobalInput,
   GlobalModal,
 } from '@/components/ui';
+import { OrderItemsTable } from '@/components/common/OrderItemsTable';
 import { fetchMyAddressesApi } from '@/services/account.service';
 import { fetchCheckoutPoliciesApi, type LegalPageItem } from '@/services/legal.service';
 import { lookupPincodeApi } from '@/services/shipping.service';
@@ -294,7 +295,12 @@ export function CheckoutModal() {
     >
       {!confirmedOrder ? (
         <div className="checkout-grid">
-          <form onSubmit={handleSubmit} className="checkout-form" noValidate>
+          <form
+            id="checkoutModalForm"
+            onSubmit={handleSubmit}
+            className="checkout-form"
+            noValidate
+          >
             {!user && (
               <div style={{ marginBottom: '0.85rem' }}>
                 <GlobalAlert tone="info">
@@ -436,14 +442,46 @@ export function CheckoutModal() {
                 </button>
               </div>
             </div>
+          </form>
+
+          <GlobalCard variant="info" padding="md" className="order-summary">
+            <h3>Order Summary</h3>
+            <div style={{ marginBottom: '1rem' }}>
+              <OrderItemsTable items={activeItems} compact />
+            </div>
+            <div className="summary-totals">
+              <div className="total-row">
+                <span>Subtotal</span>
+                <span>{formatCurrency(subtotal)}</span>
+              </div>
+              <div className="total-row">
+                <span>Shipping</span>
+                <span>
+                  {shipping === null
+                    ? 'Enter PIN to calculate'
+                    : shipping === 0
+                      ? 'Free'
+                      : formatCurrency(shipping)}
+                </span>
+              </div>
+              {activeZoneCharge && (
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '-0.2rem', marginBottom: '0.3rem' }}>
+                  {activeZoneCharge.title} ({isGujaratZone ? 'Gujarat' : 'Out of State'})
+                </div>
+              )}
+              <div className="total-row grand-total">
+                <span>Total Amount</span>
+                <span>{formatCurrency(total)}</span>
+              </div>
+            </div>
 
             <div
               style={{
-                margin: '0.5rem 0 0.85rem',
+                margin: '1rem 0 0.85rem',
                 padding: '0.75rem 0.9rem',
                 borderRadius: '10px',
                 border: '1px solid var(--border-color)',
-                background: 'var(--bg-secondary)',
+                background: 'var(--bg-surface)',
               }}
             >
               <label
@@ -493,6 +531,7 @@ export function CheckoutModal() {
 
             <GlobalButton
               type="submit"
+              form="checkoutModalForm"
               variant="primary"
               size="lg"
               fullWidth
@@ -501,45 +540,6 @@ export function CheckoutModal() {
             >
               {submitting ? 'Placing Order...' : 'Confirm & Place Order'}
             </GlobalButton>
-          </form>
-
-          <GlobalCard variant="info" padding="md" className="order-summary">
-            <h3>Order Summary</h3>
-            <div className="summary-items">
-              {activeItems.map((item) => (
-                <div className="summary-item-row" key={item.id}>
-                  <span>
-                    {item.name} &times; {item.qty}
-                  </span>
-                  <strong>{formatCurrency(item.price * item.qty)}</strong>
-                </div>
-              ))}
-            </div>
-            <div className="summary-totals">
-              <div className="total-row">
-                <span>Subtotal</span>
-                <span>{formatCurrency(subtotal)}</span>
-              </div>
-              <div className="total-row">
-                <span>Shipping</span>
-                <span>
-                  {shipping === null
-                    ? 'Enter PIN to calculate'
-                    : shipping === 0
-                      ? 'Free'
-                      : formatCurrency(shipping)}
-                </span>
-              </div>
-              {activeZoneCharge && (
-                <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '-0.2rem', marginBottom: '0.3rem' }}>
-                  {activeZoneCharge.title} ({isGujaratZone ? 'Gujarat' : 'Out of State'})
-                </div>
-              )}
-              <div className="total-row grand-total">
-                <span>Total Amount</span>
-                <span>{formatCurrency(total)}</span>
-              </div>
-            </div>
           </GlobalCard>
         </div>
       ) : (

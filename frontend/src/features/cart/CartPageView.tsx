@@ -111,22 +111,23 @@ export function CartPageView() {
                       flexWrap: 'wrap',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0, flex: '1 1 200px' }}>
                       <img
                         src={item.image}
                         alt={item.name}
                         style={{
-                          width: 76,
-                          height: 76,
+                          width: 72,
+                          height: 72,
                           objectFit: 'cover',
                           borderRadius: 'var(--radius-sm)',
+                          flexShrink: 0,
                         }}
                       />
-                      <div>
+                      <div style={{ minWidth: 0 }}>
                         <Link
                           to="/products/$productId"
                           params={{ productId: item.id }}
-                          style={{ fontWeight: 700, color: 'inherit' }}
+                          style={{ fontWeight: 700, color: 'inherit', overflowWrap: 'anywhere' }}
                         >
                           {item.name}
                         </Link>
@@ -136,7 +137,7 @@ export function CartPageView() {
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.85rem', flexWrap: 'wrap', flex: '0 1 auto' }}>
                       <div className="qty-box">
                         <button
                           type="button"

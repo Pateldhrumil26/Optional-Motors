@@ -6,6 +6,7 @@ import {
   MapPin,
   Phone,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/ui';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
 import type { CategoryFilter } from '@/types';
@@ -21,7 +22,6 @@ const SHOP_CATEGORIES: Array<{ label: string; category: CategoryFilter }> = [
 
 export function Footer() {
   const setActiveCategory = useStorefrontStore((s) => s.setActiveCategory);
-  const theme = useStorefrontStore((s) => s.theme);
   const user = useAuthStore((s) => s.user);
 
   const handleCategoryClick = (category: CategoryFilter) => {
@@ -39,26 +39,8 @@ export function Footer() {
               to="/"
               className="footer-logo"
               aria-label="Optional Motors Home"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                width: 'fit-content',
-              }}
             >
-              <img
-                src={
-                  theme === 'light'
-                    ? '/images/logo-light.png'
-                    : '/images/logo-dark.png'
-                }
-                alt="Optional Motors"
-                style={{
-                  height: '36px',
-                  width: 'auto',
-                  display: 'block',
-                  objectFit: 'contain',
-                }}
-              />
+              <BrandLogo size="lg" />
             </Link>
             <p className="footer-tagline">
               Premium automotive accessories, high-output LED lighting, and smart

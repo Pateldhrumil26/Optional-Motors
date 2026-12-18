@@ -8,3 +8,4 @@ export * from './GlobalFeedback';
 export * from './AdminSkeletons';
 export * from './ActionMenu';
 export * from './GlobalDatePicker';
+export * from '../common/BrandLogo';

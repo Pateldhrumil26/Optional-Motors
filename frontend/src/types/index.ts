@@ -171,10 +171,11 @@ export interface ShiprocketCourierOption {
   courierName: string;
   rate: number;
   etd: string;
-  estimatedDeliveryDays: number;
+  estimatedDeliveryDays: number | string;
   codAvailable: boolean;
   rating: number;
-  isSurface: boolean;
+  isRecommended?: boolean;
+  isSurface?: boolean;
 }
 
 export interface ServiceabilityResult {

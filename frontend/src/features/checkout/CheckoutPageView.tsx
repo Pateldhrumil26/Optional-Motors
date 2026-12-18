@@ -9,6 +9,7 @@ import {
   GlobalInput,
   Spinner,
 } from '@/components/ui';
+import { OrderItemsTable } from '@/components/common/OrderItemsTable';
 import { fetchMyAddressesApi } from '@/services/account.service';
 import {
   calculateCartPricingApi,
@@ -430,7 +431,12 @@ export function CheckoutPageView() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="checkout-form" noValidate>
+              <form
+                id="checkoutPageForm"
+                onSubmit={handleSubmit}
+                className="checkout-form"
+                noValidate
+              >
                 <GlobalInput
                   id="chkName"
                   label="Full Name"
@@ -626,96 +632,13 @@ export function CheckoutPageView() {
                     </button>
                   </div>
                 </div>
-
-                <div
-                  style={{
-                    margin: '0.75rem 0 1rem',
-                    padding: '0.85rem 1rem',
-                    borderRadius: '10px',
-                    border: '1px solid var(--border-color)',
-                    background: 'var(--bg-secondary)',
-                  }}
-                >
-                  <label
-                    style={{
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: '0.6rem',
-                      cursor: 'pointer',
-                      fontSize: '0.85rem',
-                      lineHeight: 1.5,
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={acceptedLegalTerms}
-                      onChange={(e) => setAcceptedLegalTerms(e.target.checked)}
-                      style={{ marginTop: '0.2rem', accentColor: 'var(--accent)' }}
-                    />
-                    <span>
-                      I agree to the{' '}
-                      {(checkoutPolicies.length > 0
-                        ? checkoutPolicies
-                        : [
-                            { slug: 'terms-and-conditions', title: 'Terms & Conditions' },
-                            { slug: 'privacy-policy', title: 'Privacy Policy' },
-                            { slug: 'return-policy', title: 'Return Policy' },
-                            { slug: 'refund-policy', title: 'Refund Policy' },
-                          ]
-                      ).map((policy, idx, arr) => (
-                        <span key={policy.slug}>
-                          <Link
-                            to="/legal/$slug"
-                            params={{ slug: policy.slug }}
-                            target="_blank"
-                            style={{
-                              color: 'var(--accent)',
-                              fontWeight: 600,
-                              textDecoration: 'underline',
-                            }}
-                          >
-                            {policy.title}
-                          </Link>
-                          {idx < arr.length - 1 ? ', ' : '.'}
-                        </span>
-                      ))}
-                    </span>
-                  </label>
-                </div>
-
-                {submitError && (
-                  <div style={{ marginBottom: '0.85rem' }}>
-                    <GlobalAlert tone="danger">{submitError}</GlobalAlert>
-                  </div>
-                )}
-
-                <GlobalButton
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  disabled={!acceptedLegalTerms}
-                  loading={submitting}
-                >
-                  {paymentMethod === 'RAZORPAY'
-                    ? 'Continue to Payment'
-                    : 'Confirm & Place Order'}
-                </GlobalButton>
               </form>
             </GlobalCard>
 
             <GlobalCard variant="info" padding="lg" className="order-summary">
               <h3>Order Summary</h3>
-              <div className="summary-items">
-                {cart.map((item) => (
-                  <div className="summary-item-row" key={item.id}>
-                    <span>
-                      {item.name} &times; {item.qty}
-                    </span>
-                    <strong>{formatCurrency(item.price * item.qty)}</strong>
-                  </div>
-                ))}
+              <div style={{ marginBottom: '1rem' }}>
+                <OrderItemsTable items={cart} compact />
               </div>
               <div className="summary-totals">
                 <div className="total-row">
@@ -753,6 +676,83 @@ export function CheckoutPageView() {
                   <span>{formatCurrency(total)}</span>
                 </div>
               </div>
+
+              <div
+                style={{
+                  margin: '1rem 0 0.85rem',
+                  padding: '0.85rem 1rem',
+                  borderRadius: '10px',
+                  border: '1px solid var(--border-color)',
+                  background: 'var(--bg-surface)',
+                }}
+              >
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '0.6rem',
+                    cursor: 'pointer',
+                    fontSize: '0.85rem',
+                    lineHeight: 1.5,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={acceptedLegalTerms}
+                    onChange={(e) => setAcceptedLegalTerms(e.target.checked)}
+                    style={{ marginTop: '0.2rem', accentColor: 'var(--accent)' }}
+                  />
+                  <span>
+                    I agree to the{' '}
+                    {(checkoutPolicies.length > 0
+                      ? checkoutPolicies
+                      : [
+                          { slug: 'terms-and-conditions', title: 'Terms & Conditions' },
+                          { slug: 'privacy-policy', title: 'Privacy Policy' },
+                          { slug: 'return-policy', title: 'Return Policy' },
+                          { slug: 'refund-policy', title: 'Refund Policy' },
+                        ]
+                    ).map((policy, idx, arr) => (
+                      <span key={policy.slug}>
+                        <Link
+                          to="/legal/$slug"
+                          params={{ slug: policy.slug }}
+                          target="_blank"
+                          style={{
+                            color: 'var(--accent)',
+                            fontWeight: 600,
+                            textDecoration: 'underline',
+                          }}
+                        >
+                          {policy.title}
+                        </Link>
+                        {idx < arr.length - 1 ? ', ' : '.'}
+                      </span>
+                    ))}
+                  </span>
+                </label>
+              </div>
+
+              {submitError && (
+                <div style={{ marginBottom: '0.85rem' }}>
+                  <GlobalAlert tone="danger">{submitError}</GlobalAlert>
+                </div>
+              )}
+
+              <GlobalButton
+                type="submit"
+                form="checkoutPageForm"
+                variant="primary"
+                size="lg"
+                fullWidth
+                disabled={!acceptedLegalTerms}
+                loading={submitting}
+              >
+                {paymentMethod === 'RAZORPAY'
+                  ? 'Continue to Payment'
+                  : 'Confirm & Place Order'}
+              </GlobalButton>
             </GlobalCard>
           </div>
         )}

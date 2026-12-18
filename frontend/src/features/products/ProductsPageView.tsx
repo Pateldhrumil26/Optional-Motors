@@ -107,9 +107,9 @@ export function ProductsPageView() {
 
           <div
             className="catalog-controls"
-            style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}
+            style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center', width: '100%' }}
           >
-            <div style={{ flex: 1, minWidth: '210px' }}>
+            <div style={{ flex: '1 1 220px', minWidth: 0 }}>
               <GlobalInput
                 type="search"
                 value={searchQuery}
@@ -120,7 +120,7 @@ export function ProductsPageView() {
               />
             </div>
             {masterCatalogs && masterCatalogs.length > 0 && (
-              <div style={{ minWidth: '210px' }}>
+              <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                 <GlobalSelect
                   aria-label="Filter by catalog"
                   value={selectedCatalog}
@@ -140,7 +140,7 @@ export function ProductsPageView() {
                 />
               </div>
             )}
-            <div style={{ minWidth: '175px' }}>
+            <div style={{ flex: '1 1 170px', minWidth: 0 }}>
               <GlobalSelect
                 aria-label="Sort products"
                 value={sortBy}

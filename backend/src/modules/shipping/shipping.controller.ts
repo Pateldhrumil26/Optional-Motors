@@ -77,6 +77,20 @@ export const listShipments = catchAsync(
   },
 );
 
+export const getConnectionStatus = catchAsync(
+  async (_req: Request, res: Response) => {
+    const data = shiprocketService.getShiprocketConnectionStatus();
+    res.success(data);
+  },
+);
+
+export const testConnection = catchAsync(
+  async (_req: Request, res: Response) => {
+    const data = await shiprocketService.verifyShiprocketConnection();
+    res.success(data, data.testResultTitle);
+  },
+);
+
 export const getOrderCouriers = catchAsync(
   async (req: Request, res: Response) => {
     const data = await shiprocketService.getCouriersForOrder(

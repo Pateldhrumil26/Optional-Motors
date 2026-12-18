@@ -1,4 +1,5 @@
 import { Eye } from 'lucide-react';
+import { OrderItemsTable } from '@/components/common/OrderItemsTable';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   ActionMenu,
@@ -443,25 +444,7 @@ export function OrderManagement() {
 
             <div>
               <h4 style={{ marginBottom: '0.5rem' }}>Items</h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                {selectedOrder.items.map((item) => (
-                  <div
-                    key={item.productId}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      padding: '0.55rem 0.75rem',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-sm)',
-                    }}
-                  >
-                    <span>
-                      {item.name} × {item.qty}
-                    </span>
-                    <strong>{formatCurrency(item.price * item.qty)}</strong>
-                  </div>
-                ))}
-              </div>
+              <OrderItemsTable items={selectedOrder.items} />
             </div>
 
             {selectedOrder.statusHistory &&

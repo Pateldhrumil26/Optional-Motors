@@ -1,7 +1,7 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { LogOut, Moon, Shield, ShoppingCart, Sun, User } from 'lucide-react';
 import { useState } from 'react';
-import { GlobalButton } from '@/components/ui';
+import { BrandLogo, GlobalButton } from '@/components/ui';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
 
@@ -37,20 +37,7 @@ export function Header() {
     <header className="site-header" id="top">
       <div className="container header-inner">
         <Link to="/" className="brand" aria-label="Optional Motors Home">
-          <img
-            src={
-              theme === 'light'
-                ? '/images/logo-light.png'
-                : '/images/logo-dark.png'
-            }
-            alt="Optional Motors"
-            style={{
-              height: 'clamp(28px, 5vw, 36px)',
-              width: 'auto',
-              display: 'block',
-              objectFit: 'contain',
-            }}
-          />
+          <BrandLogo size="md" />
         </Link>
 
         <nav
@@ -109,9 +96,6 @@ export function Header() {
                 type="button"
                 className={`nav-link${pathname === '/cart' ? ' active' : ''}`}
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
                   background: 'transparent',
                   border: 'none',
                   padding: '0.25rem 0',
@@ -122,9 +106,7 @@ export function Header() {
                   openCart();
                 }}
               >
-                <ShoppingCart size={17} />
-                <span>Cart</span>
-                <span className="cart-badge">{totalItems}</span>
+                Cart
               </button>
             </li>
             {user ? (

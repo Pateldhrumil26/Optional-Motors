@@ -48,6 +48,18 @@ shippingRouter.get(
 
 // Admin shipment management
 shippingRouter.get(
+  '/admin/connection',
+  authenticate,
+  authorize('admin'),
+  shippingController.getConnectionStatus,
+);
+shippingRouter.post(
+  '/admin/test-connection',
+  authenticate,
+  authorize('admin'),
+  shippingController.testConnection,
+);
+shippingRouter.get(
   '/admin/shipments',
   authenticate,
   authorize('admin'),

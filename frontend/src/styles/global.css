@@ -449,6 +449,8 @@ h6,
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
+  min-width: 0;
+  max-width: 100%;
   transition: transform var(--transition), border-color var(--transition),
     box-shadow var(--transition);
 }
@@ -1712,9 +1714,16 @@ h6,
 
 .checkout-grid {
   display: grid;
-  grid-template-columns: 1.35fr 0.95fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
   gap: 1.75rem;
   align-items: start;
+}
+
+.checkout-grid > *,
+.about-grid > *,
+.contact-layout > *,
+.newsletter-box > * {
+  min-width: 0;
 }
 
 .order-summary h3 {
@@ -1811,7 +1820,7 @@ h6,
   .contact-layout,
   .checkout-grid,
   .newsletter-box {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1895,6 +1904,14 @@ h6,
     min-width: 0;
     flex-shrink: 1;
     gap: 0.45rem;
+  }
+
+  .brand img {
+    max-width: min(195px, 55vw);
+  }
+
+  .om-btn {
+    max-width: 100%;
   }
 
   .brand-logo svg {
@@ -2021,7 +2038,7 @@ h6,
 
 .portal-shell {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 260px minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
 }
@@ -2033,6 +2050,8 @@ h6,
   padding: 1.15rem;
   position: sticky;
   top: 90px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .portal-sidebar-head {
@@ -2260,7 +2279,7 @@ h6,
 
 @media (max-width: 900px) {
   .portal-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .portal-sidebar {
     position: static;
@@ -2328,19 +2347,24 @@ html {
 
 @media (max-width: 1024px) {
   .portal-shell {
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 220px minmax(0, 1fr);
     gap: 1.15rem;
   }
 }
 
 @media (max-width: 900px) {
   .portal-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 
   .portal-sidebar {
     position: static;
     padding: 0.9rem;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   .portal-sidebar-head {
@@ -2350,18 +2374,16 @@ html {
 
   .portal-nav {
     flex-direction: row;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    flex-wrap: wrap;
     gap: 0.45rem;
-    padding-bottom: 0.25rem;
   }
 
   .portal-nav-link {
     width: auto;
+    flex: 0 1 auto;
     white-space: nowrap;
-    flex-shrink: 0;
-    padding: 0.5rem 0.85rem;
-    font-size: 0.86rem;
+    padding: 0.48rem 0.78rem;
+    font-size: 0.84rem;
   }
 }
 
@@ -3392,5 +3414,180 @@ html {
 @media (max-width: 520px) {
   .catalog-showcase-inner {
     grid-template-columns: 1fr;
+  }
+
+  .modal-backdrop {
+    padding: 0.65rem;
+  }
+
+  .modal-header {
+    padding: 0.95rem 1rem;
+  }
+
+  .modal-body {
+    padding: 1rem;
+  }
+
+  .modal-footer {
+    padding: 0.8rem 1rem;
+    flex-wrap: wrap;
+  }
+
+  .om-card-pad-lg {
+    padding: 1.15rem;
+  }
+}
+
+/* ==========================================================================
+   Order / Checkout Line-Item Table (Item | Qty | Price)
+   ========================================================================== */
+.om-items-table-wrap {
+  width: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  overflow-x: auto;
+}
+
+.om-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  table-layout: fixed;
+}
+
+.om-items-table th,
+.om-items-table td {
+  padding: 0.62rem 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.om-items-table th + th,
+.om-items-table td + td {
+  border-left: 1px solid var(--border-color);
+}
+
+.om-items-table thead th {
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+}
+
+.om-items-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.om-items-table--compact th,
+.om-items-table--compact td {
+  padding: 0.52rem 0.6rem;
+  font-size: 0.83rem;
+}
+
+.om-items-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.om-items-unit {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.om-items-table th.om-items-qty,
+.om-items-table td.om-items-qty {
+  width: 54px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.om-items-table th.om-items-price,
+.om-items-table td.om-items-price {
+  width: 96px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .om-items-table th.om-items-qty,
+  .om-items-table td.om-items-qty {
+    width: 46px;
+  }
+
+  .om-items-table th.om-items-price,
+  .om-items-table td.om-items-price {
+    width: 82px;
+  }
+}
+
+/* ==========================================================================
+   Global Brand Logo (.om-brand-logo) — Instant Theme Sync
+   ========================================================================== */
+.om-brand-logo {
+  display: inline-flex;
+  align-items: flex-end;
+  width: fit-content;
+  max-width: 100%;
+  user-select: none;
+  line-height: 1;
+}
+
+.om-brand-logo-mark {
+  display: block;
+  width: auto;
+  height: clamp(27px, 4.8vw, 35px);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.om-brand-logo-text {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: clamp(18px, 3.2vw, 23.5px);
+  line-height: 0.86;
+  letter-spacing: 0.025em;
+  color: var(--text-primary);
+  margin-left: clamp(4px, 0.8vw, 6px);
+  padding-bottom: 1px;
+  white-space: nowrap;
+}
+
+.om-brand-logo[data-size="sm"] .om-brand-logo-mark {
+  height: 28px;
+}
+
+.om-brand-logo[data-size="sm"] .om-brand-logo-text {
+  font-size: 18.5px;
+  margin-left: 5px;
+}
+
+.om-brand-logo[data-size="lg"] .om-brand-logo-mark {
+  height: 36px;
+}
+
+.om-brand-logo[data-size="lg"] .om-brand-logo-text {
+  font-size: 24px;
+  margin-left: 6px;
+}
+
+@media (max-width: 480px) {
+  .om-brand-logo[data-size="md"] .om-brand-logo-mark {
+    height: 26px;
+  }
+
+  .om-brand-logo[data-size="md"] .om-brand-logo-text {
+    font-size: 17.5px;
+    margin-left: 4px;
   }
 }

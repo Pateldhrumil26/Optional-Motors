@@ -30,6 +30,30 @@ export interface AdminShipmentsResponse {
   items: CreatedOrder[];
 }
 
+export interface ShiprocketConnectionStatus {
+  mode: 'test' | 'live' | 'unconfigured';
+  testMode: boolean;
+  hasCredentials: boolean;
+  maskedEmail: string | null;
+  pickupLocation: string;
+  pickupPincode: string;
+  pickupPincodeValid: boolean;
+  webhookConfigured: boolean;
+  baseUrl: string;
+  statusLabel: string;
+  summaryMessage: string;
+  issues: string[];
+}
+
+export interface ShiprocketConnectionTestResult
+  extends ShiprocketConnectionStatus {
+  liveAuthOk: boolean;
+  testedAt: string;
+  testResultTitle: string;
+  testResultMessage: string;
+  availablePickupLocations?: string[];
+}
+
 export interface TrackingResponse {
   trackingStatus: string;
   awbCode: string | null;
@@ -95,6 +119,21 @@ export async function trackOrderShipmentApi(
 ): Promise<TrackingResponse> {
   const res = await apiRequest<TrackingResponse>(
     `${ENDPOINTS.SHIPPING}/track/${encodeURIComponent(orderId)}`,
+  );
+  return res.data;
+}
+
+export async function fetchShiprocketConnectionApi(): Promise<ShiprocketConnectionStatus> {
+  const res = await apiRequest<ShiprocketConnectionStatus>(
+    `${ENDPOINTS.SHIPPING}/admin/connection`,
+  );
+  return res.data;
+}
+
+export async function testShiprocketConnectionApi(): Promise<ShiprocketConnectionTestResult> {
+  const res = await apiRequest<ShiprocketConnectionTestResult>(
+    `${ENDPOINTS.SHIPPING}/admin/test-connection`,
+    { method: 'POST' },
   );
   return res.data;
 }

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  BrandLogo,
   GlobalBadge,
   GlobalButton,
   PageSkeleton,
@@ -305,22 +306,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     <div className="om-arc-sidebar-inner">
       <div className="om-arc-sidebar-brand">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' }}>
-          <img
-            src={
-              theme === 'light'
-                ? '/images/logo-light.png'
-                : '/images/logo-dark.png'
-            }
-            alt="Optional Motors"
-            style={{
-              height: '30px',
-              width: 'auto',
-              maxWidth: '100%',
-              display: 'block',
-              objectFit: 'contain',
-              alignSelf: 'flex-start',
-            }}
-          />
+          <BrandLogo size="sm" />
           <div className="om-arc-brand-meta">ADMIN PORTAL</div>
         </div>
       </div>

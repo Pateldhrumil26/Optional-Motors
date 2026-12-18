@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { Eye, Truck, XCircle } from 'lucide-react';
+import { OrderItemsTable } from '@/components/common/OrderItemsTable';
 import { useEffect, useState } from 'react';
 import {
   GlobalBadge,
@@ -257,25 +258,7 @@ export function MyOrders() {
 
             <div>
               <h4 style={{ marginBottom: '0.5rem' }}>Items Ordered</h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                {selectedOrder.items.map((item) => (
-                  <div
-                    key={item.productId}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      padding: '0.65rem 0.85rem',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-sm)',
-                    }}
-                  >
-                    <span>
-                      {item.name} × {item.qty}
-                    </span>
-                    <strong>{formatCurrency(item.price * item.qty)}</strong>
-                  </div>
-                ))}
-              </div>
+              <OrderItemsTable items={selectedOrder.items} />
             </div>
 
             {selectedOrder.statusHistory &&
