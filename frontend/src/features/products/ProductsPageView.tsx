@@ -31,7 +31,6 @@ export function ProductsPageView() {
   const setActiveCategory = useStorefrontStore((s) => s.setActiveCategory);
   const setSearchQuery = useStorefrontStore((s) => s.setSearchQuery);
   const masterCategories = useStorefrontStore((s) => s.siteMasters?.categories);
-  const masterCatalogs = useStorefrontStore((s) => s.siteMasters?.catalogs);
 
   const dynamicTabs = useMemo(() => {
     if (masterCategories && masterCategories.length > 0) {
@@ -44,7 +43,6 @@ export function ProductsPageView() {
   }, [masterCategories]);
 
   const [products, setProducts] = useState<Product[]>([]);
-  const [selectedCatalog, setSelectedCatalog] = useState('all');
   const [sortBy, setSortBy] = useState('featured');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -60,19 +58,9 @@ export function ProductsPageView() {
       .finally(() => setLoading(false));
   }, []);
 
-  const activeCatalogProductIds = useMemo(() => {
-    if (selectedCatalog === 'all' || !masterCatalogs) return null;
-    const cat = masterCatalogs.find((c) => c.id === selectedCatalog);
-    const raw = cat?.data?.productIds;
-    if (!Array.isArray(raw)) return new Set<string>();
-    return new Set(raw.filter((id): id is string => typeof id === 'string'));
-  }, [selectedCatalog, masterCatalogs]);
-
   const filtered = useMemo(() => {
     const term = searchQuery.trim().toLowerCase();
     const list = products.filter((item) => {
-      const matchesCatalog =
-        !activeCatalogProductIds || activeCatalogProductIds.has(item.id);
       const matchesCategory =
         activeCategory === 'All' || item.category === activeCategory;
       const matchesSearch =
@@ -80,7 +68,7 @@ export function ProductsPageView() {
         item.name.toLowerCase().includes(term) ||
         item.description.toLowerCase().includes(term) ||
         item.category.toLowerCase().includes(term);
-      return matchesCatalog && matchesCategory && matchesSearch;
+      return matchesCategory && matchesSearch;
     });
 
     if (sortBy === 'price-asc') {
@@ -90,7 +78,7 @@ export function ProductsPageView() {
       return [...list].sort((a, b) => b.price - a.price);
     }
     return [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
-  }, [products, activeCatalogProductIds, activeCategory, searchQuery, sortBy]);
+  }, [products, activeCategory, searchQuery, sortBy]);
 
   return (
     <section className="section">
@@ -119,27 +107,6 @@ export function ProductsPageView() {
                 leftIcon={<Search size={18} aria-hidden="true" />}
               />
             </div>
-            {masterCatalogs && masterCatalogs.length > 0 && (
-              <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-                <GlobalSelect
-                  aria-label="Filter by catalog"
-                  value={selectedCatalog}
-                  onChange={(e) => setSelectedCatalog(e.target.value)}
-                  options={[
-                    { value: 'all', label: `All Catalogs (${products.length})` },
-                    ...masterCatalogs.map((c) => {
-                      const count = Array.isArray(c.data?.productIds)
-                        ? c.data.productIds.length
-                        : 0;
-                      return {
-                        value: c.id,
-                        label: `${c.title} (${count})`,
-                      };
-                    }),
-                  ]}
-                />
-              </div>
-            )}
             <div style={{ flex: '1 1 170px', minWidth: 0 }}>
               <GlobalSelect
                 aria-label="Sort products"

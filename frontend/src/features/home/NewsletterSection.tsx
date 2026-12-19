@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { GlobalButton, GlobalCard, GlobalInput } from '@/components/ui';
 import { subscribeNewsletter } from '@/services/storefront.service';
+import { validateNewsletterForm } from '@/validations';
 
 export function NewsletterSection() {
   const [email, setEmail] = useState('');
@@ -12,7 +13,11 @@ export function NewsletterSection() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    const emailErr = validateNewsletterForm(email);
+    if (emailErr) {
+      setFeedback({ text: emailErr, type: 'error' });
+      return;
+    }
     setSubmitting(true);
     setFeedback(null);
 

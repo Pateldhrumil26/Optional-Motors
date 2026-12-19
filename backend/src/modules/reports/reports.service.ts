@@ -219,7 +219,7 @@ export const getFilterOptions = async () => {
       .select('_id title code')
       .sort({ sortOrder: 1, title: 1 })
       .lean(),
-    User.find({ roleCode: 0 }).select('_id name email').sort({ name: 1 }).lean(),
+    User.find({ roleCode: 0, isVerified: true }).select('_id name email').sort({ name: 1 }).lean(),
     Order.aggregate<{ _id: null; cities: string[]; states: string[] }>([
       {
         $group: {
@@ -257,7 +257,7 @@ export const getFilterOptions = async () => {
 export const getOverviewReport = async (query: Partial<ReportFilterQuery>) => {
   const { orderMatch, range } = await buildMatchContext(query);
 
-  const userCreatedMatch: Record<string, unknown> = { roleCode: 0 };
+  const userCreatedMatch: Record<string, unknown> = { roleCode: 0, isVerified: true };
   if (range.start || range.end) {
     const createdAt: Record<string, Date> = {};
     if (range.start) createdAt.$gte = range.start;
@@ -300,7 +300,7 @@ export const getOverviewReport = async (query: Partial<ReportFilterQuery>) => {
         { $unwind: '$items' },
         { $group: { _id: null, productsSold: { $sum: '$items.qty' } } },
       ]),
-      User.countDocuments({ roleCode: 0 }),
+      User.countDocuments({ roleCode: 0, isVerified: true }),
       User.countDocuments(userCreatedMatch),
       Order.find(orderMatch)
         .sort({ createdAt: -1 })
@@ -550,7 +550,7 @@ export const getCustomerReport = async (query: Partial<ReportFilterQuery>) => {
   const { orderMatch, range } = await buildMatchContext(query);
 
   const [customers, orderStats] = await Promise.all([
-    User.find({ roleCode: 0 })
+    User.find({ roleCode: 0, isVerified: true })
       .select('_id name email phone isVerified accountStatus createdAt lastLoginAt')
       .sort({ createdAt: -1 })
       .lean(),
@@ -1136,7 +1136,7 @@ export const getProfitDiscountReport = async (query: Partial<ReportFilterQuery>)
 
 export const getRegistrationReport = async (query: Partial<ReportFilterQuery>) => {
   const range = resolveDateRange(query);
-  const match: Record<string, unknown> = { roleCode: 0 };
+  const match: Record<string, unknown> = { roleCode: 0, isVerified: true };
   if (range.start || range.end) {
     const createdAt: Record<string, Date> = {};
     if (range.start) createdAt.$gte = range.start;

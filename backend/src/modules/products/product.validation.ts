@@ -8,6 +8,10 @@ export const listProductsSchema = {
       .enum(['true', 'false'])
       .transform((val) => val === 'true')
       .optional(),
+    includeDisabled: z
+      .enum(['true', 'false'])
+      .transform((val) => val === 'true')
+      .optional(),
   }),
 };
 
@@ -41,7 +45,7 @@ export const updateProductSchema = {
     sku: z.string().trim().min(2).optional(),
     name: z.string().trim().min(2, 'Product name is required').optional(),
     price: z.coerce.number().nonnegative('Selling price must be >= 0').optional(),
-    mrp: z.coerce.number().nonnegative().optional(),
+    mrp: z.coerce.number().nonnegative().nullable().optional(),
     category: z.string().trim().min(1, 'Category is required').optional(),
     brand: z.string().trim().optional(),
     vehicleType: z.string().trim().min(1).optional(),

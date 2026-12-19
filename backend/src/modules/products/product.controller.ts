@@ -4,6 +4,7 @@ import * as productService from '@/modules/products/product.service';
 import { catchAsync } from '@/shared/utils/catchAsync';
 
 export const getProducts = catchAsync(async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
   const products = await productService.listProducts({
     category: req.query.category as string | undefined,
     search: req.query.search as string | undefined,
@@ -13,12 +14,17 @@ export const getProducts = catchAsync(async (req: Request, res: Response) => {
         : req.query.featured === 'false'
           ? false
           : undefined,
+    includeDisabled: req.query.includeDisabled === 'true',
   });
   res.success(products);
 });
 
 export const getProduct = catchAsync(async (req: Request, res: Response) => {
-  const product = await productService.getProductById(String(req.params.id));
+  res.setHeader('Cache-Control', 'no-store');
+  const product = await productService.getProductById(
+    String(req.params.id),
+    req.query.includeDisabled === 'true',
+  );
   res.success(product);
 });
 

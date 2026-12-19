@@ -1,12 +1,8 @@
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import {
-  GlobalButton,
-  GlobalCard,
-  GlobalInput,
-  GlobalTextarea,
-} from '@/components/ui';
+import { GlobalButton, GlobalCard, GlobalInput, GlobalTextarea } from '@/components/ui';
 import { submitContactMessage } from '@/services/storefront.service';
+import { hasValidationErrors, validateContactForm } from '@/validations';
 
 export function ContactSection() {
   const [name, setName] = useState('');
@@ -21,6 +17,12 @@ export function ContactSection() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    const errors = validateContactForm({ name, mobile, email, message });
+    if (hasValidationErrors(errors)) {
+      const firstErr = Object.values(errors).find(Boolean) || 'Please check your contact details.';
+      setFeedback({ text: firstErr, type: 'error' });
+      return;
+    }
     setSubmitting(true);
     setFeedback(null);
 

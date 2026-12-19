@@ -2,11 +2,18 @@ import mongoose, { Document, Schema, Types } from 'mongoose';
 
 export type OtpPurpose = 'register' | 'forgot_password';
 
+export interface PendingRegistrationData {
+  name: string;
+  phone: string;
+  passwordHash: string;
+}
+
 export interface IOtp extends Document {
   userId?: Types.ObjectId | null;
   email: string;
   purpose: OtpPurpose;
   otpHash: string;
+  pendingRegistration?: PendingRegistrationData;
   attempts: number;
   lastSentAt: Date;
   expiresAt: Date;
@@ -36,6 +43,11 @@ const otpSchema = new Schema<IOtp>(
       index: true,
     },
     otpHash: { type: String, required: true, select: false },
+    pendingRegistration: {
+      name: { type: String, trim: true },
+      phone: { type: String, trim: true },
+      passwordHash: { type: String, select: false },
+    },
     attempts: { type: Number, default: 0 },
     lastSentAt: { type: Date, default: Date.now },
     expiresAt: { type: Date, required: true },

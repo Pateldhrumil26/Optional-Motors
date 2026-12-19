@@ -29,7 +29,7 @@ import {
   adminUsersRoute,
 } from '@/app/admin';
 import { cartRoute } from '@/app/cart';
-import { catalogRoute } from '@/app/catalog';
+import { catalogDetailRoute, catalogRoute } from '@/app/catalog';
 import { checkoutRoute } from '@/app/checkout';
 import { contactRoute } from '@/app/contact';
 import { forgotPasswordRoute } from '@/app/forgot-password';
@@ -49,6 +49,7 @@ const routeTree = rootRoute.addChildren([
   productsRoute,
   productDetailRoute,
   catalogRoute,
+  catalogDetailRoute,
   cartRoute,
   checkoutRoute,
   paymentRoute,

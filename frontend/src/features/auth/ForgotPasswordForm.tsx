@@ -15,6 +15,7 @@ import {
   type ForgotPasswordOtpResponse,
 } from '@/services/auth.service';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
+import { validateEmail, validateResetPasswordForm } from '@/validations';
 
 type Step = 'email' | 'otp' | 'password';
 
@@ -39,8 +40,9 @@ export function ForgotPasswordForm() {
 
   const handleSendOtp = async (e: FormEvent) => {
     e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setEmailError('Enter a valid email address');
+    const err = validateEmail(email);
+    if (err) {
+      setEmailError(err);
       return;
     }
     setEmailError(undefined);
@@ -102,12 +104,12 @@ export function ForgotPasswordForm() {
   const handleResetPassword = async (e: FormEvent) => {
     e.preventDefault();
     setServerError(null);
-    if (password.length < 6) {
-      setServerError('New password must be at least 6 characters');
-      return;
-    }
-    if (password !== confirmPassword) {
-      setServerError('Passwords do not match');
+    const pwdErrors = validateResetPasswordForm({
+      password,
+      confirmPassword,
+    });
+    if (pwdErrors.password || pwdErrors.confirmPassword) {
+      setServerError(pwdErrors.password || pwdErrors.confirmPassword || null);
       return;
     }
 

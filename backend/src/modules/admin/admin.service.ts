@@ -37,7 +37,7 @@ export const getDashboardData = async () => {
     bestSellingAgg,
     recentOrders,
   ] = await Promise.all([
-    User.countDocuments({ role: 'customer' }),
+    User.countDocuments({ role: 'customer', isVerified: true }),
     Product.countDocuments(),
     Order.aggregate([
       {
@@ -111,7 +111,13 @@ export const getDashboardData = async () => {
       },
     ]),
     User.aggregate([
-      { $match: { role: 'customer', createdAt: { $gte: sixMonthsAgo } } },
+      {
+        $match: {
+          role: 'customer',
+          isVerified: true,
+          createdAt: { $gte: sixMonthsAgo },
+        },
+      },
       {
         $group: {
           _id: {
@@ -221,7 +227,7 @@ export const listCustomers = async (params: {
   const limit = Math.min(100, Math.max(1, params.limit || 10));
   const skip = (page - 1) * limit;
 
-  const match: Record<string, unknown> = { role: 'customer' };
+  const match: Record<string, unknown> = { role: 'customer', isVerified: true };
   if (params.status === 'active' || params.status === 'blocked') {
     match.accountStatus = params.status;
   }

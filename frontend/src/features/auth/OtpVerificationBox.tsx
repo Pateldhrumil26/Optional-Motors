@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { GlobalAlert, GlobalButton } from '@/components/ui';
+import { validateOtpCode } from '@/validations';
 
 interface OtpVerificationBoxProps {
   maskedEmail: string;
@@ -118,8 +119,9 @@ export function OtpVerificationBox({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (otpValue.length !== 6) {
-      setLocalError('Please enter the complete 6-digit OTP code.');
+    const err = validateOtpCode(otpValue);
+    if (err) {
+      setLocalError(err);
       return;
     }
     setLocalError(null);

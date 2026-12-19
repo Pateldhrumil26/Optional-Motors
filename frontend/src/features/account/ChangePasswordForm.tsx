@@ -7,6 +7,7 @@ import {
 } from '@/components/ui';
 import { changePasswordApi } from '@/services/auth.service';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
+import { validateChangePasswordForm } from '@/validations';
 
 export function ChangePasswordForm() {
   const showToast = useStorefrontStore((s) => s.showToast);
@@ -23,16 +24,17 @@ export function ChangePasswordForm() {
     setError(null);
     setSuccess(false);
 
-    if (!currentPassword) {
-      setError('Current password is required');
-      return;
-    }
-    if (newPassword.length < 6) {
-      setError('New password must be at least 6 characters');
-      return;
-    }
-    if (newPassword !== confirmNewPassword) {
-      setError('New passwords do not match');
+    const validationErrors = validateChangePasswordForm({
+      currentPassword,
+      newPassword,
+      confirmNewPassword,
+    });
+    const firstError =
+      validationErrors.currentPassword ||
+      validationErrors.newPassword ||
+      validationErrors.confirmNewPassword;
+    if (firstError) {
+      setError(firstError);
       return;
     }
 

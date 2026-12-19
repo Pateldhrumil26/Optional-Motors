@@ -8,10 +8,15 @@ export interface ProductFilter {
   category?: string;
   search?: string;
   featured?: boolean;
+  includeDisabled?: boolean;
 }
 
 export const listProducts = async (filter: ProductFilter) => {
   const query: FilterQuery<IProduct> = {};
+
+  if (!filter.includeDisabled) {
+    query.inStock = { $ne: false };
+  }
 
   if (filter.category && filter.category !== 'All') {
     query.category = filter.category;
@@ -41,9 +46,12 @@ export const listProducts = async (filter: ProductFilter) => {
   return attachDynamicPricingToProducts(list);
 };
 
-export const getProductById = async (id: string) => {
+export const getProductById = async (
+  id: string,
+  includeDisabled = false,
+) => {
   const product = await Product.findOne({ productId: id });
-  if (!product) {
+  if (!product || (!includeDisabled && product.inStock === false)) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Product not found');
   }
   const [enriched] = await attachDynamicPricingToProducts([product]);
@@ -88,16 +96,24 @@ export const createProduct = async (payload: Partial<IProduct>) => {
 
 export const updateProduct = async (
   id: string,
-  payload: Partial<IProduct>,
+  payload: Partial<IProduct> & { mrp?: number | null },
 ) => {
   const product = await Product.findOne({ productId: id });
   if (!product) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Product not found');
   }
 
-  Object.assign(product, payload);
+  const { mrp, ...rest } = payload;
+  Object.assign(product, rest);
+  if (mrp === null) {
+    product.mrp = undefined;
+  } else if (typeof mrp === 'number') {
+    product.mrp = mrp;
+  }
+
   await product.save();
-  return product;
+  const [enriched] = await attachDynamicPricingToProducts([product]);
+  return enriched;
 };
 
 export const deleteProduct = async (id: string) => {

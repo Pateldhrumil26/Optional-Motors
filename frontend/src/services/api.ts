@@ -196,6 +196,7 @@ export async function apiRequest<T>(
   }
 
   let response = await performFetch(`${API_BASE_URL}${path}`, {
+    cache: 'no-store',
     ...fetchOptions,
     credentials: 'include',
     headers,

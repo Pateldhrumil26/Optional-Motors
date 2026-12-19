@@ -10,6 +10,7 @@ import { OtpVerificationBox } from '@/features/auth/OtpVerificationBox';
 import { resendOtpApi, verifyResetOtpApi } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
+import { validateEmail } from '@/validations';
 
 interface VerifyOtpPageViewProps {
   initialEmail?: string;
@@ -103,8 +104,9 @@ export function VerifyOtpPageView({
                 size="lg"
                 fullWidth
                 onClick={() => {
-                  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-                    setError('Enter a valid email address');
+                  const err = validateEmail(email);
+                  if (err) {
+                    setError(err);
                     return;
                   }
                   setError(null);

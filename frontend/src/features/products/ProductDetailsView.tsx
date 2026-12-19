@@ -25,7 +25,6 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
   const user = useAuthStore((s) => s.user);
   const addToCart = useStorefrontStore((s) => s.addToCart);
   const showToast = useStorefrontStore((s) => s.showToast);
-  const masterCatalogs = useStorefrontStore((s) => s.siteMasters?.catalogs);
 
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
@@ -189,24 +188,6 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
               <GlobalBadge tone={inStock ? 'success' : 'danger'}>
                 {inStock ? 'In Stock' : 'Out of Stock'}
               </GlobalBadge>
-              {masterCatalogs
-                ?.filter(
-                  (c) =>
-                    Array.isArray(c.data?.productIds) &&
-                    c.data.productIds.includes(product.id),
-                )
-                .map((c) => (
-                  <Link
-                    key={c.id}
-                    to="/catalog"
-                    search={{ code: c.code }}
-                    style={{ textDecoration: 'none' }}
-                  >
-                    <GlobalBadge tone="info">
-                      Catalog: {c.title} &rarr;
-                    </GlobalBadge>
-                  </Link>
-                ))}
             </div>
 
             <h1 style={{ fontSize: 'clamp(1.7rem, 3vw, 2.3rem)', lineHeight: 1.15 }}>

@@ -19,6 +19,7 @@ import {
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
 import type { CustomerAddress } from '@/types';
+import { hasValidationErrors, validateAddressForm } from '@/validations';
 
 const EMPTY_FORM = {
   fullName: '',
@@ -86,6 +87,12 @@ export function AddressManagement() {
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
+    const addrErrors = validateAddressForm(form);
+    if (hasValidationErrors(addrErrors)) {
+      const firstErr = Object.values(addrErrors).find(Boolean);
+      if (firstErr) showToast(firstErr);
+      return;
+    }
     setSaving(true);
     try {
       if (editingId) {

@@ -1,5 +1,6 @@
 import { createRoute } from '@tanstack/react-router';
 import { rootRoute } from '@/app/__root';
+import { CatalogDetailView } from '@/features/catalog/CatalogDetailView';
 import { CatalogPageView } from '@/features/catalog/CatalogPageView';
 
 export const catalogRoute = createRoute({
@@ -9,6 +10,18 @@ export const catalogRoute = createRoute({
     typeof search.code === 'string' ? { code: search.code } : {},
   component: function CatalogPage() {
     const { code } = catalogRoute.useSearch();
-    return <CatalogPageView initialCode={code} />;
+    if (code) {
+      return <CatalogDetailView catalogId={code} />;
+    }
+    return <CatalogPageView />;
+  },
+});
+
+export const catalogDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/catalog/$catalogId',
+  component: function CatalogDetailPage() {
+    const { catalogId } = catalogDetailRoute.useParams();
+    return <CatalogDetailView catalogId={catalogId} />;
   },
 });

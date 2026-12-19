@@ -86,7 +86,7 @@ export function DiscountManagement() {
 
   useEffect(() => {
     setProductsLoading(true);
-    void fetchProducts()
+    void fetchProducts({ includeDisabled: true })
       .then((list) => setProducts(list))
       .catch(() => setProducts([]))
       .finally(() => setProductsLoading(false));

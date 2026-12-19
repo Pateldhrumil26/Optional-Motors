@@ -12,6 +12,7 @@ import { updateMyProfileApi } from '@/services/account.service';
 import { resendVerificationApi } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
+import { validateProfileForm } from '@/validations';
 
 export function MyProfile() {
   const user = useAuthStore((s) => s.user);
@@ -33,12 +34,9 @@ export function MyProfile() {
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
-    if (name.trim().length < 2) {
-      setError('Full name must be at least 2 characters');
-      return;
-    }
-    if (!/^\d{10}$/.test(phone.trim())) {
-      setError('Enter a valid 10-digit mobile number');
+    const profileErrors = validateProfileForm({ name, phone });
+    if (profileErrors.name || profileErrors.phone) {
+      setError(profileErrors.name || profileErrors.phone || null);
       return;
     }
 

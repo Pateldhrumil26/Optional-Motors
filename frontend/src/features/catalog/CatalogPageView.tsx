@@ -1,86 +1,61 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, BookOpen, Layers, Package } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { ProductCard } from '@/components/products/ProductCard';
+import { ArrowRight, BookOpen, Images } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import {
   EmptyState,
   GlobalAlert,
-  GlobalBadge,
   GlobalBreadcrumbs,
   GlobalButton,
   GlobalCard,
+  GlobalPagination,
   Skeleton,
 } from '@/components/ui';
 import { fetchPublicMastersApi } from '@/services/admin.service';
-import { fetchProducts } from '@/services/storefront.service';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
-import type { MasterRecordItem, Product } from '@/types';
+import type { MasterRecordItem } from '@/types';
+
+const CATALOGS_PER_PAGE = 5;
 
 function readString(data: Record<string, unknown> | undefined, key: string): string {
   const val = data?.[key];
   return typeof val === 'string' ? val : '';
 }
 
-function readProductIds(data: Record<string, unknown> | undefined): string[] {
-  const val = data?.productIds;
-  return Array.isArray(val)
-    ? val.filter((item): item is string => typeof item === 'string')
+function readCatalogImages(cat: MasterRecordItem): string[] {
+  const raw = cat.data?.images;
+  const fromData = Array.isArray(raw)
+    ? raw.filter((img): img is string => typeof img === 'string' && Boolean(img.trim()))
     : [];
+  if (fromData.length > 0) return fromData;
+  return cat.image ? [cat.image] : [];
 }
 
-interface CatalogPageViewProps {
-  initialCode?: string;
-}
-
-export function CatalogPageView({ initialCode }: CatalogPageViewProps) {
+export function CatalogPageView() {
   const siteMasters = useStorefrontStore((s) => s.siteMasters);
   const [catalogs, setCatalogs] = useState<MasterRecordItem[]>(
     () => siteMasters?.catalogs || [],
   );
-  const [products, setProducts] = useState<Product[]>([]);
-  const [selectedId, setSelectedId] = useState<string>('');
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
     setError(null);
-    Promise.all([
-      siteMasters?.catalogs?.length
-        ? Promise.resolve(siteMasters.catalogs)
-        : fetchPublicMastersApi().then((m) => m.catalogs || []),
-      fetchProducts(),
-    ])
-      .then(([catList, prodList]) => {
-        setCatalogs(catList);
-        setProducts(prodList);
-        if (catList.length > 0) {
-          const matched = initialCode
-            ? catList.find(
-                (c) =>
-                  (c.code || '').toLowerCase() === initialCode.toLowerCase(),
-              )
-            : undefined;
-          setSelectedId((matched || catList[0]).id);
-        }
-      })
+    fetchPublicMastersApi()
+      .then((m) => setCatalogs(m.catalogs || []))
       .catch((err) => {
         setError(err instanceof Error ? err.message : 'Failed to load catalogs');
       })
       .finally(() => setLoading(false));
-  }, [initialCode, siteMasters?.catalogs?.length]);
+  }, []);
 
-  const activeCatalog = useMemo(
-    () => catalogs.find((c) => c.id === selectedId) || catalogs[0] || null,
-    [catalogs, selectedId],
+  const totalPages = Math.max(1, Math.ceil(catalogs.length / CATALOGS_PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const visibleCatalogs = catalogs.slice(
+    (safePage - 1) * CATALOGS_PER_PAGE,
+    safePage * CATALOGS_PER_PAGE,
   );
-
-  const catalogProducts = useMemo(() => {
-    if (!activeCatalog) return [];
-    const ids = new Set(readProductIds(activeCatalog.data));
-    if (ids.size === 0) return [];
-    return products.filter((p) => ids.has(p.id));
-  }, [activeCatalog, products]);
 
   return (
     <section className="section">
@@ -96,16 +71,11 @@ export function CatalogPageView({ initialCode }: CatalogPageViewProps) {
           <div>
             <span className="section-tag">Curated Collections</span>
             <h1 className="section-title">Automotive Catalogs</h1>
-            <p className="section-subtitle">
-              Select a catalog below to browse its curated accessories ({catalogs.length}{' '}
-              {catalogs.length === 1 ? 'catalog' : 'catalogs'}, {products.length} total
-              products).
-            </p>
           </div>
 
           <Link to="/products">
             <GlobalButton variant="outline" rightIcon={<ArrowRight size={16} />}>
-              View All {products.length || ''} Products
+              Browse All Products
             </GlobalButton>
           </Link>
         </div>
@@ -117,29 +87,28 @@ export function CatalogPageView({ initialCode }: CatalogPageViewProps) {
         )}
 
         {loading ? (
-          <div className="catalog-cards-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '1.25rem' }}>
-            <Skeleton height="240px" />
-            <Skeleton height="240px" />
+          <div className="product-grid" style={{ marginTop: '1.25rem' }}>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} height="340px" />
+            ))}
           </div>
         ) : catalogs.length === 0 ? (
           <EmptyState message="No catalogs available yet." />
         ) : (
           <>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns:
-                  'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
-                gap: '1.25rem',
-                marginBottom: '2.25rem',
-              }}
-            >
-              {catalogs.map((cat) => {
-                const isSelected = activeCatalog?.id === cat.id;
+            <div className="product-grid">
+              {visibleCatalogs.map((cat) => {
                 const category = readString(cat.data, 'category');
+                const productsName =
+                  readString(cat.data, 'productsName') ||
+                  readString(cat.data, 'brand');
                 const vehicleType = readString(cat.data, 'vehicleType');
-                const compatibleModels = readString(cat.data, 'compatibleModels');
-                const assignedCount = readProductIds(cat.data).length;
+                const compatibleModels = readString(
+                  cat.data,
+                  'compatibleModels',
+                );
+                const images = readCatalogImages(cat);
+                const coverImage = images[0] || '/images/products/om-101.jpg';
 
                 return (
                   <GlobalCard
@@ -147,162 +116,110 @@ export function CatalogPageView({ initialCode }: CatalogPageViewProps) {
                     variant="product"
                     padding="none"
                     hoverable
-                    className="catalog-showcase-card"
-                    style={{
-                      cursor: 'pointer',
-                      border: isSelected
-                        ? '2px solid var(--accent)'
-                        : '1px solid var(--border-color)',
-                      transition: 'border-color 0.18s ease, transform 0.18s ease',
-                    }}
-                    onClick={() => setSelectedId(cat.id)}
+                    className="product-card"
                   >
-                    <div
-                      className={`catalog-showcase-inner${cat.image ? '' : ' catalog-showcase-inner--no-img'}`}
+                    <Link
+                      to="/catalog/$catalogId"
+                      params={{ catalogId: cat.id }}
+                      className="product-media"
+                      style={{ display: 'block' }}
                     >
-                      {cat.image && (
-                        <div
+                      <img src={coverImage} alt={cat.title} loading="lazy" />
+                      {(category || vehicleType) && (
+                        <span className="product-category-pill">
+                          {category || vehicleType}
+                        </span>
+                      )}
+                      {images.length > 1 && (
+                        <span
+                          className="product-category-pill"
                           style={{
-                            width: '100%',
-                            height: '120px',
-                            borderRadius: 'var(--radius-sm)',
-                            overflow: 'hidden',
-                            backgroundColor: 'var(--bg-secondary)',
-                            border: '1px solid var(--border-color)',
+                            left: 'auto',
+                            right: 'var(--space-3)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.25rem',
                           }}
                         >
-                          <img
-                            src={cat.image}
-                            alt={cat.title}
-                            style={{
-                              width: '100%',
-                              height: '100%',
-                              objectFit: 'cover',
-                            }}
-                          />
+                          <Images size={11} /> {images.length}
+                        </span>
+                      )}
+                    </Link>
+
+                    <div className="product-body">
+                      <Link
+                        to="/catalog/$catalogId"
+                        params={{ catalogId: cat.id }}
+                        style={{ textDecoration: 'none', color: 'inherit' }}
+                      >
+                        <h3 className="product-title">{cat.title}</h3>
+                      </Link>
+
+                      <p className="product-desc">
+                        {cat.description || productsName || compatibleModels}
+                      </p>
+
+                      {(productsName || compatibleModels) && (
+                        <div
+                          style={{
+                            fontSize: '0.76rem',
+                            color: 'var(--text-muted)',
+                            marginBottom: 'var(--space-4)',
+                          }}
+                        >
+                          {productsName && (
+                            <div
+                              style={{
+                                color: 'var(--accent)',
+                                fontWeight: 600,
+                                marginBottom: compatibleModels ? '0.15rem' : 0,
+                              }}
+                            >
+                              {productsName}
+                            </div>
+                          )}
+                          {compatibleModels && (
+                            <div>Fits: {compatibleModels}</div>
+                          )}
                         </div>
                       )}
 
-                      <div style={{ minWidth: 0 }}>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '0.5rem',
-                            flexWrap: 'wrap',
-                            marginBottom: '0.4rem',
-                          }}
+                      <Link
+                        to="/catalog/$catalogId"
+                        params={{ catalogId: cat.id }}
+                        style={{ textDecoration: 'none' }}
+                      >
+                        <GlobalButton
+                          variant="primary"
+                          size="sm"
+                          fullWidth
+                          leftIcon={<BookOpen size={15} />}
                         >
-                          {cat.code && (
-                            <GlobalBadge tone={isSelected ? 'accent' : 'info'}>
-                              {cat.code}
-                            </GlobalBadge>
-                          )}
-                          {category && (
-                            <GlobalBadge tone="info">{category}</GlobalBadge>
-                          )}
-                          {vehicleType && (
-                            <GlobalBadge tone="info">{vehicleType}</GlobalBadge>
-                          )}
-                        </div>
-
-                        <h2
-                          style={{
-                            fontSize: '1.15rem',
-                            fontWeight: 700,
-                            marginBottom: '0.35rem',
-                          }}
-                        >
-                          {cat.title}
-                        </h2>
-
-                        {cat.description && (
-                          <p
-                            style={{
-                              fontSize: '0.86rem',
-                              color: 'var(--text-secondary)',
-                              lineHeight: 1.5,
-                              marginBottom: '0.55rem',
-                            }}
-                          >
-                            {cat.description}
-                          </p>
-                        )}
-
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '0.75rem',
-                            flexWrap: 'wrap',
-                            fontSize: '0.8rem',
-                            color: 'var(--text-muted)',
-                          }}
-                        >
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '0.35rem',
-                              fontWeight: 600,
-                              color: isSelected
-                                ? 'var(--accent)'
-                                : 'var(--text-primary)',
-                            }}
-                          >
-                            <Package size={14} /> {assignedCount}{' '}
-                            {assignedCount === 1 ? 'Product' : 'Products'}
-                          </span>
-                          {compatibleModels && (
-                            <span>Fits: {compatibleModels}</span>
-                          )}
-                        </div>
-                      </div>
+                          View Catalog
+                        </GlobalButton>
+                      </Link>
                     </div>
                   </GlobalCard>
                 );
               })}
             </div>
 
-            {activeCatalog && (
-              <div>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '1rem',
-                    flexWrap: 'wrap',
-                    marginBottom: '1.25rem',
+            {totalPages > 1 && (
+              <div
+                style={{
+                  marginTop: '2rem',
+                  display: 'flex',
+                  justifyContent: 'center',
+                }}
+              >
+                <GlobalPagination
+                  page={safePage}
+                  totalPages={totalPages}
+                  onPageChange={(nextPage) => {
+                    setPage(nextPage);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <BookOpen size={20} style={{ color: 'var(--accent)' }} />
-                    <h2 style={{ fontSize: '1.3rem', fontWeight: 700 }}>
-                      {activeCatalog.title} — Products ({catalogProducts.length})
-                    </h2>
-                  </div>
-                  <Link to="/products">
-                    <GlobalButton
-                      variant="secondary"
-                      size="sm"
-                      leftIcon={<Layers size={15} />}
-                    >
-                      Browse All Products
-                    </GlobalButton>
-                  </Link>
-                </div>
-
-                {catalogProducts.length > 0 ? (
-                  <div className="product-grid">
-                    {catalogProducts.map((product) => (
-                      <ProductCard key={product.id} product={product} />
-                    ))}
-                  </div>
-                ) : (
-                  <EmptyState message="No products assigned to this catalog yet." />
-                )}
+                />
               </div>
             )}
           </>

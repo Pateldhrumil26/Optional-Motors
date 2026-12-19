@@ -95,7 +95,7 @@ export function ProductManagement() {
     setLoading(true);
     try {
       const [list, cats, vTypes] = await Promise.all([
-        fetchProducts(),
+        fetchProducts({ includeDisabled: true }),
         fetchAdminMastersApi('categories', { status: 'active' }).catch(() => []),
         fetchAdminMastersApi('vehicle-types', { status: 'active' }).catch(() => []),
       ]);
@@ -209,24 +209,30 @@ export function ProductManagement() {
         resolvedSku = `OM-${seq}`;
       }
 
-      const payload = {
+      const existingProduct = editingId
+        ? products.find((p) => p.id === editingId)
+        : undefined;
+
+      const basePayload = {
         name: form.name.trim(),
         ...(resolvedSku ? { sku: resolvedSku } : {}),
         category: form.category,
-        brand: form.brand.trim() || undefined,
+        brand: form.brand.trim(),
         vehicleType: form.vehicleType,
-        compatibleModels: form.compatibleModels.trim() || undefined,
+        compatibleModels: form.compatibleModels.trim(),
         description: form.description.trim(),
-        mrp: form.mrp ? Number(form.mrp) : undefined,
         price: Number(form.price),
         image: cleanedImages[0],
         images: cleanedImages,
         featured: form.featured,
-        inStock: true,
+        inStock: existingProduct ? existingProduct.inStock !== false : true,
       };
 
       if (editingId) {
-        const updated = await updateAdminProductApi(editingId, payload);
+        const updated = await updateAdminProductApi(editingId, {
+          ...basePayload,
+          mrp: form.mrp ? Number(form.mrp) : null,
+        });
         setProducts((prev) =>
           prev.map((p) => (p.id === editingId ? { ...p, ...updated } : p)),
         );
@@ -235,8 +241,12 @@ export function ProductManagement() {
         );
         showToast('Product updated');
         setModalOpen(false);
+        await loadProducts();
       } else {
-        await createAdminProductApi(payload);
+        await createAdminProductApi({
+          ...basePayload,
+          mrp: form.mrp ? Number(form.mrp) : undefined,
+        });
         showToast('Product created');
         setModalOpen(false);
         await loadProducts();

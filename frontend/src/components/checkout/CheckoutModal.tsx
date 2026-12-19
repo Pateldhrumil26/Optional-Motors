@@ -22,6 +22,11 @@ import { useStorefrontStore } from '@/store/useStorefrontStore';
 import type { CreatedOrder, OrderCustomer, PaymentMethod } from '@/types';
 import { calculateTotals, formatCurrency } from '@/utils/format';
 import { openRazorpayCheckout } from '@/utils/razorpay';
+import {
+  hasValidationErrors,
+  validateCheckoutForm,
+  type CheckoutFormErrors,
+} from '@/validations';
 
 const INITIAL_CUSTOMER: OrderCustomer = {
   name: '',
@@ -33,7 +38,7 @@ const INITIAL_CUSTOMER: OrderCustomer = {
   pin: '',
 };
 
-type FormErrors = Partial<Record<keyof OrderCustomer, string>>;
+type FormErrors = CheckoutFormErrors;
 
 function makeIdempotencyKey() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -153,30 +158,9 @@ export function CheckoutModal() {
   };
 
   const validate = (): boolean => {
-    const next: FormErrors = {};
-    if (customer.name.trim().length < 2) {
-      next.name = 'Please enter your full name.';
-    }
-    if (!/^\d{10}$/.test(customer.mobile.trim())) {
-      next.mobile = 'Enter a valid 10-digit mobile number.';
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) {
-      next.email = 'Enter a valid email address.';
-    }
-    if (customer.address.trim().length < 5) {
-      next.address = 'Enter your full street address.';
-    }
-    if (customer.city.trim().length < 2) {
-      next.city = 'Enter your city.';
-    }
-    if (customer.state.trim().length < 2) {
-      next.state = 'Enter your state.';
-    }
-    if (!/^\d{6}$/.test(customer.pin.trim())) {
-      next.pin = 'Enter a valid 6-digit PIN code.';
-    }
+    const next = validateCheckoutForm(customer);
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return !hasValidationErrors(next);
   };
 
   const handleSubmit = async (e: FormEvent) => {

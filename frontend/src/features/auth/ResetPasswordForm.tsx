@@ -8,6 +8,11 @@ import {
 } from '@/components/ui';
 import { resetPasswordApi } from '@/services/auth.service';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
+import {
+  hasValidationErrors,
+  validateResetPasswordForm,
+  type ResetPasswordFormErrors,
+} from '@/validations';
 
 interface ResetPasswordFormProps {
   initialToken?: string;
@@ -20,27 +25,19 @@ export function ResetPasswordForm({ initialToken = '' }: ResetPasswordFormProps)
   const [token, setToken] = useState(initialToken);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [errors, setErrors] = useState<{
-    token?: string;
-    password?: string;
-    confirmPassword?: string;
-  }>({});
+  const [errors, setErrors] = useState<ResetPasswordFormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const validate = () => {
-    const next: typeof errors = {};
-    if (token.trim().length < 10) {
-      next.token = 'Valid reset token is required';
-    }
-    if (password.length < 6) {
-      next.password = 'Password must be at least 6 characters';
-    }
-    if (confirmPassword !== password) {
-      next.confirmPassword = 'Passwords do not match';
-    }
+    const next = validateResetPasswordForm({
+      token,
+      requireToken: true,
+      password,
+      confirmPassword,
+    });
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return !hasValidationErrors(next);
   };
 
   const handleSubmit = async (e: FormEvent) => {

@@ -11,15 +11,11 @@ import { OtpVerificationBox } from '@/features/auth/OtpVerificationBox';
 import { resendOtpApi, type RegisterOtpChallenge } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
-
-interface RegisterErrors {
-  name?: string;
-  email?: string;
-  phone?: string;
-  password?: string;
-  confirmPassword?: string;
-  acceptTerms?: string;
-}
+import {
+  hasValidationErrors,
+  validateRegisterForm,
+  type RegisterFormErrors,
+} from '@/validations';
 
 export function RegisterForm() {
   const navigate = useNavigate();
@@ -44,7 +40,7 @@ export function RegisterForm() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
-  const [errors, setErrors] = useState<RegisterErrors>({});
+  const [errors, setErrors] = useState<RegisterFormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -57,27 +53,16 @@ export function RegisterForm() {
   const [otpSuccess, setOtpSuccess] = useState<string | null>(null);
 
   const validate = () => {
-    const next: RegisterErrors = {};
-    if (name.trim().length < 2) {
-      next.name = 'Full name must be at least 2 characters';
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = 'Enter a valid email address';
-    }
-    if (!/^\d{10}$/.test(phone.trim())) {
-      next.phone = 'Enter a valid 10-digit mobile number';
-    }
-    if (password.length < 6) {
-      next.password = 'Password must be at least 6 characters';
-    }
-    if (confirmPassword !== password) {
-      next.confirmPassword = 'Passwords do not match';
-    }
-    if (!acceptTerms) {
-      next.acceptTerms = 'You must accept the Terms & Conditions';
-    }
+    const next = validateRegisterForm({
+      name,
+      email,
+      phone,
+      password,
+      confirmPassword,
+      acceptTerms,
+    });
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return !hasValidationErrors(next);
   };
 
   const handleSubmit = async (e: FormEvent) => {

@@ -9,6 +9,11 @@ import {
 } from '@/components/ui';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
+import {
+  hasValidationErrors,
+  validateLoginForm,
+  type LoginFormErrors,
+} from '@/validations';
 
 interface LoginFormProps {
   redirectTo?: string;
@@ -35,22 +40,14 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>(
-    {},
-  );
+  const [errors, setErrors] = useState<LoginFormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const validate = () => {
-    const next: { email?: string; password?: string } = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = 'Enter a valid email address';
-    }
-    if (!password) {
-      next.password = 'Password is required';
-    }
+    const next = validateLoginForm({ email, password });
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return !hasValidationErrors(next);
   };
 
   const handleSubmit = async (e: FormEvent) => {

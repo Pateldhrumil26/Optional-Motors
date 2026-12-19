@@ -16,6 +16,7 @@ import { notFoundHandler } from '@/shared/middleware/validate.middleware';
 import { responseMiddleware } from '@/shared/utils/response';
 
 const app = express();
+app.set('etag', false);
 
 const normalizeOrigin = (value: string) => value.trim().replace(/\/+$/, '');
 const allowedCorsOrigins = new Set(
@@ -65,8 +66,8 @@ app.use(
 );
 
 app.use(cookieParser());
-app.use(express.json({ limit: '5mb' }));
-app.use(express.urlencoded({ limit: '5mb', extended: true }));
+app.use(express.json({ limit: '15mb' }));
+app.use(express.urlencoded({ limit: '15mb', extended: true }));
 
 app.use(responseMiddleware);
 

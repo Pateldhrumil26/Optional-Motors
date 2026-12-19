@@ -3399,22 +3399,7 @@ html {
   background-color: var(--bg-secondary);
 }
 
-.catalog-showcase-inner {
-  display: grid;
-  grid-template-columns: 140px 1fr;
-  gap: 1rem;
-  padding: 1.1rem;
-  align-items: center;
-}
-
-.catalog-showcase-inner--no-img {
-  grid-template-columns: 1fr;
-}
-
 @media (max-width: 520px) {
-  .catalog-showcase-inner {
-    grid-template-columns: 1fr;
-  }
 
   .modal-backdrop {
     padding: 0.65rem;
