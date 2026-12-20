@@ -104,7 +104,7 @@ const REPORT_TABS = [
   { id: 'products', label: 'Products' },
   { id: 'customers', label: 'Customers' },
   { id: 'orders', label: 'Orders & Payments' },
-  { id: 'locations', label: 'Vehicles & Locations' },
+  { id: 'locations', label: 'Spaces & Locations' },
   { id: 'insights', label: 'Discounts & Reviews' },
 ];
 
@@ -300,7 +300,7 @@ export function ReportsAnalytics() {
 
     return {
       fileName: `optional-motors-report-${new Date().toISOString().slice(0, 10)}`,
-      reportTitle: 'Optional Motors — Reports & Analytics',
+      reportTitle: 'Saturn Light — Reports & Analytics',
       filterSummary,
       kpis,
       sections: [
@@ -1043,11 +1043,11 @@ export function ReportsAnalytics() {
               <GlobalCard variant="basic" padding="md">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
                   <Car size={18} style={{ color: 'var(--accent)' }} />
-                  <h3 style={{ fontSize: '1.02rem' }}>Vehicle Type &amp; Model Demand</h3>
+                  <h3 style={{ fontSize: '1.02rem' }}>Space &amp; Application Demand</h3>
                 </div>
                 <GlobalTable
                   columns={[
-                    { key: 'vehicleType', header: 'Vehicle Type' },
+                    { key: 'vehicleType', header: 'Space / Application' },
                     { key: 'productCount', header: 'Products' },
                     { key: 'unitsSold', header: 'Units Sold' },
                     {

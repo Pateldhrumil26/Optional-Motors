@@ -759,7 +759,7 @@ export async function generateLabelForOrder(orderIdOrNumber: string) {
   const res = isTestShipment
     ? {
         label_url: `data:text/plain;charset=utf-8,${encodeURIComponent(
-          `OPTIONAL MOTORS - TEST SHIPPING LABEL\nOrder: ${order.orderNumber}\nAWB: ${order.shippingDetails?.awbCode || 'N/A'}\nCourier: ${order.shippingDetails?.courierName || 'Test Courier'}\nTo: ${order.customer.name}\n${order.customer.address}, ${order.customer.city}, ${order.customer.state} - ${order.customer.pin}\nPhone: ${order.customer.mobile}\nPayment: ${order.paymentMethod} (INR ${order.total})`,
+          `SATURN LIGHT - TEST SHIPPING LABEL\nOrder: ${order.orderNumber}\nAWB: ${order.shippingDetails?.awbCode || 'N/A'}\nCourier: ${order.shippingDetails?.courierName || 'Test Courier'}\nTo: ${order.customer.name}\n${order.customer.address}, ${order.customer.city}, ${order.customer.state} - ${order.customer.pin}\nPhone: ${order.customer.mobile}\nPayment: ${order.paymentMethod} (INR ${order.total})`,
         )}`,
       }
     : await shiprocketRequest<{ label_url?: string }>(
@@ -799,7 +799,7 @@ export async function generateManifestForOrder(orderIdOrNumber: string) {
   const res = isTestShipment
     ? {
         manifest_url: `data:text/plain;charset=utf-8,${encodeURIComponent(
-          `OPTIONAL MOTORS - TEST MANIFEST\nOrder: ${order.orderNumber}\nShipment ID: ${shipmentId}\nAWB: ${order.shippingDetails?.awbCode || 'N/A'}\nCourier: ${order.shippingDetails?.courierName || 'Test Courier'}\nGenerated: ${new Date().toISOString()}`,
+          `SATURN LIGHT - TEST MANIFEST\nOrder: ${order.orderNumber}\nShipment ID: ${shipmentId}\nAWB: ${order.shippingDetails?.awbCode || 'N/A'}\nCourier: ${order.shippingDetails?.courierName || 'Test Courier'}\nGenerated: ${new Date().toISOString()}`,
         )}`,
       }
     : await shiprocketRequest<{ manifest_url?: string }>(
@@ -923,16 +923,21 @@ export async function trackOrderShipment(
     );
   }
 
-  const awb = order.shippingDetails?.awbCode;
+  const awb =
+    order.shippingDetails?.awbCode || order.shippingDetails?.trackingId;
+  const trackingId = order.shippingDetails?.trackingId || awb || null;
   const shipmentId = order.shippingDetails?.shipmentId;
 
   if (
+    !shipmentId ||
     (!awb && !shipmentId) ||
     isTestMode() ||
     Boolean(awb?.startsWith('TEST-AWB-'))
   ) {
     return {
-      trackingStatus: order.shippingDetails?.trackingStatus || 'Order Placed',
+      trackingStatus:
+        order.shippingDetails?.trackingStatus || order.orderStatus || 'Order Placed',
+      trackingId,
       awbCode: awb || null,
       courierName: order.shippingDetails?.courierName || null,
       estimatedDeliveryDate:

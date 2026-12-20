@@ -62,6 +62,7 @@ export function OrderManagement() {
     useState<OrderStatus>('Confirmed');
   const [nextPaymentStatus, setNextPaymentStatus] =
     useState<PaymentStatus>('Pending');
+  const [trackingId, setTrackingId] = useState('');
   const [statusNote, setStatusNote] = useState('');
   const [updating, setUpdating] = useState(false);
 
@@ -105,6 +106,9 @@ export function OrderManagement() {
     setSelectedOrder(order);
     setNextOrderStatus(order.orderStatus);
     setNextPaymentStatus(order.paymentStatus);
+    setTrackingId(
+      order.shippingDetails?.trackingId || order.shippingDetails?.awbCode || '',
+    );
     setStatusNote('');
   };
 
@@ -115,10 +119,16 @@ export function OrderManagement() {
     try {
       const updated = await updateAdminOrderStatusApi(selectedOrder.id, {
         orderStatus: nextOrderStatus,
+        trackingId: trackingId.trim(),
         note: statusNote.trim() || undefined,
       });
       setSelectedOrder(updated);
       setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+      setTrackingId(
+        updated.shippingDetails?.trackingId ||
+          updated.shippingDetails?.awbCode ||
+          '',
+      );
       setStatusNote('');
       showToast(`Order ${updated.orderNumber} updated`);
     } catch (err) {
@@ -183,19 +193,30 @@ export function OrderManagement() {
     {
       key: 'orderStatus',
       header: 'Order Status',
-      render: (r) => (
-        <GlobalBadge
-          tone={
-            r.orderStatus === 'Delivered'
-              ? 'success'
-              : r.orderStatus === 'Cancelled' || r.orderStatus === 'Returned'
-                ? 'danger'
-                : 'info'
-          }
-        >
-          {r.orderStatus}
-        </GlobalBadge>
-      ),
+      render: (r) => {
+        const trk =
+          r.shippingDetails?.trackingId || r.shippingDetails?.awbCode;
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.22rem', alignItems: 'flex-start' }}>
+            <GlobalBadge
+              tone={
+                r.orderStatus === 'Delivered'
+                  ? 'success'
+                  : r.orderStatus === 'Cancelled' || r.orderStatus === 'Returned'
+                    ? 'danger'
+                    : 'info'
+              }
+            >
+              {r.orderStatus}
+            </GlobalBadge>
+            {trk && (
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                Tracking: <strong style={{ color: 'var(--text-primary)' }}>{trk}</strong>
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: 'createdAt',
@@ -241,7 +262,7 @@ export function OrderManagement() {
             <GlobalInput
               id="ordSearch"
               label="Search Orders"
-              placeholder="Order ID, customer name, email, mobile..."
+              placeholder="Order ID, Tracking ID, customer name, email..."
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -362,6 +383,22 @@ export function OrderManagement() {
                   {selectedOrder.customer.address}, {selectedOrder.customer.city},{' '}
                   {selectedOrder.customer.state} - {selectedOrder.customer.pin}
                 </p>
+                {(selectedOrder.shippingDetails?.trackingId ||
+                  selectedOrder.shippingDetails?.awbCode) && (
+                  <p
+                    style={{
+                      fontSize: '0.84rem',
+                      marginTop: '0.45rem',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    Tracking ID:{' '}
+                    <strong style={{ color: 'var(--accent)' }}>
+                      {selectedOrder.shippingDetails?.trackingId ||
+                        selectedOrder.shippingDetails?.awbCode}
+                    </strong>
+                  </p>
+                )}
               </GlobalCard>
 
               <GlobalCard variant="info" padding="md">
@@ -416,22 +453,31 @@ export function OrderManagement() {
               }}
             >
               <h4>Update Order Status</h4>
-              <GlobalSelect
-                id="updateOrderStatus"
-                label="Order Status"
-                value={nextOrderStatus}
-                onChange={(e) =>
-                  setNextOrderStatus(e.target.value as OrderStatus)
-                }
-                options={ORDER_STATUS_OPTIONS.map((s) => ({
-                  value: s,
-                  label: s,
-                }))}
-              />
+              <div className="form-row">
+                <GlobalSelect
+                  id="updateOrderStatus"
+                  label="Order Status"
+                  value={nextOrderStatus}
+                  onChange={(e) =>
+                    setNextOrderStatus(e.target.value as OrderStatus)
+                  }
+                  options={ORDER_STATUS_OPTIONS.map((s) => ({
+                    value: s,
+                    label: s,
+                  }))}
+                />
+                <GlobalInput
+                  id="trackingId"
+                  label="Tracking ID"
+                  placeholder="e.g., TRK-984512 / BlueDart AWB #12345"
+                  value={trackingId}
+                  onChange={(e) => setTrackingId(e.target.value)}
+                />
+              </div>
               <GlobalInput
                 id="statusNote"
                 label="Status Note (Optional)"
-                placeholder="e.g., Dispatched via BlueDart AWB #12345"
+                placeholder="e.g., Dispatched via BlueDart courier"
                 value={statusNote}
                 onChange={(e) => setStatusNote(e.target.value)}
               />

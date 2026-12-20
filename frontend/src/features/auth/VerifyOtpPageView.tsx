@@ -53,7 +53,7 @@ export function VerifyOtpPageView({
       } else {
         await verifyRegistrationOtp({ email: confirmedEmail, otp });
         setSuccess('Email verified and account activated!');
-        showToast('Account verified! Welcome to Optional Motors.');
+        showToast('Account verified! Welcome to Saturn Light.');
         await navigate({ to: '/' });
       }
     } catch (err) {

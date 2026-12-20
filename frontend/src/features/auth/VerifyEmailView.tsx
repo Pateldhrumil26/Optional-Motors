@@ -52,7 +52,7 @@ export function VerifyEmailView({ initialToken = '' }: VerifyEmailViewProps) {
         <GlobalCard variant="basic" padding="lg">
           <div className="auth-header">
             <h1>Email Verification</h1>
-            <p>Verify your Optional Motors account email address.</p>
+            <p>Verify your Saturn Light account email address.</p>
           </div>
 
           {error && (

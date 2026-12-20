@@ -208,7 +208,7 @@ export function CheckoutPageView() {
   if (!initialized || !user) {
     return (
       <section className="section">
-        <div className="container" style={{ display: 'flex', justifyContent: 'center', padding: '4rem 0' }}>
+        <div className="container" style={{ display: 'flex', justifyContent: 'center', padding: '2.5rem 0' }}>
           <Spinner size={34} />
         </div>
       </section>
@@ -379,7 +379,7 @@ export function CheckoutPageView() {
           ]}
         />
 
-        <div className="portal-page-header" style={{ margin: '1rem 0 1.5rem' }}>
+        <div className="portal-page-header" style={{ margin: '0.65rem 0 1rem' }}>
           <div>
             <h1>Checkout</h1>
             <p>Enter shipping details and select your payment method.</p>
@@ -388,7 +388,7 @@ export function CheckoutPageView() {
 
         {cart.length === 0 ? (
           <GlobalCard variant="basic" padding="lg">
-            <div style={{ textAlign: 'center', padding: '1.5rem 0' }}>
+            <div style={{ textAlign: 'center', padding: '0.5rem 0' }}>
               <EmptyState message="Your cart is empty. Add products before checking out." />
               <div style={{ marginTop: '1rem' }}>
                 <Link to="/products">
@@ -551,12 +551,12 @@ export function CheckoutPageView() {
                               justifyContent: 'space-between',
                               gap: '0.75rem',
                               padding: '0.7rem 0.9rem',
-                              borderRadius: '10px',
+                              borderRadius: 0,
                               border: isSelected
-                                ? '1.5px solid var(--accent)'
+                                ? '1.5px solid var(--text-primary)'
                                 : '1px solid var(--border-color)',
                               background: isSelected
-                                ? 'rgba(249, 115, 22, 0.08)'
+                                ? 'var(--bg-secondary)'
                                 : 'var(--bg-surface)',
                               textAlign: 'left',
                               cursor: 'pointer',
@@ -671,9 +671,9 @@ export function CheckoutPageView() {
                 style={{
                   margin: '1rem 0 0.85rem',
                   padding: '0.85rem 1rem',
-                  borderRadius: '10px',
+                  borderRadius: 0,
                   border: '1px solid var(--border-color)',
-                  background: 'var(--bg-surface)',
+                  background: 'var(--bg-secondary)',
                 }}
               >
                 <label

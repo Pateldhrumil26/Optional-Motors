@@ -1,6 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  BrandLogo,
   GlobalAlert,
   GlobalButton,
   GlobalCard,
@@ -25,6 +26,10 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
   const initialized = useAuthStore((s) => s.initialized);
   const loginCustomer = useAuthStore((s) => s.loginCustomer);
   const showToast = useStorefrontStore((s) => s.showToast);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   useEffect(() => {
     if (!initialized || !user) return;
@@ -85,8 +90,11 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
       <div className="auth-card-wrap">
         <GlobalCard variant="basic" padding="lg">
           <div className="auth-header">
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.85rem' }}>
+              <BrandLogo size="sm" variant="stacked" />
+            </div>
             <h1>Sign In</h1>
-            <p>Access your Optional Motors account, orders, or admin dashboard.</p>
+            <p>Access your Saturn Light account, orders, or studio admin dashboard.</p>
           </div>
 
           {serverError && serverError.toLowerCase().includes('not verified') && (
@@ -160,7 +168,12 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
 
           <div className="auth-footer-link">
             Don&apos;t have an account?{' '}
-            <Link to="/register">Create Customer Account</Link>
+            <Link
+              to="/register"
+              search={redirectTo ? { redirect: redirectTo } : {}}
+            >
+              Create Customer Account
+            </Link>
           </div>
         </GlobalCard>
       </div>

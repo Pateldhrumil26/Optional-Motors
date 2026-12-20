@@ -5,5 +5,11 @@ import { RegisterForm } from '@/features/auth/RegisterForm';
 export const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/register',
-  component: RegisterForm,
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
+    redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
+  }),
+  component: function RegisterPage() {
+    const { redirect } = registerRoute.useSearch();
+    return <RegisterForm redirectTo={redirect} />;
+  },
 });

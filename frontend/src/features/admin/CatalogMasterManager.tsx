@@ -31,12 +31,20 @@ import { useStorefrontStore } from '@/store/useStorefrontStore';
 import type { MasterRecordItem } from '@/types';
 
 const FALLBACK_CATEGORIES = [
-  'Car Accessories',
-  'Lighting',
-  'Interior Accessories',
-  'Exterior Accessories',
+  'Chandeliers',
+  'Pendant Lights',
+  'Wall Lights',
+  'Table & Floor Lamps',
+  'Architectural & Track',
+  'Outdoor Lights',
 ];
-const FALLBACK_VEHICLE_TYPES = ['Car', 'Bike', 'Motorcycle', 'Universal'];
+const FALLBACK_VEHICLE_TYPES = [
+  'Living & Dining',
+  'Bedroom & Lounge',
+  'Hospitality & Hotel',
+  'Commercial & Office',
+  'Outdoor & Facade',
+];
 
 interface CatalogFormState {
   title: string;
@@ -54,9 +62,9 @@ const INITIAL_FORM: CatalogFormState = {
   title: '',
   code: '',
   images: ['', '', ''],
-  category: 'Car Accessories',
+  category: 'Chandeliers',
   productsName: '',
-  vehicleType: 'Car',
+  vehicleType: 'Living & Dining',
   compatibleModels: '',
   description: '',
   isActive: true,
@@ -418,7 +426,7 @@ export function CatalogMasterManager() {
     <>
       <GlobalPageHeader
         title="Catalog Master"
-        subtitle="Create and manage visual automotive catalogs with images, product highlights, vehicle compatibility, and descriptions."
+        subtitle="Create and manage visual Saturn Light lookbooks with images, luminaire highlights, space applications, and descriptions."
         actions={
           <GlobalButton variant="primary" size="sm" onClick={openCreate}>
             <Plus size={15} /> Add Catalog
@@ -439,7 +447,7 @@ export function CatalogMasterManager() {
           <div style={{ flex: '1 1 260px' }}>
             <GlobalInput
               label="Search Catalogs"
-              placeholder="Search by catalog name, products name, or vehicle model..."
+              placeholder="Search by catalog name, luminaire series, or room space..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -499,7 +507,7 @@ export function CatalogMasterManager() {
             <GlobalInput
               id="catalogProductsName"
               label="3. Products Name"
-              placeholder="e.g., LED Headlights, Seat Covers, Dash Cams"
+              placeholder="e.g., Aurelia Crystal Chandelier, Lumea Linear Pendant"
               value={form.productsName}
               onChange={(e) =>
                 setForm((f) => ({ ...f, productsName: e.target.value }))
@@ -510,7 +518,7 @@ export function CatalogMasterManager() {
           <div className="form-row">
             <GlobalSelect
               id="catalogVehicleType"
-              label="4. Vehicle Type"
+              label="4. Space / Application"
               value={form.vehicleType}
               onChange={(e) =>
                 setForm((f) => ({
@@ -522,8 +530,8 @@ export function CatalogMasterManager() {
             />
             <GlobalInput
               id="catalogModels"
-              label="5. Compatible Vehicle Models"
-              placeholder="e.g., Swift, Creta, Nexon, Apache RR 310"
+              label="5. Recommended Spaces & Specs"
+              placeholder="e.g., Living Rooms, Duplex Foyers & Boutique Suites"
               value={form.compatibleModels}
               onChange={(e) =>
                 setForm((f) => ({ ...f, compatibleModels: e.target.value }))

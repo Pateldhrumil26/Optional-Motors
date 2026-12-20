@@ -1,223 +1,236 @@
 import { logger } from '@/config/logger';
 import { Product, type VehicleType } from '@/modules/products/product.model';
 
+const LEGACY_AUTOMOTIVE_PRODUCT_IDS = [
+  'om-101',
+  'om-102',
+  'om-103',
+  'om-104',
+  'om-105',
+  'om-106',
+  'om-107',
+  'om-108',
+  'om-109',
+  'om-110',
+];
+
 export const DEFAULT_PRODUCTS = [
   {
-    productId: 'om-101',
-    sku: 'OM-LED-101',
-    name: 'ProBeam H7 LED Headlight Kit',
-    brand: 'ProBeam Illumination',
-    category: 'Lighting',
-    vehicleType: 'Car' as VehicleType,
-    compatibleModels: 'Swift, Baleno, i20, Creta, Nexon',
-    mrp: 4499,
-    price: 3499,
-    discountPercent: 22,
+    productId: 'sl-101',
+    sku: 'SL-CHD-101',
+    name: 'Aurelia Double-Ring Crystal LED Chandelier',
+    brand: 'Saturn Light Atelier',
+    category: 'Chandeliers',
+    vehicleType: 'Living & Dining' as VehicleType,
+    compatibleModels: '3CCT (3000K / 4000K / 6000K) • Living Room & Foyer',
+    mrp: 38999,
+    price: 32499,
+    discountPercent: 17,
     description:
-      '12,000LM 6000K cool-white dual-chip LED bulbs with aviation aluminum cooling.',
-    image: '/images/products/om-101.jpg',
+      'Hand-cut K9 crystal double-ring suspended LED chandelier in brushed champagne brass with 3CCT remote dimming.',
+    image: '/images/products/sl-101.jpg',
     images: [
-      '/images/products/om-101.jpg',
-      '/images/products/om-106.jpg',
-      '/images/products/om-104.jpg',
+      '/images/products/sl-101.jpg',
+      '/images/products/sl-106.jpg',
+      '/images/products/sl-102.jpg',
     ],
     featured: true,
     inStock: true,
   },
   {
-    productId: 'om-102',
-    sku: 'OM-EXT-102',
-    name: 'Forged Carbon Trunk Spoiler',
-    brand: 'Optional Motors OEM+',
-    category: 'Exterior Accessories',
-    vehicleType: 'Car' as VehicleType,
-    compatibleModels: 'City, Verna, Virtus, Slavia, Civic',
-    mrp: 8499,
-    price: 6999,
+    productId: 'sl-102',
+    sku: 'SL-PND-102',
+    name: 'Lumea 3CCT Architectural Linear Pendant',
+    brand: 'Saturn Light Studio',
+    category: 'Pendant Lights',
+    vehicleType: 'Living & Dining' as VehicleType,
+    compatibleModels: '1200mm Linear • Dining Table, Island & Boardroom',
+    mrp: 19999,
+    price: 16499,
     discountPercent: 18,
     description:
-      'UV-protected glossy forged carbon fiber rear lip spoiler for sporty aerodynamics.',
-    image: '/images/products/om-102.jpg',
+      'Minimalist matte-black and brushed-brass suspended linear LED pendant with warm, neutral, and daylight switching.',
+    image: '/images/products/sl-102.jpg',
     images: [
-      '/images/products/om-102.jpg',
-      '/images/products/om-103.jpg',
-      '/images/products/om-108.jpg',
+      '/images/products/sl-102.jpg',
+      '/images/products/sl-105.jpg',
+      '/images/products/sl-101.jpg',
     ],
     featured: true,
     inStock: true,
   },
   {
-    productId: 'om-103',
-    sku: 'OM-INT-103',
-    name: 'Nappa Leather Seat Covers',
-    brand: 'Optional Motors OEM+',
-    category: 'Interior Accessories',
-    vehicleType: 'Car' as VehicleType,
-    compatibleModels: 'Creta, Seltos, Brezza, Grand Vitara',
-    mrp: 6999,
-    price: 5499,
-    discountPercent: 21,
+    productId: 'sl-103',
+    sku: 'SL-WAL-103',
+    name: 'Halo Fluted Alabaster Brass Wall Sconce',
+    brand: 'Saturn Light Atelier',
+    category: 'Wall Lights',
+    vehicleType: 'Bedroom & Lounge' as VehicleType,
+    compatibleModels: '2700K Warm CRI 95+ • Bedroom, Hallway & Hotel Suite',
+    mrp: 11499,
+    price: 8999,
+    discountPercent: 22,
     description:
-      'Quilted black Nappa leatherette seat covers with signature orange contrast stitching.',
-    image: '/images/products/om-103.jpg',
+      'Carved Spanish white alabaster marble wall sconce set in solid brushed brass casting a soft diffused architectural glow.',
+    image: '/images/products/sl-103.jpg',
     images: [
-      '/images/products/om-103.jpg',
-      '/images/products/om-108.jpg',
-      '/images/products/om-106.jpg',
+      '/images/products/sl-103.jpg',
+      '/images/products/sl-104.jpg',
+      '/images/products/sl-107.jpg',
     ],
     featured: true,
     inStock: true,
   },
   {
-    productId: 'om-104',
-    sku: 'OM-ELE-104',
-    name: '9-Inch Wireless CarPlay Display',
-    brand: 'Optional Motors Tech',
-    category: 'Car Electronics',
-    vehicleType: 'Car' as VehicleType,
-    compatibleModels: 'Universal 12V Dashboard Fit',
-    mrp: 14999,
-    price: 11999,
-    discountPercent: 20,
-    description:
-      'HD IPS floating touchscreen with wireless Apple CarPlay, Android Auto & Bluetooth 5.3.',
-    image: '/images/products/om-104.jpg',
-    images: [
-      '/images/products/om-104.jpg',
-      '/images/products/om-105.jpg',
-      '/images/products/om-101.jpg',
-    ],
-    featured: true,
-    inStock: true,
-  },
-  {
-    productId: 'om-105',
-    sku: 'OM-ELE-105',
-    name: '4K Dual-Channel Dash Cam',
-    brand: 'Optional Motors Tech',
-    category: 'Car Electronics',
-    vehicleType: 'Universal' as VehicleType,
-    compatibleModels: 'All Cars & SUVs',
+    productId: 'sl-104',
+    sku: 'SL-LMP-104',
+    name: 'Solis Brushed Brass Dome Table Lamp',
+    brand: 'Saturn Light Studio',
+    category: 'Table & Floor Lamps',
+    vehicleType: 'Bedroom & Lounge' as VehicleType,
+    compatibleModels: 'Touch Stepless Dimmer • Bedside, Study & Console',
     mrp: 9499,
     price: 7499,
     discountPercent: 21,
     description:
-      'Ultra-HD front & rear recording with night vision, G-sensor, and parking monitor.',
-    image: '/images/products/om-105.jpg',
+      'Sculptural spun-brass mushroom dome table lamp with glare-free downward reflection and weighted cylindrical base.',
+    image: '/images/products/sl-104.jpg',
     images: [
-      '/images/products/om-105.jpg',
-      '/images/products/om-104.jpg',
-      '/images/products/om-107.jpg',
+      '/images/products/sl-104.jpg',
+      '/images/products/sl-107.jpg',
+      '/images/products/sl-103.jpg',
     ],
-    featured: false,
+    featured: true,
     inStock: true,
   },
   {
-    productId: 'om-106',
-    sku: 'OM-LED-106',
-    name: 'Amber Fiber Ambient Light Kit',
-    brand: 'ProBeam Illumination',
-    category: 'Lighting',
-    vehicleType: 'Car' as VehicleType,
-    compatibleModels: 'Universal Interior Trim',
-    mrp: 2999,
-    price: 2199,
-    discountPercent: 27,
+    productId: 'sl-105',
+    sku: 'SL-TRK-105',
+    name: 'Nanoslim 48V Magnetic LED Track Kit',
+    brand: 'Saturn Architectural',
+    category: 'Architectural & Track',
+    vehicleType: 'Commercial & Office' as VehicleType,
+    compatibleModels: '2m Recessed Track + Linear Flood + 2 Gimbal Spots',
+    mrp: 18499,
+    price: 14999,
+    discountPercent: 19,
     description:
-      '6-in-1 interior dashboard and door-trim LED fiber optic strips with app control.',
-    image: '/images/products/om-106.jpg',
+      'Ultra-slim recessed matte-black 48V magnetic ceiling track system with snap-in linear diffuser and CRI 97 spotlights.',
+    image: '/images/products/sl-105.jpg',
     images: [
-      '/images/products/om-106.jpg',
-      '/images/products/om-101.jpg',
-      '/images/products/om-103.jpg',
+      '/images/products/sl-105.jpg',
+      '/images/products/sl-108.jpg',
+      '/images/products/sl-102.jpg',
     ],
     featured: false,
     inStock: true,
   },
   {
-    productId: 'om-107',
-    sku: 'OM-ACC-107',
-    name: 'Cordless Digital Tire Inflator',
-    brand: 'Optional Motors OEM+',
-    category: 'Car Accessories',
-    vehicleType: 'Universal' as VehicleType,
-    compatibleModels: 'Cars, Bikes & Motorcycles',
-    mrp: 3499,
-    price: 2799,
+    productId: 'sl-106',
+    sku: 'SL-CHD-106',
+    name: 'Cascade Duplex Blown-Glass Chandelier',
+    brand: 'Saturn Light Atelier',
+    category: 'Chandeliers',
+    vehicleType: 'Hospitality & Hotel' as VehicleType,
+    compatibleModels: '2.4m Adjustable Drop • Duplex Staircase & Lobby',
+    mrp: 54999,
+    price: 45999,
+    discountPercent: 16,
+    description:
+      'Dramatic multi-drop blown amber and smoked glass globe chandelier designed for double-height stairwells and lobbies.',
+    image: '/images/products/sl-106.jpg',
+    images: [
+      '/images/products/sl-106.jpg',
+      '/images/products/sl-101.jpg',
+      '/images/products/sl-103.jpg',
+    ],
+    featured: false,
+    inStock: true,
+  },
+  {
+    productId: 'sl-107',
+    sku: 'SL-LMP-107',
+    name: 'Arc Minimalist Opal Globe Floor Lamp',
+    brand: 'Saturn Light Studio',
+    category: 'Table & Floor Lamps',
+    vehicleType: 'Living & Dining' as VehicleType,
+    compatibleModels: '1650mm Height • Reading Corner & Lounge Seating',
+    mrp: 14999,
+    price: 11999,
     discountPercent: 20,
     description:
-      'Portable 150 PSI smart air compressor with auto shut-off and orange LED gauge.',
-    image: '/images/products/om-107.jpg',
+      'Slender matte-charcoal and warm brass arched standing lamp crowned with a mouth-blown frosted opal glass sphere.',
+    image: '/images/products/sl-107.jpg',
     images: [
-      '/images/products/om-107.jpg',
-      '/images/products/om-105.jpg',
-      '/images/products/om-108.jpg',
+      '/images/products/sl-107.jpg',
+      '/images/products/sl-104.jpg',
+      '/images/products/sl-103.jpg',
     ],
     featured: false,
     inStock: true,
   },
   {
-    productId: 'om-108',
-    sku: 'OM-INT-108',
-    name: '3D All-Weather TPE Floor Mats',
-    brand: 'Optional Motors OEM+',
-    category: 'Interior Accessories',
-    vehicleType: 'Car' as VehicleType,
-    compatibleModels: 'Thar, Scorpio-N, XUV700, Safari, Harrier',
-    mrp: 4299,
-    price: 3299,
-    discountPercent: 23,
-    description:
-      'Laser-measured heavy-duty waterproof floor liners with anti-slip backing.',
-    image: '/images/products/om-108.jpg',
-    images: [
-      '/images/products/om-108.jpg',
-      '/images/products/om-103.jpg',
-      '/images/products/om-102.jpg',
-    ],
-    featured: false,
-    inStock: true,
-  },
-  {
-    productId: 'om-109',
-    sku: 'OM-BIKE-109',
-    name: 'CNC Aluminum Bar-End Mirrors',
-    brand: 'Optional Motors Moto',
-    category: 'Bike',
-    vehicleType: 'Motorcycle' as VehicleType,
-    compatibleModels: 'Royal Enfield, KTM Duke, Yamaha R15, MT-15',
-    mrp: 2499,
-    price: 1899,
-    discountPercent: 24,
-    description:
-      'Anti-glare blue-tinted wide-angle CNC machined bar-end mirrors for 22mm handlebars.',
-    image: '/images/products/om-109.jpg',
-    images: [
-      '/images/products/om-109.jpg',
-      '/images/products/om-101.jpg',
-      '/images/products/om-107.jpg',
-    ],
-    featured: false,
-    inStock: true,
-  },
-  {
-    productId: 'om-110',
-    sku: 'OM-BIKE-110',
-    name: 'Magnetic Waterproof Bike Tank Bag',
-    brand: 'Optional Motors Moto',
-    category: 'Accessories',
-    vehicleType: 'Bike' as VehicleType,
-    compatibleModels: 'Universal Metal Fuel Tanks',
-    mrp: 3199,
-    price: 2499,
+    productId: 'sl-108',
+    sku: 'SL-ARC-108',
+    name: 'Nova Deep-Recessed Anti-Glare COB Downlight (Pack of 2)',
+    brand: 'Saturn Architectural',
+    category: 'Architectural & Track',
+    vehicleType: 'Commercial & Office' as VehicleType,
+    compatibleModels: '12W × 2 • 75mm Cutout • UGR < 16 Anti-Glare Baffle',
+    mrp: 4499,
+    price: 3499,
     discountPercent: 22,
     description:
-      '14L touring tank bag with clear touchscreen phone pouch, rain cover, and reflective piping.',
-    image: '/images/products/om-110.jpg',
+      'Die-cast aluminum architectural ceiling COB downlights with champagne-gold deep reflector baffle and Osram LED driver.',
+    image: '/images/products/sl-108.jpg',
     images: [
-      '/images/products/om-110.jpg',
-      '/images/products/om-108.jpg',
-      '/images/products/om-103.jpg',
+      '/images/products/sl-108.jpg',
+      '/images/products/sl-105.jpg',
+      '/images/products/sl-109.jpg',
+    ],
+    featured: false,
+    inStock: true,
+  },
+  {
+    productId: 'sl-109',
+    sku: 'SL-OUT-109',
+    name: 'Terra IP65 Up-Down Architectural Facade Light',
+    brand: 'Saturn Exterior',
+    category: 'Outdoor Lights',
+    vehicleType: 'Outdoor & Facade' as VehicleType,
+    compatibleModels: 'IP65 Weatherproof • Exterior Facade, Terrace & Pillar',
+    mrp: 4999,
+    price: 3899,
+    discountPercent: 22,
+    description:
+      'Powder-coated architectural charcoal die-cast wall washer projecting crisp adjustable dual 3000K beams on stone facades.',
+    image: '/images/products/sl-109.jpg',
+    images: [
+      '/images/products/sl-109.jpg',
+      '/images/products/sl-110.jpg',
+      '/images/products/sl-108.jpg',
+    ],
+    featured: false,
+    inStock: true,
+  },
+  {
+    productId: 'sl-110',
+    sku: 'SL-OUT-110',
+    name: 'Horizon IP65 Landscape Pathway Bollard',
+    brand: 'Saturn Exterior',
+    category: 'Outdoor Lights',
+    vehicleType: 'Outdoor & Facade' as VehicleType,
+    compatibleModels: '600mm Bollard • Garden Walkway, Driveway & Courtyard',
+    mrp: 6999,
+    price: 5499,
+    discountPercent: 21,
+    description:
+      'Minimalist marine-grade dark aluminum garden bollard casting a 360-degree downward warm architectural wash.',
+    image: '/images/products/sl-110.jpg',
+    images: [
+      '/images/products/sl-110.jpg',
+      '/images/products/sl-109.jpg',
+      '/images/products/sl-107.jpg',
     ],
     featured: false,
     inStock: true,
@@ -225,11 +238,14 @@ export const DEFAULT_PRODUCTS = [
 ];
 
 export const seedProducts = async (): Promise<void> => {
-  const count = await Product.countDocuments();
-  if (count === 0) {
-    await Product.insertMany(DEFAULT_PRODUCTS);
-    logger.info(`Seeded ${DEFAULT_PRODUCTS.length} Optional Motors products`);
-    return;
+  // Remove legacy Optional Motors automotive seed items if present
+  const removedLegacy = await Product.deleteMany({
+    productId: { $in: LEGACY_AUTOMOTIVE_PRODUCT_IDS },
+  });
+  if (removedLegacy.deletedCount && removedLegacy.deletedCount > 0) {
+    logger.info(
+      `Removed ${removedLegacy.deletedCount} legacy automotive products during Saturn Light migration`,
+    );
   }
 
   let added = 0;
@@ -238,30 +254,29 @@ export const seedProducts = async (): Promise<void> => {
     if (!existing) {
       await Product.create(item);
       added++;
-    } else if (
-      !existing.sku ||
-      !existing.mrp ||
-      !existing.images?.length ||
-      existing.image?.endsWith('.svg')
-    ) {
-      if (!existing.sku) existing.sku = item.sku;
-      if (!existing.brand) existing.brand = item.brand;
-      if (!existing.vehicleType) existing.vehicleType = item.vehicleType;
-      if (!existing.compatibleModels) {
-        existing.compatibleModels = item.compatibleModels;
+    } else {
+      let dirty = false;
+      if (existing.brand && /staturn/i.test(existing.brand)) {
+        existing.brand = item.brand;
+        dirty = true;
       }
-      if (!existing.mrp) existing.mrp = item.mrp;
-      if (existing.image?.endsWith('.svg')) {
-        existing.image = item.image;
-        existing.images = item.images;
-      } else if (!existing.images || existing.images.length === 0) {
-        existing.images = item.images;
+      if (!existing.sku || !existing.mrp || !existing.images?.length) {
+        existing.sku = existing.sku || item.sku;
+        existing.brand = existing.brand || item.brand;
+        existing.vehicleType = existing.vehicleType || item.vehicleType;
+        existing.compatibleModels =
+          existing.compatibleModels || item.compatibleModels;
+        existing.mrp = existing.mrp || item.mrp;
+        if (!existing.images || existing.images.length === 0) {
+          existing.images = item.images;
+        }
+        dirty = true;
       }
-      await existing.save();
+      if (dirty) await existing.save();
     }
   }
 
   if (added > 0) {
-    logger.info(`Added ${added} new seeded products (total 10 catalog items)`);
+    logger.info(`Seeded ${added} Saturn Light architectural lighting products`);
   }
 };

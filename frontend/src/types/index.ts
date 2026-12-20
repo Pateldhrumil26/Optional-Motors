@@ -1,9 +1,10 @@
 export type ProductCategory =
-  | 'Car Accessories'
-  | 'Interior Accessories'
-  | 'Exterior Accessories'
-  | 'Lighting'
-  | 'Car Electronics';
+  | 'Chandeliers'
+  | 'Pendant Lights'
+  | 'Wall Lights'
+  | 'Table & Floor Lamps'
+  | 'Architectural & Track'
+  | 'Outdoor Lights';
 
 export type CategoryFilter = 'All' | ProductCategory;
 
@@ -152,6 +153,7 @@ export interface ShipmentTrackingEvent {
 export interface ShippingDetails {
   shiprocketOrderId?: number;
   shipmentId?: number;
+  trackingId?: string;
   awbCode?: string;
   courierId?: number;
   courierName?: string;

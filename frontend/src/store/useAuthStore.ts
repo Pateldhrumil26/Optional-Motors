@@ -26,10 +26,13 @@ function readPersistedAuth(): PersistedAuth {
     const raw = localStorage.getItem(AUTH_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedAuth>;
+      const accessToken = parsed.accessToken || null;
+      const refreshToken = parsed.refreshToken || null;
+      const user = accessToken || refreshToken ? (parsed.user || null) : null;
       return {
-        accessToken: parsed.accessToken || null,
-        refreshToken: parsed.refreshToken || null,
-        user: parsed.user || null,
+        accessToken,
+        refreshToken,
+        user,
       };
     }
   } catch {
@@ -125,7 +128,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     initAuth: async () => {
       const { accessToken, refreshToken } = get();
       if (!accessToken && !refreshToken) {
-        set({ initialized: true });
+        set({ user: null, initialized: true });
         return;
       }
 

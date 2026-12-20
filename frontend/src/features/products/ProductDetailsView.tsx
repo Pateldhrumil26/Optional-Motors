@@ -1,5 +1,14 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, Minus, Plus, ShoppingCart, Zap } from 'lucide-react';
+import {
+  ArrowLeft,
+  Award,
+  Minus,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
+  Zap,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ProductCard } from '@/components/products/ProductCard';
 import {
@@ -7,7 +16,6 @@ import {
   GlobalBadge,
   GlobalBreadcrumbs,
   GlobalButton,
-  GlobalCard,
   Skeleton,
 } from '@/components/ui';
 import { fetchProductById, fetchProducts } from '@/services/storefront.service';
@@ -23,6 +31,8 @@ interface ProductDetailsViewProps {
 export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const isAuthenticated = Boolean(user && accessToken);
   const addToCart = useStorefrontStore((s) => s.addToCart);
   const showToast = useStorefrontStore((s) => s.showToast);
 
@@ -44,7 +54,7 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
         setRelated(
           all
             .filter((p) => p.id !== item.id && p.category === item.category)
-            .slice(0, 3),
+            .slice(0, 4),
         );
       })
       .catch((err) =>
@@ -68,8 +78,9 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
     for (let i = 0; i < qty; i++) {
       addToCart(product, false);
     }
-    if (!user) {
+    if (!isAuthenticated) {
       showToast('Please sign in to buy this product.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       await navigate({ to: '/login', search: { redirect: '/checkout' } });
       return;
     }
@@ -80,7 +91,7 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
     return (
       <section className="section">
         <div className="container">
-          <Skeleton height="360px" />
+          <Skeleton height="440px" />
         </div>
       </section>
     );
@@ -93,10 +104,10 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
           <GlobalAlert tone="danger" title="Product Unavailable">
             {error || 'Product not found'}
           </GlobalAlert>
-          <div style={{ marginTop: '1rem' }}>
+          <div style={{ marginTop: '1.25rem' }}>
             <Link to="/products">
               <GlobalButton variant="outline">
-                <ArrowLeft size={16} /> Back to Products
+                <ArrowLeft size={16} /> Back to Collections
               </GlobalButton>
             </Link>
           </div>
@@ -111,11 +122,18 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
       ? product.images
       : [product.image];
   const activeImage = gallery[activeImgIdx] || product.image;
-  const discountPct =
-    product.discountPercent ??
-    (product.mrp && product.mrp > product.price
-      ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
-      : 0);
+  const finalPrice = product.discountedPrice ?? product.price;
+  const anchorPrice =
+    product.mrp && product.mrp > finalPrice
+      ? product.mrp
+      : product.price > finalPrice
+        ? product.price
+        : null;
+  const savings = anchorPrice ? anchorPrice - finalPrice : 0;
+  const pct =
+    anchorPrice && anchorPrice > 0
+      ? Math.round((savings / anchorPrice) * 100)
+      : (product.discountPercent ?? 0);
 
   return (
     <section className="section">
@@ -123,33 +141,47 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
         <GlobalBreadcrumbs
           items={[
             { label: 'Home', href: '/' },
-            { label: 'Products', href: '/products' },
+            { label: 'Collections', href: '/products' },
             { label: product.name },
           ]}
         />
 
         <div
           className="about-grid"
-          style={{ marginTop: '1.25rem', alignItems: 'start' }}
+          style={{ marginTop: '1.75rem', alignItems: 'start' }}
         >
-          <GlobalCard variant="basic" padding="md">
-            <img
-              src={activeImage}
-              alt={product.name}
+          {/* Left Square Prestige Media Gallery */}
+          <div data-reveal="">
+            <div
               style={{
-                width: '100%',
-                maxHeight: '420px',
-                objectFit: 'contain',
-                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--bg-secondary)',
+                border: '1px solid var(--border-color)',
+                aspectRatio: '1 / 1',
+                overflow: 'hidden',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
-            />
+            >
+              <img
+                src={activeImage}
+                alt={product.name}
+                className="zoom-image"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                }}
+              />
+            </div>
+
             {gallery.length > 1 && (
               <div
                 style={{
                   display: 'flex',
-                  gap: '0.6rem',
-                  marginTop: '0.75rem',
-                  justifyContent: 'center',
+                  gap: '0.65rem',
+                  marginTop: '0.85rem',
+                  flexWrap: 'wrap',
                 }}
               >
                 {gallery.map((imgUrl, idx) => (
@@ -158,151 +190,217 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
                     type="button"
                     onClick={() => setActiveImgIdx(idx)}
                     style={{
-                      padding: 4,
-                      borderRadius: 8,
+                      padding: 0,
+                      width: 68,
+                      height: 68,
                       border:
                         idx === activeImgIdx
-                          ? '2px solid var(--accent)'
+                          ? '1.5px solid var(--text-primary)'
                           : '1px solid var(--border-color)',
                       background: 'var(--bg-secondary)',
                       cursor: 'pointer',
+                      overflow: 'hidden',
                     }}
                   >
                     <img
                       src={imgUrl}
                       alt={`${product.name} ${idx + 1}`}
-                      style={{ width: 56, height: 56, objectFit: 'contain' }}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                      }}
                     />
                   </button>
                 ))}
               </div>
             )}
-          </GlobalCard>
+          </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <GlobalBadge tone="accent">{product.category}</GlobalBadge>
+          {/* Right Prestige Specification & Purchase Column */}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '1.1rem',
+            }}
+            data-reveal=""
+          >
+            <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+              <GlobalBadge tone="info">{product.category}</GlobalBadge>
               {product.vehicleType && (
                 <GlobalBadge tone="info">{product.vehicleType}</GlobalBadge>
               )}
               <GlobalBadge tone={inStock ? 'success' : 'danger'}>
-                {inStock ? 'In Stock' : 'Out of Stock'}
+                {inStock ? 'In Stock' : 'Sold Out'}
               </GlobalBadge>
+              {pct > 0 && <GlobalBadge tone="danger">{pct}% OFF</GlobalBadge>}
+              {product.bogoLabel && (
+                <GlobalBadge tone="accent">{product.bogoLabel}</GlobalBadge>
+              )}
             </div>
 
-            <h1 style={{ fontSize: 'clamp(1.7rem, 3vw, 2.3rem)', lineHeight: 1.15 }}>
+            <h1
+              style={{
+                fontSize: 'clamp(1.45rem, 2.6vw, 2rem)',
+                fontWeight: 400,
+                letterSpacing: '0.08em',
+                lineHeight: 1.25,
+              }}
+            >
               {product.name}
             </h1>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <div
+              style={{
+                paddingBottom: '1.1rem',
+                borderBottom: '1px solid var(--border-color)',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  gap: '0.75rem',
+                  flexWrap: 'wrap',
+                }}
+              >
                 <span
                   style={{
-                    fontSize: '1.85rem',
-                    fontWeight: 800,
-                    fontFamily: 'var(--font-heading)',
-                    color: 'var(--accent)',
+                    fontSize: '1.45rem',
+                    fontWeight: 500,
+                    letterSpacing: '0.04em',
+                    color: anchorPrice
+                      ? 'var(--sale-red)'
+                      : 'var(--text-primary)',
                   }}
                 >
-                  {formatCurrency(product.discountedPrice ?? product.price)}
+                  {formatCurrency(finalPrice)}
                 </span>
-                {(() => {
-                  const finalPrice = product.discountedPrice ?? product.price;
-                  const anchor =
-                    product.mrp && product.mrp > finalPrice
-                      ? product.mrp
-                      : product.price > finalPrice
-                        ? product.price
-                        : null;
-                  const savings = anchor ? anchor - finalPrice : 0;
-                  const pct =
-                    anchor && anchor > 0
-                      ? Math.round((savings / anchor) * 100)
-                      : discountPct;
-                  return (
-                    <>
-                      {anchor && (
-                        <span
-                          style={{
-                            fontSize: '1.1rem',
-                            color: 'var(--text-muted)',
-                            textDecoration: 'line-through',
-                          }}
-                        >
-                          {formatCurrency(anchor)}
-                        </span>
-                      )}
-                      {pct > 0 && (
-                        <GlobalBadge tone="success">{pct}% OFF</GlobalBadge>
-                      )}
-                      {product.bogoLabel && (
-                        <GlobalBadge tone="accent">{product.bogoLabel}</GlobalBadge>
-                      )}
-                    </>
-                  );
-                })()}
-              </div>
-              {(() => {
-                const finalPrice = product.discountedPrice ?? product.price;
-                const anchor =
-                  product.mrp && product.mrp > finalPrice
-                    ? product.mrp
-                    : product.price > finalPrice
-                      ? product.price
-                      : null;
-                const savings = anchor ? anchor - finalPrice : 0;
-                if (savings <= 0 && !product.appliedDiscountName) return null;
-                return (
-                  <span style={{ fontSize: '0.86rem', color: '#22c55e', fontWeight: 600 }}>
-                    {savings > 0 ? `You save ${formatCurrency(savings)}` : ''}
-                    {product.appliedDiscountName
-                      ? `${savings > 0 ? ' • ' : ''}${product.appliedDiscountName}`
-                      : ''}
+                {anchorPrice && (
+                  <span
+                    style={{
+                      fontSize: '1.02rem',
+                      color: 'var(--text-muted)',
+                      textDecoration: 'line-through',
+                    }}
+                  >
+                    {formatCurrency(anchorPrice)}
                   </span>
-                );
-              })()}
+                )}
+              </div>
+              {(savings > 0 || product.appliedDiscountName) && (
+                <p
+                  style={{
+                    fontSize: '0.78rem',
+                    color: 'var(--brass)',
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    marginTop: '0.35rem',
+                  }}
+                >
+                  {savings > 0 ? `Save ${formatCurrency(savings)}` : ''}
+                  {product.appliedDiscountName
+                    ? `${savings > 0 ? ' • ' : ''}${product.appliedDiscountName}`
+                    : ''}
+                </p>
+              )}
+              <p
+                style={{
+                  fontSize: '0.76rem',
+                  color: 'var(--text-muted)',
+                  marginTop: '0.25rem',
+                }}
+              >
+                Inclusive of all taxes. Free shipping on orders over ₹2,999.
+              </p>
             </div>
+
+            <p
+              style={{
+                color: 'var(--text-secondary)',
+                lineHeight: 1.72,
+                fontSize: '0.94rem',
+              }}
+            >
+              {product.description}
+            </p>
 
             {(product.sku || product.brand || product.compatibleModels) && (
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                  gap: '0.6rem',
-                  padding: '0.75rem 0.9rem',
-                  borderRadius: 'var(--radius-sm)',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                  gap: '0.75rem',
+                  padding: '0.95rem 1rem',
                   backgroundColor: 'var(--bg-secondary)',
                   border: '1px solid var(--border-color)',
-                  fontSize: '0.86rem',
+                  fontSize: '0.84rem',
                 }}
               >
                 {product.sku && (
                   <div>
-                    <span style={{ color: 'var(--text-muted)' }}>SKU: </span>
-                    <code>{product.sku}</code>
+                    <span
+                      style={{
+                        display: 'block',
+                        fontSize: '0.68rem',
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      SKU
+                    </span>
+                    <strong>{product.sku}</strong>
                   </div>
                 )}
                 {product.brand && (
                   <div>
-                    <span style={{ color: 'var(--text-muted)' }}>Brand: </span>
+                    <span
+                      style={{
+                        display: 'block',
+                        fontSize: '0.68rem',
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      Brand
+                    </span>
                     <strong>{product.brand}</strong>
                   </div>
                 )}
                 {product.compatibleModels && (
                   <div>
-                    <span style={{ color: 'var(--text-muted)' }}>Fits: </span>
+                    <span
+                      style={{
+                        display: 'block',
+                        fontSize: '0.68rem',
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      Specifications
+                    </span>
                     <strong>{product.compatibleModels}</strong>
                   </div>
                 )}
               </div>
             )}
 
-            <p style={{ color: 'var(--text-secondary)', lineHeight: 1.65 }}>
-              {product.description}
-            </p>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-              <span style={{ fontWeight: 600, fontSize: '0.92rem' }}>Quantity</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1.1rem' }}>
+              <span
+                style={{
+                  fontWeight: 500,
+                  fontSize: '0.75rem',
+                  letterSpacing: '0.16em',
+                  textTransform: 'uppercase',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                Quantity
+              </span>
               <div className="qty-box">
                 <button
                   type="button"
@@ -310,7 +408,7 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
                   aria-label="Decrease quantity"
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
                 >
-                  <Minus size={14} />
+                  <Minus size={13} />
                 </button>
                 <span className="qty-value">{qty}</span>
                 <button
@@ -319,17 +417,24 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
                   aria-label="Increase quantity"
                   onClick={() => setQty((q) => Math.min(20, q + 1))}
                 >
-                  <Plus size={14} />
+                  <Plus size={13} />
                 </button>
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+                gap: '0.75rem',
+                marginTop: '0.25rem',
+              }}
+            >
               <GlobalButton
-                variant="secondary"
+                variant="outline"
                 size="lg"
                 disabled={!inStock}
-                leftIcon={<ShoppingCart size={17} />}
+                leftIcon={<ShoppingBag size={16} strokeWidth={1.5} />}
                 onClick={handleAdd}
               >
                 Add to Cart
@@ -338,28 +443,55 @@ export function ProductDetailsView({ productId }: ProductDetailsViewProps) {
                 variant="primary"
                 size="lg"
                 disabled={!inStock}
-                leftIcon={<Zap size={17} />}
-                onClick={handleBuyNow}
+                leftIcon={<Zap size={16} strokeWidth={1.5} />}
+                onClick={() => void handleBuyNow()}
               >
-                Buy Now
+                Buy It Now
               </GlobalButton>
             </div>
 
-            <GlobalCard variant="info" padding="md">
-              <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                Free express shipping on orders above{' '}
-                <strong>₹2,999</strong>. Cash on Delivery &amp; Razorpay online
-                payments supported.
-              </p>
-            </GlobalCard>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                gap: '0.75rem',
+                paddingTop: '1rem',
+                marginTop: '0.25rem',
+                borderTop: '1px solid var(--border-color)',
+                fontSize: '0.76rem',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <Truck size={15} strokeWidth={1.5} />
+                <span>24h Dispatch</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <Award size={15} strokeWidth={1.5} />
+                <span>2-Year Warranty</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <ShieldCheck size={15} strokeWidth={1.5} />
+                <span>COD &amp; Razorpay</span>
+              </div>
+            </div>
           </div>
         </div>
 
         {related.length > 0 && (
-          <div style={{ marginTop: '3rem' }}>
-            <h2 className="section-title" style={{ marginBottom: '1.25rem' }}>
-              Related {product.category}
-            </h2>
+          <div
+            style={{
+              marginTop: '4rem',
+              paddingTop: '3rem',
+              borderTop: '1px solid var(--border-color)',
+            }}
+          >
+            <div className="section-header section-header--center" data-reveal="">
+              <span className="section-tag">Pair With Your Build</span>
+              <h2 className="section-title">
+                You May Also <strong>Like</strong>
+              </h2>
+            </div>
             <div className="product-grid">
               {related.map((p) => (
                 <ProductCard key={p.id} product={p} />

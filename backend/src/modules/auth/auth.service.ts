@@ -377,7 +377,7 @@ export const loginUser = async (
   if (user.accountStatus === 'blocked') {
     throw new ApiError(
       httpStatus.FORBIDDEN,
-      'Your account has been blocked. Please contact Optional Motors support.',
+      'Your account has been blocked. Please contact Saturn Light support.',
     );
   }
 

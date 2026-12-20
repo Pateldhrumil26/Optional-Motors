@@ -517,7 +517,7 @@ export const getProductReport = async (query: Partial<ReportFilterQuery>) => {
         sku: p.sku || p.productId.toUpperCase(),
         name: p.name,
         category: p.category,
-        brand: p.brand || 'Optional Motors',
+        brand: p.brand || 'Saturn Light',
         vehicleType: p.vehicleType || 'Universal',
         price: p.price,
         mrp: p.mrp || p.price,

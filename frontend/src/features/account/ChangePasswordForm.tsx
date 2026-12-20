@@ -64,7 +64,7 @@ export function ChangePasswordForm() {
       <div className="portal-page-header">
         <div>
           <h1>Change Password</h1>
-          <p>Keep your Optional Motors account secure with a strong password.</p>
+          <p>Keep your Saturn Light account secure with a strong password.</p>
         </div>
       </div>
 

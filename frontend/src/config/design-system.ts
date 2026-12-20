@@ -1,27 +1,27 @@
 /**
- * Centralized Design System Configuration for Optional Motors
- * Changing values here or in styles/variables.css & styles/theme.css
- * propagates across all Global UI components and pages.
+ * Centralized Design System Configuration for Saturn Light
+ * Colors decoded directly from the official Saturn Light logo:
+ *   Royal Blue #174399 | Deep Teal #025E82 | Energy Orange #F88221 | Slate #6C6B70
  */
 
 export const designSystem = {
   brand: {
-    name: 'Optional Motors',
-    tagline: 'Performance & Accessories',
+    name: 'Saturn Light',
+    tagline: 'Brightness For Today & Tomorrow',
   },
   typography: {
-    fontSans: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    fontDisplay: '"Rajdhani", "Inter", sans-serif',
+    fontSans: '"Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    fontDisplay: '"Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     sizes: {
-      xs: '0.75rem',
-      sm: '0.85rem',
-      base: '0.95rem',
-      md: '1.05rem',
-      lg: '1.25rem',
-      xl: '1.5rem',
-      '2xl': '2rem',
-      '3xl': '2.5rem',
-      hero: 'clamp(2.3rem, 5vw, 3.8rem)',
+      xs: '0.72rem',
+      sm: '0.8125rem',
+      base: '0.885rem',
+      md: '1rem',
+      lg: '1.15rem',
+      xl: '1.375rem',
+      '2xl': '1.75rem',
+      '3xl': '2.25rem',
+      hero: 'clamp(2rem, 4.2vw, 3.4rem)',
     },
     weights: {
       regular: 400,
@@ -30,30 +30,33 @@ export const designSystem = {
       bold: 700,
     },
     lineHeights: {
-      tight: 1.1,
-      snug: 1.25,
-      normal: 1.6,
+      tight: 1.15,
+      snug: 1.3,
+      normal: 1.65,
     },
   },
   colors: {
-    accent: '#ff5a1f',
-    accentHover: '#ff733f',
-    accentGlow: 'rgba(255, 90, 31, 0.25)',
-    success: '#22c55e',
-    warning: '#f59e0b',
-    danger: '#ef4444',
-    info: '#3b82f6',
+    accent: '#174399',
+    accentHover: '#103276',
+    accentGlow: 'rgba(23, 67, 153, 0.18)',
+    secondary: '#025e82',
+    orange: '#f88221',
+    slate: '#6c6b70',
+    success: '#0d7a5f',
+    warning: '#d96b0f',
+    danger: '#d93025',
+    info: '#025e82',
   },
   radii: {
-    sm: '8px',
-    md: '12px',
-    lg: '18px',
+    sm: '0px',
+    md: '0px',
+    lg: '0px',
     pill: '999px',
   },
   spacing: {
-    containerMax: '1240px',
-    sectionY: '4.5rem',
-    sectionYMobile: '3.25rem',
+    containerMax: '1340px',
+    sectionY: '4.25rem',
+    sectionYMobile: '2.75rem',
     cardPadding: '1.35rem',
     cardPaddingLg: '1.75rem',
     inputHeightSm: '36px',
@@ -61,26 +64,26 @@ export const designSystem = {
     inputHeightLg: '50px',
   },
   transitions: {
-    base: '0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-    drawer: '0.3s ease',
+    base: '0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+    drawer: '0.38s cubic-bezier(0.22, 1, 0.36, 1)',
   },
   components: {
     button: {
       defaultVariant: 'primary' as const,
       defaultSize: 'md' as const,
-      radius: 'var(--radius-sm)',
+      radius: '0px',
     },
     input: {
       defaultSize: 'md' as const,
-      radius: 'var(--radius-sm)',
+      radius: '0px',
     },
     card: {
       defaultVariant: 'basic' as const,
-      radius: 'var(--radius-md)',
+      radius: '0px',
     },
     modal: {
       defaultSize: 'md' as const,
-      radius: 'var(--radius-lg)',
+      radius: '0px',
     },
   },
 } as const;

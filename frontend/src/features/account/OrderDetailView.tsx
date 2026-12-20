@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ExternalLink, RefreshCw, Truck, XCircle } from 'lucide-react';
+import { ArrowLeft, Copy, ExternalLink, RefreshCw, Truck, XCircle } from 'lucide-react';
 import { OrderItemsTable } from '@/components/common/OrderItemsTable';
 import { useEffect, useState } from 'react';
 import {
@@ -69,6 +69,10 @@ export function OrderDetailView({ orderId }: OrderDetailViewProps) {
           shippingDetails: {
             ...base.shippingDetails,
             trackingStatus: res.trackingStatus,
+            trackingId:
+              res.trackingId ||
+              res.awbCode ||
+              base.shippingDetails?.trackingId,
             awbCode: res.awbCode || base.shippingDetails?.awbCode,
             courierName: res.courierName || base.shippingDetails?.courierName,
             estimatedDeliveryDate:
@@ -119,6 +123,15 @@ export function OrderDetailView({ orderId }: OrderDetailViewProps) {
       </div>
     );
   }
+
+  const trackingCode =
+    order.shippingDetails?.trackingId || order.shippingDetails?.awbCode || '';
+
+  const handleCopyTracking = () => {
+    if (!trackingCode) return;
+    void navigator.clipboard?.writeText(trackingCode);
+    showToast(`Tracking ID ${trackingCode} copied`);
+  };
 
   return (
     <>
@@ -193,6 +206,11 @@ export function OrderDetailView({ orderId }: OrderDetailViewProps) {
         >
           Payment ({order.paymentMethod}): {order.paymentStatus}
         </GlobalBadge>
+        {trackingCode && (
+          <GlobalBadge tone="accent">
+            Tracking ID: {trackingCode}
+          </GlobalBadge>
+        )}
       </div>
 
       <div className="form-row">
@@ -299,8 +317,37 @@ export function OrderDetailView({ orderId }: OrderDetailViewProps) {
             <strong>{order.shippingDetails?.courierName || 'To be assigned'}</strong>
           </div>
           <div>
-            <span style={{ color: 'var(--text-muted)', display: 'block' }}>AWB Number</span>
-            <strong>{order.shippingDetails?.awbCode || 'Pending dispatch'}</strong>
+            <span style={{ color: 'var(--text-muted)', display: 'block' }}>
+              Tracking ID
+            </span>
+            {trackingCode ? (
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                <strong style={{ color: 'var(--accent)', fontFamily: 'monospace', fontSize: '0.92rem' }}>
+                  {trackingCode}
+                </strong>
+                <button
+                  type="button"
+                  onClick={handleCopyTracking}
+                  title="Copy Tracking ID"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.2rem',
+                    padding: '0.15rem 0.45rem',
+                    borderRadius: '6px',
+                    border: '1px solid var(--border-color)',
+                    background: 'var(--bg-secondary)',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.72rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Copy size={11} /> Copy
+                </button>
+              </div>
+            ) : (
+              <strong>Pending dispatch</strong>
+            )}
           </div>
           <div>
             <span style={{ color: 'var(--text-muted)', display: 'block' }}>Est. Delivery</span>

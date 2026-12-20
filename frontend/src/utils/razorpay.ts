@@ -82,7 +82,7 @@ export async function openRazorpayCheckout(params: {
       key: params.keyId,
       amount: Math.max(100, Math.round(params.amountInRupees * 100)),
       currency: 'INR',
-      name: 'Optional Motors',
+      name: 'Saturn Light',
       description: `Order ${params.orderNumber}`,
       order_id: params.razorpayOrderId,
       prefill: {
@@ -91,7 +91,7 @@ export async function openRazorpayCheckout(params: {
         contact: params.customerPhone,
       },
       theme: {
-        color: '#ff5a1f',
+        color: '#174399',
       },
       handler: (response) => {
         if (settled) return;

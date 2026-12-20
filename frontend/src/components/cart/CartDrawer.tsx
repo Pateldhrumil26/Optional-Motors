@@ -1,6 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router';
+import { ShoppingBag } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { GlobalButton } from '@/components/ui';
+import { GlobalButton, GlobalProgressBar } from '@/components/ui';
 import {
   calculateCartPricingApi,
   fetchPublicOffersApi,
@@ -9,13 +10,20 @@ import {
 } from '@/services/discounts.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
-import { calculateTotals, formatCurrency } from '@/utils/format';
+import {
+  FREE_SHIPPING_THRESHOLD,
+  calculateTotals,
+  formatCurrency,
+} from '@/utils/format';
 
 export function CartDrawer() {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const isAuthenticated = Boolean(user && accessToken);
   const isCartOpen = useStorefrontStore((s) => s.isCartOpen);
   const closeCart = useStorefrontStore((s) => s.closeCart);
+  const closeCheckout = useStorefrontStore((s) => s.closeCheckout);
   const cart = useStorefrontStore((s) => s.cart);
   const updateCartQty = useStorefrontStore((s) => s.updateCartQty);
   const removeFromCart = useStorefrontStore((s) => s.removeFromCart);
@@ -54,6 +62,12 @@ export function CartDrawer() {
   const discountTotal = pricing ? pricing.discountTotal : 0;
   const shipping = pricing ? pricing.shipping : fallback.shipping;
   const total = pricing ? pricing.finalTotal : fallback.total;
+  const effectiveSub = Math.max(0, subtotal - discountTotal);
+  const freeProgress = Math.min(
+    100,
+    Math.round((effectiveSub / FREE_SHIPPING_THRESHOLD) * 100),
+  );
+  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - effectiveSub);
   const pricedMap = new Map(
     (pricing?.items || []).map((p) => [p.productId, p]),
   );
@@ -70,7 +84,10 @@ export function CartDrawer() {
         aria-hidden={!isCartOpen}
       >
         <div className="drawer-header">
-          <h2>Your Cart ({totalItems})</h2>
+          <h2 style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+            <ShoppingBag size={17} strokeWidth={1.5} />
+            <span>Cart ({totalItems})</span>
+          </h2>
           <button
             type="button"
             className="icon-close-btn"
@@ -81,72 +98,119 @@ export function CartDrawer() {
           </button>
         </div>
 
+        {cart.length > 0 && !hasZoneCharges && (
+          <div
+            style={{
+              padding: '0.75rem 1.35rem',
+              borderBottom: '1px solid var(--border-color)',
+              backgroundColor: 'var(--bg-secondary)',
+            }}
+          >
+            <p
+              style={{
+                fontSize: '0.74rem',
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--text-secondary)',
+                marginBottom: '0.4rem',
+              }}
+            >
+              {remainingForFree === 0
+                ? 'You are eligible for free express shipping'
+                : `Spend ${formatCurrency(remainingForFree)} more for free shipping`}
+            </p>
+            <GlobalProgressBar value={freeProgress} />
+          </div>
+        )}
+
         <div className="drawer-body">
           {cart.length === 0 ? (
-            <p className="empty-cart-msg">
-              Your cart is empty. Add automotive accessories to get started!
-            </p>
+            <div className="empty-cart-msg">
+              <p style={{ textTransform: 'uppercase', letterSpacing: '0.14em', fontSize: '0.8rem', marginBottom: '1rem' }}>
+                Your cart is empty
+              </p>
+              <GlobalButton variant="primary" size="sm" onClick={closeCart}>
+                Continue Shopping
+              </GlobalButton>
+            </div>
           ) : (
             cart.map((item) => {
               const priced = pricedMap.get(item.id);
-              const lineOrig = priced ? priced.lineOriginalTotal : item.price * item.qty;
-              const lineFinal = priced ? priced.lineFinalTotal : item.price * item.qty;
+              const lineOrig = priced
+                ? priced.lineOriginalTotal
+                : item.price * item.qty;
+              const lineFinal = priced
+                ? priced.lineFinalTotal
+                : item.price * item.qty;
               const lineDisc = priced ? priced.lineDiscountAmount : 0;
               return (
-              <div className="cart-item" key={item.id}>
-                <img src={item.image} alt={item.name} />
-                <div className="cart-item-info">
-                  <h4>{item.name}</h4>
-                  <p className="cart-item-price">
-                    {formatCurrency(lineFinal)}
-                    {lineDisc > 0 && (
+                <div className="cart-item" key={item.id}>
+                  <img src={item.image} alt={item.name} />
+                  <div className="cart-item-info">
+                    <h4>{item.name}</h4>
+                    <p className="cart-item-price">
                       <span
                         style={{
-                          marginLeft: '0.45rem',
-                          fontSize: '0.78rem',
-                          color: 'var(--text-muted)',
-                          textDecoration: 'line-through',
+                          color: lineDisc > 0 ? 'var(--sale-red)' : undefined,
                         }}
                       >
-                        {formatCurrency(lineOrig)}
+                        {formatCurrency(lineFinal)}
                       </span>
-                    )}
-                  </p>
-                  {priced?.appliedDiscountName && lineDisc > 0 && (
-                    <p style={{ fontSize: '0.74rem', color: '#22c55e', fontWeight: 600 }}>
-                      {priced.appliedDiscountName} (-{formatCurrency(lineDisc)})
+                      {lineDisc > 0 && (
+                        <span
+                          style={{
+                            marginLeft: '0.45rem',
+                            fontSize: '0.78rem',
+                            color: 'var(--text-muted)',
+                            textDecoration: 'line-through',
+                          }}
+                        >
+                          {formatCurrency(lineOrig)}
+                        </span>
+                      )}
                     </p>
-                  )}
-                  <div className="cart-item-controls">
-                    <div className="qty-box">
+                    {priced?.appliedDiscountName && lineDisc > 0 && (
+                      <p
+                        style={{
+                          fontSize: '0.72rem',
+                          color: 'var(--success)',
+                          fontWeight: 500,
+                          marginBottom: '0.35rem',
+                        }}
+                      >
+                        {priced.appliedDiscountName} (-{formatCurrency(lineDisc)})
+                      </p>
+                    )}
+                    <div className="cart-item-controls">
+                      <div className="qty-box">
+                        <button
+                          type="button"
+                          className="qty-btn"
+                          aria-label="Decrease quantity"
+                          onClick={() => updateCartQty(item.id, -1)}
+                        >
+                          -
+                        </button>
+                        <span className="qty-value">{item.qty}</span>
+                        <button
+                          type="button"
+                          className="qty-btn"
+                          aria-label="Increase quantity"
+                          onClick={() => updateCartQty(item.id, 1)}
+                        >
+                          +
+                        </button>
+                      </div>
                       <button
                         type="button"
-                        className="qty-btn"
-                        aria-label="Decrease quantity"
-                        onClick={() => updateCartQty(item.id, -1)}
+                        className="remove-item-btn"
+                        onClick={() => removeFromCart(item.id)}
                       >
-                        -
-                      </button>
-                      <span className="qty-value">{item.qty}</span>
-                      <button
-                        type="button"
-                        className="qty-btn"
-                        aria-label="Increase quantity"
-                        onClick={() => updateCartQty(item.id, 1)}
-                      >
-                        +
+                        Remove
                       </button>
                     </div>
-                    <button
-                      type="button"
-                      className="remove-item-btn"
-                      onClick={() => removeFromCart(item.id)}
-                    >
-                      Remove
-                    </button>
                   </div>
                 </div>
-              </div>
               );
             })
           )}
@@ -156,15 +220,14 @@ export function CartDrawer() {
           {offers.length > 0 && cart.length > 0 && (
             <div
               style={{
-                marginBottom: '0.75rem',
-                padding: '0.6rem 0.75rem',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid rgba(255, 90, 31, 0.35)',
-                backgroundColor: 'var(--accent-soft)',
+                marginBottom: '0.85rem',
+                padding: '0.65rem 0.8rem',
+                border: '1px solid var(--border-color)',
+                backgroundColor: 'var(--bg-surface)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '0.3rem',
-                fontSize: '0.78rem',
+                fontSize: '0.76rem',
               }}
             >
               {offers.slice(0, 3).map((offer) => {
@@ -174,13 +237,13 @@ export function CartDrawer() {
                   <div
                     key={offer.id}
                     style={{
-                      color: unlocked ? '#16a34a' : 'var(--text-primary)',
-                      fontWeight: 600,
+                      color: unlocked ? 'var(--success)' : 'var(--text-primary)',
+                      fontWeight: 500,
                     }}
                   >
                     {unlocked
-                      ? `✓ ${offer.name} (${offer.discountPercent}% OFF) applied!`
-                      : `Add ${formatCurrency(remaining)} more to get ${offer.discountPercent}% OFF (${offer.name} on ${formatCurrency(offer.minPurchase)}+)`}
+                      ? `✓ ${offer.name} (${offer.discountPercent}% OFF) applied`
+                      : `Add ${formatCurrency(remaining)} more for ${offer.discountPercent}% OFF (${offer.name})`}
                   </div>
                 );
               })}
@@ -193,8 +256,8 @@ export function CartDrawer() {
               <span>{formatCurrency(subtotal)}</span>
             </div>
             {discountTotal > 0 && (
-              <div className="total-row" style={{ color: '#22c55e' }}>
-                <span>Discount Savings</span>
+              <div className="total-row" style={{ color: 'var(--success)' }}>
+                <span>Savings</span>
                 <span>-{formatCurrency(discountTotal)}</span>
               </div>
             )}
@@ -221,21 +284,23 @@ export function CartDrawer() {
               if (document.activeElement instanceof HTMLElement) {
                 document.activeElement.blur();
               }
-              if (!user) {
+              if (!isAuthenticated) {
                 closeCart();
-                showToast('Please sign in to place an order.');
+                closeCheckout();
+                showToast('Please sign in to proceed to checkout.');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
                 void navigate({ to: '/login', search: { redirect: '/checkout' } });
                 return;
               }
               openCheckout(null);
             }}
           >
-            Proceed to Checkout
+            Checkout
           </GlobalButton>
-          <div style={{ marginTop: '0.5rem' }}>
+          <div style={{ marginTop: '0.55rem' }}>
             <Link to="/cart" onClick={closeCart}>
               <GlobalButton variant="outline" size="sm" fullWidth>
-                View Full Cart Page
+                View Cart
               </GlobalButton>
             </Link>
           </div>

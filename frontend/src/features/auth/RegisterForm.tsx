@@ -17,7 +17,11 @@ import {
   type RegisterFormErrors,
 } from '@/validations';
 
-export function RegisterForm() {
+interface RegisterFormProps {
+  redirectTo?: string;
+}
+
+export function RegisterForm({ redirectTo }: RegisterFormProps = {}) {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const initialized = useAuthStore((s) => s.initialized);
@@ -26,13 +30,19 @@ export function RegisterForm() {
   const showToast = useStorefrontStore((s) => s.showToast);
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
     if (!initialized || !user) return;
     if (user.roleCode === 1 || user.role === 'admin') {
       void navigate({ to: '/admin/dashboard' });
+    } else if (redirectTo && redirectTo.startsWith('/')) {
+      void navigate({ to: redirectTo as '/' });
     } else {
       void navigate({ to: '/account/profile' });
     }
-  }, [initialized, user, navigate]);
+  }, [initialized, user, redirectTo, navigate]);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -106,8 +116,12 @@ export function RegisterForm() {
         otp,
       });
       setOtpSuccess('Email verified! Activating your account...');
-      showToast('Account verified! Welcome to Optional Motors.');
-      await navigate({ to: '/' });
+      showToast('Account verified! Welcome to Saturn Light.');
+      if (redirectTo && redirectTo.startsWith('/')) {
+        await navigate({ to: redirectTo as '/' });
+      } else {
+        await navigate({ to: '/' });
+      }
     } catch (err) {
       setOtpError(
         err instanceof Error ? err.message : 'Invalid or expired OTP',
@@ -252,7 +266,7 @@ export function RegisterForm() {
                 <div>
                   <GlobalCheckbox
                     id="acceptTerms"
-                    label="I accept the Optional Motors Terms & Conditions and Privacy Policy."
+                    label="I accept the Saturn Light Terms & Conditions and Privacy Policy."
                     checked={acceptTerms}
                     onChange={(e) => setAcceptTerms(e.target.checked)}
                   />
@@ -275,7 +289,13 @@ export function RegisterForm() {
               </form>
 
               <div className="auth-footer-link">
-                Already have an account? <Link to="/login">Sign In</Link>
+                Already have an account?{' '}
+                <Link
+                  to="/login"
+                  search={redirectTo ? { redirect: redirectTo } : {}}
+                >
+                  Sign In
+                </Link>
               </div>
             </>
           )}

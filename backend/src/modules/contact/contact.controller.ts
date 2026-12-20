@@ -7,7 +7,7 @@ export const submitMessage = catchAsync(async (req: Request, res: Response) => {
   const contact = await contactService.submitContact(req.body);
   res.success(
     { id: String(contact._id) },
-    'Thanks for reaching out! Our Optional Motors team will reply shortly.',
+    'Thanks for reaching out! Our Saturn Light concierge team will reply shortly.',
     httpStatus.CREATED,
   );
 });

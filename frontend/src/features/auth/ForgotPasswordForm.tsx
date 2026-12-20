@@ -148,7 +148,7 @@ export function ForgotPasswordForm() {
               {step === 'otp' &&
                 'Enter the 6-digit verification code sent to your Gmail.'}
               {step === 'password' &&
-                'Choose a strong new password for your Optional Motors account.'}
+                'Choose a strong new password for your Saturn Light account.'}
             </p>
           </div>
 

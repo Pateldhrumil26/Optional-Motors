@@ -111,6 +111,7 @@ export async function updateAdminOrderStatusApi(
   payload: {
     orderStatus: OrderStatus;
     paymentStatus?: PaymentStatus;
+    trackingId?: string;
     note?: string;
   },
 ): Promise<CreatedOrder> {

@@ -120,42 +120,59 @@ export function MyOrders() {
     {
       key: 'orderStatus',
       header: 'Order & Shipment',
-      render: (row) => (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-          <GlobalBadge tone={getOrderBadgeVariant(row.orderStatus)}>
-            {row.orderStatus}
-          </GlobalBadge>
-          {row.shippingDetails?.trackingStatus && (
-            <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-              {row.shippingDetails.trackingStatus}
-              {row.shippingDetails.courierName
-                ? ` · ${row.shippingDetails.courierName}`
-                : ''}
-            </span>
-          )}
-        </div>
-      ),
+      render: (row) => {
+        const trackingCode =
+          row.shippingDetails?.trackingId || row.shippingDetails?.awbCode;
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', alignItems: 'flex-start' }}>
+            <GlobalBadge tone={getOrderBadgeVariant(row.orderStatus)}>
+              {row.orderStatus}
+            </GlobalBadge>
+            {trackingCode && (
+              <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                Tracking ID:{' '}
+                <strong style={{ color: 'var(--accent)', fontFamily: 'monospace' }}>
+                  {trackingCode}
+                </strong>
+              </span>
+            )}
+            {row.shippingDetails?.trackingStatus && (
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                {row.shippingDetails.trackingStatus}
+                {row.shippingDetails.courierName
+                  ? ` · ${row.shippingDetails.courierName}`
+                  : ''}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: 'actions',
       header: 'Actions',
-      render: (row) => (
-        <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
-          <Link to="/account/orders/$orderId" params={{ orderId: row.id }}>
-            <GlobalButton variant="outline" size="sm">
-              {row.shippingDetails?.awbCode ? (
-                <>
-                  <Truck size={14} /> Track Order
-                </>
-              ) : (
-                <>
-                  <Eye size={14} /> View
-                </>
-              )}
-            </GlobalButton>
-          </Link>
-        </div>
-      ),
+      render: (row) => {
+        const hasTracking = Boolean(
+          row.shippingDetails?.trackingId || row.shippingDetails?.awbCode,
+        );
+        return (
+          <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
+            <Link to="/account/orders/$orderId" params={{ orderId: row.id }}>
+              <GlobalButton variant="outline" size="sm">
+                {hasTracking ? (
+                  <>
+                    <Truck size={14} /> Track Order
+                  </>
+                ) : (
+                  <>
+                    <Eye size={14} /> View
+                  </>
+                )}
+              </GlobalButton>
+            </Link>
+          </div>
+        );
+      },
     },
   ];
 
@@ -173,7 +190,7 @@ export function MyOrders() {
           columns={columns}
           data={orders}
           loading={loading}
-          emptyMessage="No orders yet. Once you place an order on Optional Motors, it will appear here."
+          emptyMessage="No orders yet. Once you place an order on Saturn Light, it will appear here."
           searchable
           searchPlaceholder="Search by order number..."
           pageSize={10}
@@ -205,6 +222,14 @@ export function MyOrders() {
                   Payment ({selectedOrder.paymentMethod}):{' '}
                   {selectedOrder.paymentStatus}
                 </GlobalBadge>
+                {(selectedOrder.shippingDetails?.trackingId ||
+                  selectedOrder.shippingDetails?.awbCode) && (
+                  <GlobalBadge tone="accent">
+                    Tracking ID:{' '}
+                    {selectedOrder.shippingDetails?.trackingId ||
+                      selectedOrder.shippingDetails?.awbCode}
+                  </GlobalBadge>
+                )}
               </div>
 
               {['Pending', 'Confirmed', 'Processing'].includes(

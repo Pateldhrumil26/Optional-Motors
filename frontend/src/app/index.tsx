@@ -48,8 +48,8 @@ function HomePage() {
   return (
     <>
       <HeroSection />
-      <FeaturedSection products={products} />
       <CategoriesSection />
+      <FeaturedSection products={products} />
       <CatalogSection products={products} />
       <AboutSummarySection />
       <ReviewsSection reviews={reviews} />

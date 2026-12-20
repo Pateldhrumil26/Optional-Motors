@@ -32,15 +32,28 @@ import { useStorefrontStore } from '@/store/useStorefrontStore';
 import type { MasterRecordItem, Product, VehicleType } from '@/types';
 import { formatCurrency } from '@/utils/format';
 
-const FALLBACK_CATEGORIES = ['Car Accessories', 'Lighting', 'Interior Accessories', 'Exterior Accessories'];
-const FALLBACK_VEHICLE_TYPES = ['Car', 'Bike', 'Motorcycle', 'Universal'];
+const FALLBACK_CATEGORIES = [
+  'Chandeliers',
+  'Pendant Lights',
+  'Wall Lights',
+  'Table & Floor Lamps',
+  'Architectural & Track',
+  'Outdoor Lights',
+];
+const FALLBACK_VEHICLE_TYPES = [
+  'Living & Dining',
+  'Bedroom & Lounge',
+  'Hospitality & Hotel',
+  'Commercial & Office',
+  'Outdoor & Facade',
+];
 
 const INITIAL_FORM = {
   name: '',
   sku: '',
-  category: 'Car Accessories',
-  brand: '',
-  vehicleType: 'Car' as VehicleType,
+  category: 'Chandeliers',
+  brand: 'Saturn Light',
+  vehicleType: 'Living & Dining' as VehicleType,
   compatibleModels: '',
   description: '',
   mrp: '',
@@ -437,7 +450,7 @@ export function ProductManagement() {
     <>
       <GlobalPageHeader
         title="Product Management"
-        subtitle="Manage Optional Motors products, 3-image galleries, vehicle compatibility, and MRP/discount pricing."
+        subtitle="Manage Saturn Light luminaires, 3-image galleries, space applications, specifications, and MRP/discount pricing."
         actions={
           <GlobalButton variant="primary" size="sm" onClick={openCreate}>
             <Plus size={15} /> Add Product
@@ -664,15 +677,15 @@ export function ProductManagement() {
                     </div>
                     <div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                        Vehicle Type
+                        Space / Application
                       </div>
-                      <strong>{viewingProduct.vehicleType || 'Universal'}</strong>
+                      <strong>{viewingProduct.vehicleType || 'Living & Dining'}</strong>
                     </div>
                     <div style={{ gridColumn: '1 / -1' }}>
                       <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                        Compatible Vehicle Model
+                        Specifications &amp; Recommended Spaces
                       </div>
-                      <strong>{viewingProduct.compatibleModels || 'Universal'}</strong>
+                      <strong>{viewingProduct.compatibleModels || 'Residential & Hospitality'}</strong>
                     </div>
                   </div>
                 </div>
@@ -721,7 +734,7 @@ export function ProductManagement() {
             id="prodName"
             label="1. Product Name"
             required
-            placeholder="e.g., ProBeam H7 LED Headlight Kit"
+            placeholder="e.g., Aurelia Double-Ring Crystal LED Chandelier"
             value={form.name}
             onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
           />
@@ -738,8 +751,8 @@ export function ProductManagement() {
             />
             <GlobalInput
               id="prodBrand"
-              label="3. Brand Name"
-              placeholder="e.g., Optional Motors OEM+"
+              label="3. Brand / Studio Line"
+              placeholder="e.g., Saturn Light Atelier"
               value={form.brand}
               onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))}
             />
@@ -748,7 +761,7 @@ export function ProductManagement() {
           <div className="form-row">
             <GlobalSelect
               id="prodVehicleType"
-              label="4. Vehicle Type"
+              label="4. Space / Application"
               value={form.vehicleType}
               onChange={(e) =>
                 setForm((f) => ({
@@ -760,8 +773,8 @@ export function ProductManagement() {
             />
             <GlobalInput
               id="prodModels"
-              label="5. Compatible Vehicle Model"
-              placeholder="e.g., Swift, Creta, Nexon / Universal"
+              label="5. Specifications & Recommended Spaces"
+              placeholder="e.g., 3CCT (3000K/4000K/6000K) • Living & Dining Room"
               value={form.compatibleModels}
               onChange={(e) =>
                 setForm((f) => ({ ...f, compatibleModels: e.target.value }))

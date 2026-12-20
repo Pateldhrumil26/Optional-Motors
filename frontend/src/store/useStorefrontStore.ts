@@ -8,8 +8,8 @@ import type {
 } from '@/types';
 
 const STORAGE_KEYS = {
-  CART: 'optional_motors_cart_v1',
-  THEME: 'optional_motors_theme_v1',
+  CART: 'saturn_light_cart_v1',
+  THEME: 'saturn_light_theme_v1',
 };
 
 function readInitialTheme(): 'dark' | 'light' {
@@ -21,7 +21,7 @@ function readInitialTheme(): 'dark' | 'light' {
   } catch {
     // ignore storage errors
   }
-  return 'dark';
+  return 'light';
 }
 
 function readInitialCart(): CartItem[] {

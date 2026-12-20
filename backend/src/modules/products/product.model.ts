@@ -1,21 +1,20 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
 export const PRODUCT_CATEGORIES = [
-  'Car',
-  'Bike',
-  'Lighting',
-  'Accessories',
-  'Car Accessories',
-  'Interior Accessories',
-  'Exterior Accessories',
-  'Car Electronics',
+  'Chandeliers',
+  'Pendant Lights',
+  'Wall Lights',
+  'Table & Floor Lamps',
+  'Architectural & Track',
+  'Outdoor Lights',
 ] as const;
 
 export const VEHICLE_TYPES = [
-  'Car',
-  'Bike',
-  'Motorcycle',
-  'Universal',
+  'Living & Dining',
+  'Bedroom & Lounge',
+  'Hospitality & Hotel',
+  'Commercial & Office',
+  'Outdoor & Facade',
 ] as const;
 
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];

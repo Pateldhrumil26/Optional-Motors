@@ -474,6 +474,8 @@ export const listAdminOrders = async (params: {
       { 'customer.name': regex },
       { 'customer.email': regex },
       { 'customer.mobile': regex },
+      { 'shippingDetails.trackingId': regex },
+      { 'shippingDetails.awbCode': regex },
     ];
   }
 
@@ -510,6 +512,7 @@ export const updateAdminOrderStatus = async (
   payload: {
     orderStatus: OrderStatus;
     paymentStatus?: PaymentStatus;
+    trackingId?: string;
     note?: string;
   },
   adminId: string,
@@ -530,10 +533,17 @@ export const updateAdminOrderStatus = async (
     );
   }
 
+  const prevTrackingId =
+    order.shippingDetails?.trackingId || order.shippingDetails?.awbCode || '';
+  const trimmedTrackingId =
+    payload.trackingId !== undefined ? payload.trackingId.trim() : undefined;
+
   order.orderStatus = payload.orderStatus;
   order.status = payload.orderStatus;
 
-  if (
+  if (payload.paymentStatus) {
+    order.paymentStatus = payload.paymentStatus;
+  } else if (
     payload.orderStatus === 'Delivered' &&
     order.paymentMethod === 'COD' &&
     order.paymentStatus === 'Pending'
@@ -541,14 +551,41 @@ export const updateAdminOrderStatus = async (
     order.paymentStatus = 'Paid';
   }
 
+  const trackingChanged =
+    trimmedTrackingId !== undefined &&
+    trimmedTrackingId.length > 0 &&
+    trimmedTrackingId !== prevTrackingId;
+
+  const autoNote =
+    payload.note ||
+    (trackingChanged
+      ? `Status updated to ${payload.orderStatus} (Tracking ID: ${trimmedTrackingId})`
+      : `Status updated to ${payload.orderStatus} by admin`);
+
   order.statusHistory.push({
     status: payload.orderStatus,
-    note: payload.note || `Status updated to ${payload.orderStatus} by admin`,
+    note: autoNote,
     updatedBy: adminId,
     updatedAt: new Date(),
   });
 
-  if (order.shippingDetails) {
+  if (trimmedTrackingId !== undefined || order.shippingDetails) {
+    if (!order.shippingDetails) {
+      order.shippingDetails = { trackingHistory: [] };
+    }
+
+    if (trimmedTrackingId !== undefined) {
+      if (trimmedTrackingId.length > 0) {
+        order.shippingDetails.trackingId = trimmedTrackingId;
+        order.shippingDetails.awbCode = trimmedTrackingId;
+      } else {
+        order.shippingDetails.trackingId = undefined;
+        if (!order.shippingDetails.shipmentId) {
+          order.shippingDetails.awbCode = undefined;
+        }
+      }
+    }
+
     const trackingLabelMap: Partial<Record<OrderStatus, string>> = {
       Confirmed: 'Order Placed',
       Processing: 'Shipment Created',
@@ -566,7 +603,7 @@ export const updateAdminOrderStatus = async (
         ...(order.shippingDetails.trackingHistory || []),
         {
           status: nextTrackingLabel,
-          activity: payload.note || `Status updated to ${payload.orderStatus} by admin`,
+          activity: autoNote,
           date: new Date(),
           eventKey: `admin-${payload.orderStatus}-${Date.now()}`,
         },

@@ -72,7 +72,7 @@ app.use(express.urlencoded({ limit: '15mb', extended: true }));
 app.use(responseMiddleware);
 
 app.get('/', (_req, res) => {
-  res.json({ success: true, message: 'Optional Motors API is running' });
+  res.json({ success: true, message: 'Saturn Light API is running' });
 });
 
 app.use(env.API_PREFIX, routes);

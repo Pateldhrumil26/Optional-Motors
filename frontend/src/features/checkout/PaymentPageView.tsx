@@ -101,7 +101,7 @@ export function PaymentPageView({ orderId }: PaymentPageViewProps) {
       <section className="section">
         <div
           className="container"
-          style={{ display: 'flex', justifyContent: 'center', padding: '4rem 0' }}
+          style={{ display: 'flex', justifyContent: 'center', padding: '2.5rem 0' }}
         >
           <Spinner size={34} />
         </div>

@@ -1,37 +1,41 @@
-import { Car, Monitor, Sun, Wrench, Zap } from 'lucide-react';
-import { GlobalCard } from '@/components/ui';
+import { ArrowRight } from 'lucide-react';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
 import type { ProductCategory } from '@/types';
 
 const CATEGORIES: Array<{
   name: ProductCategory;
-  desc: string;
-  Icon: typeof Wrench;
+  eyebrow: string;
+  image: string;
 }> = [
   {
-    name: 'Car Accessories',
-    desc: 'Tire inflators, organizers & daily road essentials',
-    Icon: Wrench,
+    name: 'Chandeliers',
+    eyebrow: 'Crystal & Duplex',
+    image: '/images/products/sl-101.jpg',
   },
   {
-    name: 'Interior Accessories',
-    desc: 'Nappa seat covers, 3D TPE floor mats & cabin trim',
-    Icon: Car,
+    name: 'Pendant Lights',
+    eyebrow: '3CCT Dining & Bar',
+    image: '/images/products/sl-102.jpg',
   },
   {
-    name: 'Exterior Accessories',
-    desc: 'Forged carbon spoilers, diffusers & aero styling',
-    Icon: Zap,
+    name: 'Wall Lights',
+    eyebrow: 'Spanish Alabaster',
+    image: '/images/products/sl-103.jpg',
   },
   {
-    name: 'Lighting',
-    desc: 'ProBeam LED headlights & fiber-optic ambient kits',
-    Icon: Sun,
+    name: 'Table & Floor Lamps',
+    eyebrow: 'Brass & Opal Glass',
+    image: '/images/products/sl-104.jpg',
   },
   {
-    name: 'Car Electronics',
-    desc: 'Wireless CarPlay displays & 4K dual dash cams',
-    Icon: Monitor,
+    name: 'Architectural & Track',
+    eyebrow: '48V Magnetic & COB',
+    image: '/images/products/sl-105.jpg',
+  },
+  {
+    name: 'Outdoor Lights',
+    eyebrow: 'IP65 Facade & Garden',
+    image: '/images/products/sl-109.jpg',
   },
 ];
 
@@ -45,42 +49,45 @@ export function CategoriesSection() {
   };
 
   return (
-    <section className="section categories-section" id="categories">
+    <section
+      className="section categories-section bordered-section"
+      id="categories"
+    >
       <div className="container">
-        <div className="section-header">
-          <div>
-            <span className="section-tag">Browse By Department</span>
-            <h2 className="section-title">Shop by Category</h2>
-          </div>
-          <a href="#products" className="section-link">
-            Explore All Parts &rarr;
-          </a>
+        <div className="section-header section-header--center" data-reveal="">
+          <span className="section-tag">Curated Luminaires</span>
+          <h2 className="section-title">
+            Shop By <strong>Category</strong>
+          </h2>
         </div>
 
         <div className="category-cards-grid">
-          {CATEGORIES.map(({ name, desc, Icon }) => (
-            <GlobalCard
+          {CATEGORIES.map(({ name, eyebrow, image }, idx) => (
+            <button
               key={name}
-              variant="info"
-              padding="md"
-              hoverable
-              className="category-card"
-              role="button"
-              tabIndex={0}
-              onClick={() => handleCategoryJump(name)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleCategoryJump(name);
-                }
+              type="button"
+              className="collection-media-card group"
+              data-reveal=""
+              style={{
+                ['--reveal-delay' as string]: `${idx * 60}ms`,
               }}
+              onClick={() => handleCategoryJump(name)}
             >
-              <span className="icon-badge" aria-hidden="true">
-                <Icon size={22} />
-              </span>
-              <h3>{name}</h3>
-              <p>{desc}</p>
-            </GlobalCard>
+              <img
+                src={image}
+                alt={name}
+                loading="lazy"
+                className="collection-media-card__img"
+              />
+              <span className="collection-media-card__overlay" />
+              <div className="collection-media-card__content">
+                <span className="collection-media-card__sub">{eyebrow}</span>
+                <h3 className="collection-media-card__title">{name}</h3>
+                <span className="collection-media-card__cta">
+                  Explore <ArrowRight size={12} strokeWidth={1.6} />
+                </span>
+              </div>
+            </button>
           ))}
         </div>
       </div>

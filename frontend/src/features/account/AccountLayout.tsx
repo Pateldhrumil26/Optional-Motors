@@ -38,7 +38,7 @@ export function AccountLayout({
   if (!initialized || !user) {
     return (
       <section className="portal-section">
-        <div className="container" style={{ display: 'flex', justifyContent: 'center', padding: '4rem 0' }}>
+        <div className="container" style={{ display: 'flex', justifyContent: 'center', padding: '2.5rem 0' }}>
           <Spinner size={32} />
         </div>
       </section>

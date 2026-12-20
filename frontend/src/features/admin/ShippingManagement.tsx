@@ -488,7 +488,7 @@ export function ShippingManagement() {
                     overflowX: 'auto',
                   }}
                 >{`SHIPROCKET_BASE_URL=https://apiv2.shiprocket.in/v1/external
-SHIPROCKET_EMAIL=api.optionalmotors@gmail.com
+SHIPROCKET_EMAIL=api.saturnlight@gmail.com
 SHIPROCKET_PASSWORD=YourShiprocketApiPassword
 SHIPROCKET_PICKUP_LOCATION=Primary
 SHIPROCKET_PICKUP_PINCODE=384110

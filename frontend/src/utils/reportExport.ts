@@ -94,7 +94,7 @@ export function exportReportPdf(payload: ExportReportPayload): void {
       head: [['Metric', 'Value']],
       body: payload.kpis.map((k) => [k.label, String(k.value)]),
       styles: { fontSize: 9 },
-      headStyles: { fillColor: [255, 90, 31] },
+      headStyles: { fillColor: [23, 67, 153] },
       margin: { left: 40, right: 40 },
     });
     startY =

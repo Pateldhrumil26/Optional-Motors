@@ -68,7 +68,7 @@ const productMasterChildren = [
   },
   {
     to: '/admin/master/vehicle-types' as const,
-    label: 'Vehicle Type',
+    label: 'Space Type',
   },
 ];
 
@@ -134,8 +134,8 @@ const PAGE_META: Record<string, { title: string; breadcrumb: string }> = {
     breadcrumb: 'Master • Shipment Charges',
   },
   '/admin/master/vehicle-types': {
-    title: 'Vehicle Type Master',
-    breadcrumb: 'Master • Product Management • Vehicle Type',
+    title: 'Space Type Master',
+    breadcrumb: 'Master • Product Management • Space Type',
   },
 };
 

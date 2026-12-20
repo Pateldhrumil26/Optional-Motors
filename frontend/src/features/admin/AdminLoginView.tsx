@@ -79,24 +79,38 @@ export function AdminLoginView() {
       <div className="auth-card-wrap">
         <GlobalCard variant="basic" padding="lg">
           <div className="auth-header">
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}>
+              <img
+                src="/images/saturn-logo-full.png"
+                alt="Saturn Light"
+                className="sl-logo-light-only"
+                style={{ height: 74, width: 'auto', objectFit: 'contain' }}
+              />
+              <img
+                src="/images/saturn-logo-full-dark.png"
+                alt="Saturn Light"
+                className="sl-logo-dark-only"
+                style={{ height: 74, width: 'auto', objectFit: 'contain' }}
+              />
+            </div>
             <div
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.5rem',
-                color: 'var(--accent)',
-                marginBottom: '0.5rem',
+                gap: '0.45rem',
+                color: 'var(--brand-teal)',
+                marginBottom: '0.4rem',
               }}
             >
-              <Shield size={20} />
+              <Shield size={16} />
               <span
                 style={{
-                  fontWeight: 700,
-                  fontSize: '0.82rem',
-                  letterSpacing: '0.08em',
+                  fontWeight: 600,
+                  fontSize: '0.74rem',
+                  letterSpacing: '0.14em',
                 }}
               >
-                OPTIONAL MOTORS ERP
+                SATURN LIGHT ERP
               </span>
             </div>
             <h1>Admin Portal Sign In</h1>

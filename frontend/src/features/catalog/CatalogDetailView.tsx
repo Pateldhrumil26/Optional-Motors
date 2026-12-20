@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Car, Layers, Mail, Tag } from 'lucide-react';
+import { ArrowLeft, Compass, Layers, Mail, Tag } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   GlobalAlert,
@@ -120,7 +120,7 @@ export function CatalogDetailView({ catalogId }: CatalogDetailViewProps) {
           ]}
         />
 
-        <div style={{ marginTop: '1rem' }}>
+        <div style={{ marginTop: '0.65rem' }}>
           <Link to="/catalog">
             <GlobalButton variant="outline" size="sm">
               <ArrowLeft size={15} /> Back to All Catalogs
@@ -130,7 +130,7 @@ export function CatalogDetailView({ catalogId }: CatalogDetailViewProps) {
 
         <div
           className="about-grid"
-          style={{ marginTop: '1.25rem', alignItems: 'start' }}
+          style={{ marginTop: '0.9rem', alignItems: 'start' }}
         >
           <GlobalCard variant="basic" padding="md">
             {activeImage ? (
@@ -139,7 +139,7 @@ export function CatalogDetailView({ catalogId }: CatalogDetailViewProps) {
                 alt={catalog.title}
                 style={{
                   width: '100%',
-                  maxHeight: '440px',
+                  maxHeight: '360px',
                   objectFit: 'contain',
                   borderRadius: 'var(--radius-md)',
                 }}
@@ -176,11 +176,11 @@ export function CatalogDetailView({ catalogId }: CatalogDetailViewProps) {
                     type="button"
                     onClick={() => setActiveImgIdx(idx)}
                     style={{
-                      padding: 4,
-                      borderRadius: 8,
+                      padding: 0,
+                      borderRadius: 0,
                       border:
                         idx === activeImgIdx
-                          ? '2px solid var(--accent)'
+                          ? '1.5px solid var(--text-primary)'
                           : '1px solid var(--border-color)',
                       background: 'var(--bg-secondary)',
                       cursor: 'pointer',
@@ -193,7 +193,7 @@ export function CatalogDetailView({ catalogId }: CatalogDetailViewProps) {
                         width: 64,
                         height: 64,
                         objectFit: 'cover',
-                        borderRadius: 5,
+                        borderRadius: 0,
                       }}
                     />
                   </button>
@@ -202,7 +202,7 @@ export function CatalogDetailView({ catalogId }: CatalogDetailViewProps) {
             )}
           </GlobalCard>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               {category && <GlobalBadge tone="accent">{category}</GlobalBadge>}
               {vehicleType && <GlobalBadge tone="info">{vehicleType}</GlobalBadge>}
@@ -267,7 +267,7 @@ export function CatalogDetailView({ catalogId }: CatalogDetailViewProps) {
                       fontSize: '0.76rem',
                     }}
                   >
-                    <Car size={12} /> Vehicle Type
+                    <Compass size={12} /> Space / Application
                   </span>
                   <strong>{vehicleType}</strong>
                 </div>
@@ -281,7 +281,7 @@ export function CatalogDetailView({ catalogId }: CatalogDetailViewProps) {
                       fontSize: '0.76rem',
                     }}
                   >
-                    Compatible Vehicle Models
+                    Recommended Spaces &amp; Specifications
                   </span>
                   <strong>{compatibleModels}</strong>
                 </div>

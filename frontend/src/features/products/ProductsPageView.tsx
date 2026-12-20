@@ -18,11 +18,12 @@ import type { CategoryFilter, Product } from '@/types';
 
 const FILTER_TABS: Array<{ id: CategoryFilter; label: string }> = [
   { id: 'All', label: 'All' },
-  { id: 'Car Accessories', label: 'Car Accessories' },
-  { id: 'Interior Accessories', label: 'Interior Accessories' },
-  { id: 'Exterior Accessories', label: 'Exterior Accessories' },
-  { id: 'Lighting', label: 'Lighting' },
-  { id: 'Car Electronics', label: 'Car Electronics' },
+  { id: 'Chandeliers', label: 'Chandeliers' },
+  { id: 'Pendant Lights', label: 'Pendant Lights' },
+  { id: 'Wall Lights', label: 'Wall Lights' },
+  { id: 'Table & Floor Lamps', label: 'Table & Floor Lamps' },
+  { id: 'Architectural & Track', label: 'Architectural & Track' },
+  { id: 'Outdoor Lights', label: 'Outdoor Lights' },
 ];
 
 export function ProductsPageView() {
@@ -53,7 +54,9 @@ export function ProductsPageView() {
     void fetchProducts()
       .then((list) => setProducts(list))
       .catch((err) =>
-        setError(err instanceof Error ? err.message : 'Failed to load products'),
+        setError(
+          err instanceof Error ? err.message : 'Failed to load products',
+        ),
       )
       .finally(() => setLoading(false));
   }, []);
@@ -84,30 +87,73 @@ export function ProductsPageView() {
     <section className="section">
       <div className="container">
         <GlobalBreadcrumbs
-          items={[{ label: 'Home', href: '/' }, { label: 'Products' }]}
+          items={[{ label: 'Home', href: '/' }, { label: 'Collections' }]}
         />
 
-        <div className="section-header catalog-header" style={{ marginTop: '0.75rem' }}>
-          <div>
-            <span className="section-tag">Products &amp; Catalog</span>
-            <h1 className="section-title">All Automotive Products</h1>
-          </div>
+        <div
+          className="section-header section-header--center"
+          style={{ marginTop: '1.25rem', marginBottom: '2rem' }}
+          data-reveal=""
+        >
+          <span className="section-tag">Saturn Light Gallery</span>
+          <h1 className="section-title">
+            {activeCategory === 'All' ? (
+              <>
+                All <strong>Lighting Collections</strong>
+              </>
+            ) : (
+              <>
+                Explore <strong>{activeCategory}</strong>
+              </>
+            )}
+          </h1>
+        </div>
 
+        <div
+          style={{
+            display: 'flex',
+            gap: '0.85rem',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingBottom: '1.25rem',
+            marginBottom: '1.25rem',
+            borderBottom: '1px solid var(--border-color)',
+          }}
+          data-reveal=""
+        >
+          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+            <GlobalInput
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search chandeliers, 3CCT pendants, alabaster sconces, magnetic tracks..."
+              aria-label="Search lighting products"
+              leftIcon={
+                <Search size={17} strokeWidth={1.5} aria-hidden="true" />
+              }
+            />
+          </div>
           <div
-            className="catalog-controls"
-            style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center', width: '100%' }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.75rem',
+              flexWrap: 'wrap',
+            }}
           >
-            <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-              <GlobalInput
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search parts, lights, electronics..."
-                aria-label="Search products"
-                leftIcon={<Search size={18} aria-hidden="true" />}
-              />
-            </div>
-            <div style={{ flex: '1 1 170px', minWidth: 0 }}>
+            <span
+              style={{
+                fontSize: '0.74rem',
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                color: 'var(--text-muted)',
+              }}
+            >
+              {filtered.length}{' '}
+              {filtered.length === 1 ? 'Luminaire' : 'Luminaires'}
+            </span>
+            <div style={{ width: 210 }}>
               <GlobalSelect
                 aria-label="Sort products"
                 value={sortBy}
@@ -120,8 +166,11 @@ export function ProductsPageView() {
               />
             </div>
             <Link to="/catalog">
-              <GlobalButton variant="outline" leftIcon={<BookOpen size={16} />}>
-                View Catalogs
+              <GlobalButton
+                variant="outline"
+                leftIcon={<BookOpen size={15} strokeWidth={1.5} />}
+              >
+                Catalogues
               </GlobalButton>
             </Link>
           </div>
@@ -141,7 +190,7 @@ export function ProductsPageView() {
 
         {loading ? (
           <div className="product-grid" style={{ marginTop: '1.25rem' }}>
-            {Array.from({ length: 6 }).map((_, i) => (
+            {Array.from({ length: 8 }).map((_, i) => (
               <Skeleton key={i} height="340px" />
             ))}
           </div>
@@ -152,7 +201,7 @@ export function ProductsPageView() {
             ))}
           </div>
         ) : (
-          <EmptyState message="No products matched your filter. Try another category or search term." />
+          <EmptyState message="No luminaires matched your filter. Try another category or search term." />
         )}
       </div>
     </section>

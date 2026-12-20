@@ -1,34 +1,36 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Optional Motors | Upgrade Your Drive</title>
+    <title>Saturn Light | Luxury Architectural Lighting &amp; Home Decor</title>
     <link
       rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='8' fill='%2318191E' stroke='%23FF5A1F' stroke-width='2.5'/%3E%3Cpath d='M10 24L14 14H26L30 24' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='14.5' cy='25.5' r='2.5' fill='%23FF5A1F'/%3E%3Ccircle cx='25.5' cy='25.5' r='2.5' fill='%23FF5A1F'/%3E%3C/svg%3E"
+      type="image/png"
+      href="/images/saturn-favicon.png"
     />
     <meta
       name="description"
-      content="Optional Motors — Premium automotive accessories, lighting, interior upgrades, exterior styling, and car electronics."
+      content="Saturn Light — Luxury chandeliers, pendant lights, architectural magnetic LED tracks, alabaster wall sconces, floor lamps, and outdoor facade lighting."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
       rel="stylesheet"
     />
     <script>
       try {
-        var savedTheme = localStorage.getItem('optional_motors_theme_v1');
+        var savedTheme = localStorage.getItem('saturn_light_theme_v1') || localStorage.getItem('optional_motors_theme_v2');
         if (savedTheme === 'light' || savedTheme === 'dark') {
           document.documentElement.setAttribute('data-theme', savedTheme);
+        } else {
+          document.documentElement.setAttribute('data-theme', 'light');
         }
       } catch (e) {}
     </script>
   </head>
-  <body>
+  <body class="features--button-transition features--zoom-image">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

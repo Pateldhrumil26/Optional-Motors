@@ -14,6 +14,7 @@ export const updateOrderStatusSchema = {
   body: z.object({
     orderStatus: z.enum(ORDER_STATUSES as [string, ...string[]]),
     paymentStatus: z.enum(PAYMENT_STATUSES as [string, ...string[]]).optional(),
+    trackingId: z.string().trim().max(120).optional(),
     note: z.string().trim().max(300).optional(),
   }),
 };

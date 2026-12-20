@@ -1,76 +1,118 @@
 import { logger } from '@/config/logger';
 import { MASTER_TYPES, MasterRecord } from '@/modules/masters/master.model';
 
+const LEGACY_CATEGORY_CODES = [
+  'car-accessories',
+  'interior-accessories',
+  'exterior-accessories',
+  'lighting',
+  'car-electronics',
+];
+
+const LEGACY_CATALOG_CODES = [
+  'CAT-2026',
+  'CAT-MOTO-2026',
+  'CAT-LIGHT-2026',
+  'CAT-INTERIOR-2026',
+  'CAT-TECH-2026',
+];
+
+const LEGACY_SPACE_CODES = ['car', 'bike', 'motorcycle', 'universal'];
+
 export const seedMasters = async (): Promise<void> => {
   await MasterRecord.deleteMany({ type: { $nin: [...MASTER_TYPES] } });
 
-  const categoryCount = await MasterRecord.countDocuments({
+  // Clean up legacy automotive masters so Saturn Light masters take effect seamlessly
+  await MasterRecord.deleteMany({
     type: 'categories',
+    code: { $in: LEGACY_CATEGORY_CODES },
   });
-  if (categoryCount === 0) {
-    await MasterRecord.insertMany([
-      {
-        type: 'categories',
-        title: 'Car Accessories',
-        code: 'car-accessories',
-        description: 'Everyday utility and safety gear for every drive.',
-        isActive: true,
-        sortOrder: 1,
-      },
-      {
-        type: 'categories',
-        title: 'Interior Accessories',
-        code: 'interior-accessories',
-        description: 'Ergonomic comfort, mats, and cabin enhancements.',
-        isActive: true,
-        sortOrder: 2,
-      },
-      {
-        type: 'categories',
-        title: 'Exterior Accessories',
-        code: 'exterior-accessories',
-        description: 'Aero spoilers, grilles, and protective trim.',
-        isActive: true,
-        sortOrder: 3,
-      },
-      {
-        type: 'categories',
-        title: 'Lighting',
-        code: 'lighting',
-        description: 'High-lumen LED headlights and ambient cabin kits.',
-        isActive: true,
-        sortOrder: 4,
-      },
-      {
-        type: 'categories',
-        title: 'Car Electronics',
-        code: 'car-electronics',
-        description: 'Dashcams, TPMS, and smart digital cockpit tech.',
-        isActive: true,
-        sortOrder: 5,
-      },
-    ]);
-    logger.info('Seeded Category Master records');
+  await MasterRecord.deleteMany({
+    type: 'catalogs',
+    code: { $in: LEGACY_CATALOG_CODES },
+  });
+  await MasterRecord.deleteMany({
+    type: 'vehicle-types',
+    code: { $in: LEGACY_SPACE_CODES },
+  });
+
+  const defaultCategories = [
+    {
+      type: 'categories' as const,
+      title: 'Chandeliers',
+      code: 'chandeliers',
+      description: 'Crystal, blown-glass, and double-height statement chandeliers.',
+      isActive: true,
+      sortOrder: 1,
+    },
+    {
+      type: 'categories' as const,
+      title: 'Pendant Lights',
+      code: 'pendant-lights',
+      description: '3CCT linear dining pendants and sculptural suspended luminaires.',
+      isActive: true,
+      sortOrder: 2,
+    },
+    {
+      type: 'categories' as const,
+      title: 'Wall Lights',
+      code: 'wall-lights',
+      description: 'Fluted alabaster sconces, mirror lights, and bedside wall fixtures.',
+      isActive: true,
+      sortOrder: 3,
+    },
+    {
+      type: 'categories' as const,
+      title: 'Table & Floor Lamps',
+      code: 'table-and-floor-lamps',
+      description: 'Spun-brass table lamps and minimalist arched standing floor lamps.',
+      isActive: true,
+      sortOrder: 4,
+    },
+    {
+      type: 'categories' as const,
+      title: 'Architectural & Track',
+      code: 'architectural-and-track',
+      description: '48V Nanoslim magnetic LED tracks and anti-glare COB downlights.',
+      isActive: true,
+      sortOrder: 5,
+    },
+    {
+      type: 'categories' as const,
+      title: 'Outdoor Lights',
+      code: 'outdoor-lights',
+      description: 'IP65 architectural facade wall washers and landscape bollards.',
+      isActive: true,
+      sortOrder: 6,
+    },
+  ];
+
+  for (const cat of defaultCategories) {
+    await MasterRecord.updateOne(
+      { type: 'categories', code: cat.code },
+      { $setOnInsert: cat },
+      { upsert: true },
+    );
   }
 
   const defaultCatalogs = [
     {
       type: 'catalogs' as const,
-      title: '2026 Performance & Styling Collection',
-      code: 'CAT-2026',
+      title: '2026 Signature Chandeliers & Foyer Lookbook',
+      code: 'CAT-SL-CHANDELIER',
       description:
-        'Flagship exterior styling and aero accessories curated for modern hatchbacks, sedans, and SUVs.',
-      image: '/images/products/om-102.jpg',
+        'Statement K9 crystal rings and multi-drop blown glass chandeliers crafted for luxury living rooms and double-height duplex stairwells.',
+      image: '/images/products/sl-101.jpg',
       data: {
-        category: 'Exterior Accessories',
-        productsName: 'Carbon Trunk Spoilers, Aero Trim, Side Skirts',
-        brand: 'Carbon Trunk Spoilers, Aero Trim, Side Skirts',
-        vehicleType: 'Car',
-        compatibleModels: 'Virtus, Slavia, Creta, City, Thar',
+        category: 'Chandeliers',
+        productsName: 'Aurelia Crystal Ring Chandelier, Cascade Duplex Chandelier',
+        brand: 'Saturn Light Atelier',
+        vehicleType: 'Living & Dining',
+        compatibleModels: 'Living Rooms, Double-Height Foyers & Hotel Lobbies',
         images: [
-          '/images/products/om-102.jpg',
-          '/images/products/om-101.jpg',
-          '/images/products/om-103.jpg',
+          '/images/products/sl-101.jpg',
+          '/images/products/sl-106.jpg',
+          '/images/products/sl-102.jpg',
         ],
       },
       isActive: true,
@@ -78,21 +120,20 @@ export const seedMasters = async (): Promise<void> => {
     },
     {
       type: 'catalogs' as const,
-      title: '2026 Touring & Moto Essentials',
-      code: 'CAT-MOTO-2026',
+      title: 'Architectural Linear & Dining Pendants Edition',
+      code: 'CAT-SL-PENDANT',
       description:
-        'CNC bar-end mirrors, waterproof magnetic tank bags, and portable tire inflators built for highway riders.',
-      image: '/images/products/om-109.jpg',
+        'Sleek 3CCT dimmable suspended linear luminaires in matte black and brushed brass for dining islands and executive boardrooms.',
+      image: '/images/products/sl-102.jpg',
       data: {
-        category: 'Car Accessories',
-        productsName: 'CNC Bar-End Mirrors, Magnetic Tank Bags, Tire Inflators',
-        brand: 'CNC Bar-End Mirrors, Magnetic Tank Bags, Tire Inflators',
-        vehicleType: 'Motorcycle',
-        compatibleModels: 'Royal Enfield, KTM Duke, Yamaha R15, MT-15',
+        category: 'Pendant Lights',
+        productsName: 'Lumea 3CCT Linear Pendant, Suspended Bar Luminaires',
+        brand: 'Saturn Light Studio',
+        vehicleType: 'Living & Dining',
+        compatibleModels: 'Dining Tables, Kitchen Islands & Executive Studios',
         images: [
-          '/images/products/om-109.jpg',
-          '/images/products/om-110.jpg',
-          '/images/products/om-107.jpg',
+          '/images/products/sl-102.jpg',
+          '/images/products/sl-105.jpg',
         ],
       },
       isActive: true,
@@ -100,20 +141,21 @@ export const seedMasters = async (): Promise<void> => {
     },
     {
       type: 'catalogs' as const,
-      title: 'ProBeam LED & Ambient Lighting Lookbook',
-      code: 'CAT-LIGHT-2026',
+      title: 'Spanish Alabaster Sconces & Sculptural Lamps',
+      code: 'CAT-SL-ALABASTER',
       description:
-        'High-output H7/H4 projector LED headlights and multi-color fiber optic cabin ambient lighting systems.',
-      image: '/images/products/om-101.jpg',
+        'Natural fluted alabaster wall sconces, spun-brass dome table lamps, and opal glass floor lamps for serene bedrooms and lounges.',
+      image: '/images/products/sl-103.jpg',
       data: {
-        category: 'Lighting',
-        productsName: 'ProBeam H7 LED Headlight Kit, Amber Fiber Ambient Kit',
-        brand: 'ProBeam H7 LED Headlight Kit, Amber Fiber Ambient Kit',
-        vehicleType: 'Car',
-        compatibleModels: 'Swift, Baleno, Creta, Seltos, Scorpio-N',
+        category: 'Wall Lights',
+        productsName: 'Halo Alabaster Wall Sconce, Solis Table Lamp, Arc Floor Lamp',
+        brand: 'Saturn Light Atelier',
+        vehicleType: 'Bedroom & Lounge',
+        compatibleModels: 'Master Bedrooms, Lounges, Corridors & Boutique Suites',
         images: [
-          '/images/products/om-101.jpg',
-          '/images/products/om-106.jpg',
+          '/images/products/sl-103.jpg',
+          '/images/products/sl-104.jpg',
+          '/images/products/sl-107.jpg',
         ],
       },
       isActive: true,
@@ -121,20 +163,20 @@ export const seedMasters = async (): Promise<void> => {
     },
     {
       type: 'catalogs' as const,
-      title: 'Luxury Cabin & Interior Comfort Series',
-      code: 'CAT-INTERIOR-2026',
+      title: 'Nanoslim 48V Magnetic Track & COB Specification Guide',
+      code: 'CAT-SL-ARCHITECTURAL',
       description:
-        'Precision-stitched Nappa leather seat covers and 3D all-weather molded TPE floor mats for daily comfort.',
-      image: '/images/products/om-103.jpg',
+        'Technical architectural lighting portfolio featuring 48V magnetic ceiling tracks and UGR < 16 deep-recessed anti-glare COB downlights.',
+      image: '/images/products/sl-105.jpg',
       data: {
-        category: 'Interior Accessories',
-        productsName: 'Nappa Leather Seat Covers, 3D TPE Floor Mats',
-        brand: 'Nappa Leather Seat Covers, 3D TPE Floor Mats',
-        vehicleType: 'Universal',
-        compatibleModels: 'Creta, Nexon, Venue, Grand Vitara, Brezza',
+        category: 'Architectural & Track',
+        productsName: 'Nanoslim 48V Magnetic Track Kit, Nova Anti-Glare COB Downlights',
+        brand: 'Saturn Architectural',
+        vehicleType: 'Commercial & Office',
+        compatibleModels: 'Architect Residences, Retail Flagships, Galleries & Offices',
         images: [
-          '/images/products/om-103.jpg',
-          '/images/products/om-108.jpg',
+          '/images/products/sl-105.jpg',
+          '/images/products/sl-108.jpg',
         ],
       },
       isActive: true,
@@ -142,20 +184,20 @@ export const seedMasters = async (): Promise<void> => {
     },
     {
       type: 'catalogs' as const,
-      title: 'Smart Cockpit & Safety Electronics',
-      code: 'CAT-TECH-2026',
+      title: 'IP65 Exterior Facade & Landscape Illumination',
+      code: 'CAT-SL-OUTDOOR',
       description:
-        '9-inch wireless CarPlay/Android Auto displays and 4K dual-channel dash cameras with night vision.',
-      image: '/images/products/om-104.jpg',
+        'Weather-sealed architectural up-down facade washers and marine-grade pathway bollards engineered for monsoon durability.',
+      image: '/images/products/sl-109.jpg',
       data: {
-        category: 'Car Electronics',
-        productsName: '9-Inch Wireless CarPlay Display, 4K Dual-Channel Dash Cam',
-        brand: '9-Inch Wireless CarPlay Display, 4K Dual-Channel Dash Cam',
-        vehicleType: 'Car',
-        compatibleModels: 'All 12V Cars & SUVs (Universal Fitment)',
+        category: 'Outdoor Lights',
+        productsName: 'Terra IP65 Facade Wall Light, Horizon Landscape Bollard',
+        brand: 'Saturn Exterior',
+        vehicleType: 'Outdoor & Facade',
+        compatibleModels: 'Villa Facades, Courtyards, Terraces & Landscaped Pathways',
         images: [
-          '/images/products/om-104.jpg',
-          '/images/products/om-105.jpg',
+          '/images/products/sl-109.jpg',
+          '/images/products/sl-110.jpg',
         ],
       },
       isActive: true,
@@ -163,74 +205,72 @@ export const seedMasters = async (): Promise<void> => {
     },
   ];
 
-  const existingCatalogs = await MasterRecord.find({ type: 'catalogs' });
-  const existingTitles = new Set(
-    existingCatalogs.map((c) => c.title.trim().toLowerCase()),
-  );
-  const existingCodes = new Set(
-    existingCatalogs.map((c) => (c.code || '').trim().toUpperCase()),
-  );
-
   let addedCatalogs = 0;
   for (const cat of defaultCatalogs) {
-    const existing = existingCatalogs.find(
-      (c) =>
-        c.title.trim().toLowerCase() === cat.title.trim().toLowerCase() ||
-        (c.code || '').trim().toUpperCase() === cat.code.toUpperCase(),
-    );
+    const existing = await MasterRecord.findOne({
+      type: 'catalogs',
+      code: cat.code,
+    });
     if (!existing) {
       await MasterRecord.create(cat);
       addedCatalogs += 1;
-    } else {
-      const existingData = (existing.data || {}) as Record<string, unknown>;
-      const hasImages =
-        Array.isArray(existingData.images) && existingData.images.length > 0;
-      const hasProductsName =
-        typeof existingData.productsName === 'string' &&
-        existingData.productsName.trim().length > 0;
-      if (!hasImages || !hasProductsName || !existing.image) {
-        existing.image = existing.image || cat.image;
-        existing.description = existing.description || cat.description;
-        existing.isActive = true;
-        existing.data = {
-          ...cat.data,
-          ...existingData,
-          productsName: hasProductsName
-            ? existingData.productsName
-            : cat.data.productsName,
-          images: hasImages ? existingData.images : cat.data.images,
-        };
-        existing.markModified('data');
-        await existing.save();
-      }
+    } else if (
+      existing.data &&
+      typeof existing.data.brand === 'string' &&
+      /staturn/i.test(existing.data.brand)
+    ) {
+      existing.data = { ...existing.data, brand: cat.data.brand };
+      existing.markModified('data');
+      await existing.save();
     }
   }
   if (addedCatalogs > 0) {
-    logger.info(`Seeded ${addedCatalogs} Catalog Master records`);
+    logger.info(`Seeded ${addedCatalogs} Saturn Light Catalog Master records`);
   }
 
-  const vehicleTypeCount = await MasterRecord.countDocuments({
-    type: 'vehicle-types',
-  });
-  if (vehicleTypeCount === 0) {
-    await MasterRecord.insertMany([
-      { type: 'vehicle-types', title: 'Car', code: 'car', isActive: true, sortOrder: 1 },
-      { type: 'vehicle-types', title: 'Bike', code: 'bike', isActive: true, sortOrder: 2 },
-      {
-        type: 'vehicle-types',
-        title: 'Motorcycle',
-        code: 'motorcycle',
-        isActive: true,
-        sortOrder: 3,
-      },
-      {
-        type: 'vehicle-types',
-        title: 'Universal',
-        code: 'universal',
-        isActive: true,
-        sortOrder: 4,
-      },
-    ]);
-    logger.info('Seeded Vehicle Type Master records');
+  const defaultSpaceTypes = [
+    {
+      type: 'vehicle-types' as const,
+      title: 'Living & Dining',
+      code: 'living-dining',
+      isActive: true,
+      sortOrder: 1,
+    },
+    {
+      type: 'vehicle-types' as const,
+      title: 'Bedroom & Lounge',
+      code: 'bedroom-lounge',
+      isActive: true,
+      sortOrder: 2,
+    },
+    {
+      type: 'vehicle-types' as const,
+      title: 'Hospitality & Hotel',
+      code: 'hospitality-hotel',
+      isActive: true,
+      sortOrder: 3,
+    },
+    {
+      type: 'vehicle-types' as const,
+      title: 'Commercial & Office',
+      code: 'commercial-office',
+      isActive: true,
+      sortOrder: 4,
+    },
+    {
+      type: 'vehicle-types' as const,
+      title: 'Outdoor & Facade',
+      code: 'outdoor-facade',
+      isActive: true,
+      sortOrder: 5,
+    },
+  ];
+
+  for (const st of defaultSpaceTypes) {
+    await MasterRecord.updateOne(
+      { type: 'vehicle-types', code: st.code },
+      { $setOnInsert: st },
+      { upsert: true },
+    );
   }
 };
