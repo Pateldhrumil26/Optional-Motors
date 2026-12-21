@@ -6,6 +6,7 @@ import {
   GlobalCard,
   GlobalInput,
   GlobalPageHeader,
+  GlobalTabs,
   GlobalTextarea,
   Spinner,
 } from '@/components/ui';
@@ -26,6 +27,7 @@ export function AdminSettings() {
   const [announcementsText, setAnnouncementsText] = useState('');
   const [marqueeText, setMarqueeText] = useState('');
   const [storyParagraphsText, setStoryParagraphsText] = useState('');
+  const [activeTab, setActiveTab] = useState('store');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -109,14 +111,27 @@ export function AdminSettings() {
     <>
       <GlobalPageHeader
         title="Store Settings & Brand CMS"
-        subtitle="Manage announcement bar, WhatsApp concierge, contact info, social links, and showroom locations live."
+        subtitle="Manage store identity, contact & WhatsApp, showrooms, homepage pillars, brand story, FAQs, and partners live."
+      />
+
+      <GlobalTabs
+        tabs={[
+          { id: 'store', label: 'Store & Contact' },
+          { id: 'showrooms', label: `Showrooms (${form.showrooms.length})` },
+          { id: 'brand', label: 'Homepage & Brand CMS' },
+          { id: 'faqs', label: `FAQs & Partners` },
+        ]}
+        activeId={activeTab}
+        onChange={setActiveTab}
       />
 
       <form
         onSubmit={(e) => void handleSave(e)}
         style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}
       >
-        <div className="address-grid">
+        {activeTab === 'store' && (
+          <>
+            <div className="address-grid">
           <GlobalCard variant="basic" padding="md">
             <h3 style={{ marginBottom: '0.75rem' }}>Administrator Session</h3>
             <p>
@@ -259,7 +274,10 @@ export function AdminSettings() {
             </div>
           </div>
         </GlobalCard>
+          </>
+        )}
 
+        {activeTab === 'showrooms' && (
         <GlobalCard variant="basic" padding="md">
           <div
             style={{
@@ -358,7 +376,10 @@ export function AdminSettings() {
             ))}
           </div>
         </GlobalCard>
+        )}
 
+        {activeTab === 'brand' && (
+          <>
         <GlobalCard variant="basic" padding="md">
           <h3 style={{ marginBottom: '0.75rem' }}>Marquee Highlights Strip</h3>
           <GlobalTextarea
@@ -520,7 +541,11 @@ export function AdminSettings() {
             />
           </div>
         </GlobalCard>
+          </>
+        )}
 
+        {activeTab === 'faqs' && (
+          <>
         <GlobalCard variant="basic" padding="md">
           <div
             style={{
@@ -686,6 +711,8 @@ export function AdminSettings() {
             ))}
           </div>
         </GlobalCard>
+          </>
+        )}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <GlobalButton

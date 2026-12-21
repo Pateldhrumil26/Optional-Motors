@@ -388,36 +388,14 @@ export async function checkServiceability(params: {
     const simCouriers: ShiprocketCourierOption[] = [
       {
         courierCompanyId: 101,
-        courierName: 'Delhivery Surface (Sandbox)',
+        courierName: 'Shiprocket',
         rate: baseRate + weightExtra + codFee,
         estimatedDeliveryDays: sameState ? '2-3' : '4-5',
         etd: addDays(sameState ? 3 : 5),
         codAvailable: true,
         isRecommended: true,
         isSurface: true,
-        rating: 4.7,
-      },
-      {
-        courierCompanyId: 102,
-        courierName: 'Blue Dart Express Air (Sandbox)',
-        rate: baseRate + weightExtra + codFee + 45,
-        estimatedDeliveryDays: sameState ? '1-2' : '2-3',
-        etd: addDays(sameState ? 2 : 3),
-        codAvailable: true,
-        isRecommended: false,
-        isSurface: false,
-        rating: 4.9,
-      },
-      {
-        courierCompanyId: 103,
-        courierName: 'Xpressbees Surface (Sandbox)',
-        rate: Math.max(49, baseRate + weightExtra + codFee - 10),
-        estimatedDeliveryDays: sameState ? '3-4' : '5-6',
-        etd: addDays(sameState ? 4 : 6),
-        codAvailable: true,
-        isRecommended: false,
-        isSurface: true,
-        rating: 4.4,
+        rating: 4.8,
       },
     ];
 
@@ -481,12 +459,16 @@ export async function checkServiceability(params: {
   const recommendedCourier =
     couriers.find((c) => c.isRecommended) || couriers[0] || null;
 
+  const singleShiprocketOption = recommendedCourier
+    ? { ...recommendedCourier, courierName: 'Shiprocket', isRecommended: true }
+    : null;
+
   return {
     pickupPincode,
     deliveryPincode: params.deliveryPincode.trim(),
     weightKg,
-    recommendedCourier,
-    couriers,
+    recommendedCourier: singleShiprocketOption,
+    couriers: singleShiprocketOption ? [singleShiprocketOption] : [],
   };
 }
 

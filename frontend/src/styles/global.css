@@ -4605,6 +4605,14 @@ html {
   height: 120px;
 }
 
+.site-header .sl-brand-logo--stacked .sl-brand-full {
+  height: 64px;
+}
+
+.om-arc-sidebar-brand .sl-brand-logo--stacked .sl-brand-full {
+  height: 70px;
+}
+
 /* Instant zero-flicker CSS Light/Dark logo swap */
 :root .sl-logo-dark-only,
 [data-theme="light"] .sl-logo-dark-only {

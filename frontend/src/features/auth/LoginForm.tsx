@@ -45,7 +45,9 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
     }
   }, [initialized, user, redirectTo, navigate]);
 
-  const [authMode, setAuthMode] = useState<'otp' | 'password'>('otp');
+  const [authMode, setAuthMode] = useState<'otp' | 'password'>(() =>
+    redirectTo?.startsWith('/admin') ? 'password' : 'otp',
+  );
   const [otpStep, setOtpStep] = useState<'email' | 'code'>('email');
 
   const [email, setEmail] = useState('');

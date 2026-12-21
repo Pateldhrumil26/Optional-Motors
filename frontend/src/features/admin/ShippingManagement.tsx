@@ -265,8 +265,8 @@ export function ShippingManagement() {
   return (
     <>
       <GlobalPageHeader
-        title="Shipping & Shiprocket Fulfillment"
-        subtitle="Check Shiprocket connection health, create courier shipments, assign AWB numbers, print labels, and track deliveries."
+        title="Shipping & Shiprocket"
+        subtitle="Simple 4-step order dispatch: Create Shipment → Assign AWB → Print Label & Pickup → Track Delivery."
         actions={
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             <GlobalButton
@@ -275,7 +275,7 @@ export function ShippingManagement() {
               onClick={() => setShowGuide((v) => !v)}
             >
               <HelpCircle size={14} />{' '}
-              {showGuide ? 'Hide Setup Guide' : 'Connection & Setup Guide'}
+              {showGuide ? 'Hide Guide' : 'Setup Guide'}
             </GlobalButton>
             <GlobalButton
               variant="secondary"
@@ -288,126 +288,50 @@ export function ShippingManagement() {
         }
       />
 
-      {/* Shiprocket Connection Status Card */}
+      {/* Compact Shiprocket Status Bar */}
       {conn && (
         <div style={{ marginBottom: '1rem' }}>
-          <GlobalCard variant="basic" padding="md">
+          <GlobalCard variant="basic" padding="sm">
             <div
               style={{
                 display: 'flex',
-                alignItems: 'flex-start',
+                alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: '1rem',
+                gap: '0.85rem',
                 flexWrap: 'wrap',
               }}
             >
-              <div style={{ flex: 1, minWidth: 260 }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.6rem',
-                    flexWrap: 'wrap',
-                    marginBottom: '0.35rem',
-                  }}
-                >
-                  <strong style={{ fontSize: '0.98rem' }}>
-                    Shiprocket Integration Status
-                  </strong>
-                  <GlobalBadge tone={connBadgeTone}>
-                    {conn.statusLabel}
-                  </GlobalBadge>
-                </div>
-                <p
-                  style={{
-                    fontSize: '0.84rem',
-                    color: 'var(--text-secondary)',
-                    margin: 0,
-                    lineHeight: 1.55,
-                  }}
-                >
-                  {conn.summaryMessage}
-                </p>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.65rem',
+                  flexWrap: 'wrap',
+                  fontSize: '0.84rem',
+                }}
+              >
+                <Truck size={16} />
+                <strong>Shiprocket</strong>
+                <GlobalBadge tone={connBadgeTone}>
+                  {conn.testMode ? 'Test Mode' : 'Live'}
+                </GlobalBadge>
+                <span style={{ color: 'var(--text-muted)' }}>
+                  Pickup PIN: <strong>{conn.pickupPincode}</strong>
+                </span>
               </div>
 
               <GlobalButton
-                variant="primary"
+                variant="outline"
                 size="sm"
                 loading={testingConn}
                 onClick={() => void handleTestConnection()}
               >
-                <PlugZap size={14} /> Test Shiprocket Connection
+                <PlugZap size={14} /> Test Connection
               </GlobalButton>
             </div>
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-                gap: '0.75rem',
-                marginTop: '0.9rem',
-                paddingTop: '0.85rem',
-                borderTop: '1px solid var(--border-color)',
-                fontSize: '0.82rem',
-              }}
-            >
-              <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>
-                  Mode
-                </span>
-                <strong>
-                  {conn.testMode
-                    ? 'Sandbox / Test Mode (Safe Simulation)'
-                    : 'Live Production Courier API'}
-                </strong>
-              </div>
-              <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>
-                  Shiprocket API User
-                </span>
-                <strong>{conn.maskedEmail || 'Not configured'}</strong>
-              </div>
-              <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>
-                  Pickup Location Nickname
-                </span>
-                <strong>{conn.pickupLocation}</strong>
-              </div>
-              <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>
-                  Warehouse Pickup PIN
-                </span>
-                <strong>
-                  {conn.pickupPincode}{' '}
-                  {conn.pickupPincodeValid ? (
-                    <span style={{ color: 'var(--success)', fontSize: '0.75rem' }}>
-                      (Valid)
-                    </span>
-                  ) : (
-                    <span style={{ color: 'var(--danger)', fontSize: '0.75rem' }}>
-                      (Invalid 6-digit PIN)
-                    </span>
-                  )}
-                </strong>
-              </div>
-            </div>
-
-            {conn.issues.length > 0 && (
-              <div style={{ marginTop: '0.85rem' }}>
-                <GlobalAlert tone="warning" title="Configuration Checklist">
-                  <ul style={{ margin: '0.25rem 0 0 1.1rem', padding: 0 }}>
-                    {conn.issues.map((issue, idx) => (
-                      <li key={idx} style={{ fontSize: '0.83rem' }}>
-                        {issue}
-                      </li>
-                    ))}
-                  </ul>
-                </GlobalAlert>
-              </div>
-            )}
-
             {testResult && (
-              <div style={{ marginTop: '0.85rem' }}>
+              <div style={{ marginTop: '0.75rem' }}>
                 <GlobalAlert
                   tone={
                     testResult.liveAuthOk
@@ -491,7 +415,7 @@ export function ShippingManagement() {
 SHIPROCKET_EMAIL=api.saturnlight@gmail.com
 SHIPROCKET_PASSWORD=YourShiprocketApiPassword
 SHIPROCKET_PICKUP_LOCATION=Primary
-SHIPROCKET_PICKUP_PINCODE=384110
+SHIPROCKET_PICKUP_PINCODE=382415
 SHIPROCKET_WEBHOOK_SECRET=om_webhook_secret_2026
 SHIPROCKET_TEST_MODE=false   # true = Sandbox test, false = Live courier`}</pre>
               </div>
@@ -536,9 +460,9 @@ SHIPROCKET_TEST_MODE=false   # true = Sandbox test, false = Live courier`}</pre>
                       border: '1px solid var(--border-color)',
                     }}
                   >
-                    <strong>Step 2 — Choose Courier &amp; Assign AWB:</strong>{' '}
-                    Compare available couriers (Delhivery, Blue Dart, Xpressbees)
-                    by rate/ETD and assign the tracking <strong>AWB Number</strong>.
+                    <strong>Step 2 — Assign Shiprocket AWB:</strong>{' '}
+                    Assign the Shiprocket courier and tracking{' '}
+                    <strong>AWB Number</strong>.
                   </div>
                   <div
                     style={{

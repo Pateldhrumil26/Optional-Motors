@@ -20,8 +20,8 @@ const envSchema = z.object({
   ADMIN_SEED_NAME: z.string().default('Saturn Light Admin'),
   ADMIN_SEED_EMAIL: z.string().email().default('admin@gmail.com'),
   ADMIN_SEED_PASSWORD: z.string().min(6).default('123456'),
-  RAZORPAY_KEY_ID: z.string().default('rzp_test_optionalmotors'),
-  RAZORPAY_KEY_SECRET: z.string().default('rzp_test_secret_optionalmotors_dev'),
+  RAZORPAY_KEY_ID: z.string().default('rzp_test_saturnlight'),
+  RAZORPAY_KEY_SECRET: z.string().default('rzp_test_secret_saturnlight_dev'),
   CORS_ORIGIN: z
     .string()
     .default('http://localhost:5174,http://127.0.0.1:5174')

@@ -56,7 +56,7 @@ const navGroups = [
   {
     label: 'System',
     items: [
-      { to: '/admin/settings' as const, label: 'Settings', icon: Settings },
+      { to: '/admin/settings' as const, label: 'Store & Brand CMS', icon: Settings },
     ],
   },
 ];
@@ -197,15 +197,27 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [masterOpen, setMasterOpen] = useState(
-    () =>
-      pathname.startsWith('/admin/master') ||
-      pathname === '/admin/legal' ||
-      pathname === '/admin/discounts',
-  );
+  const isMasterOrCmsRoute =
+    pathname.startsWith('/admin/master') ||
+    pathname.startsWith('/admin/cms') ||
+    pathname === '/admin/legal' ||
+    pathname === '/admin/discounts' ||
+    pathname === '/admin/reviews' ||
+    pathname === '/admin/custom-requests';
+
+  const [masterOpen, setMasterOpen] = useState(() => isMasterOrCmsRoute);
   const [productMasterOpen, setProductMasterOpen] = useState(() =>
     PRODUCT_MASTER_PATHS.has(pathname),
   );
+
+  useEffect(() => {
+    if (isMasterOrCmsRoute) {
+      setMasterOpen(true);
+    }
+    if (PRODUCT_MASTER_PATHS.has(pathname)) {
+      setProductMasterOpen(true);
+    }
+  }, [isMasterOrCmsRoute, pathname]);
 
   useEffect(() => {
     if (
@@ -383,6 +395,28 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       </div>
 
       <nav className="om-arc-sidebar-nav" aria-label="Admin sidebar navigation">
+        {filteredGroups.map((group) => (
+          <div key={group.label} className="om-arc-nav-group">
+            <div className="om-arc-group-label">{group.label}</div>
+            <div className="om-arc-group-items">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.to;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`om-arc-nav-item${active ? ' active' : ''}`}
+                  >
+                    <Icon size={17} />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+
         {hasMasterMatches && (
           <div className="om-arc-nav-group">
             <button
@@ -395,7 +429,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 11 }}>
                 <Sliders size={17} />
-                <span>Master</span>
+                <span>CMS &amp; Masters</span>
               </span>
               <ChevronDown
                 size={14}
@@ -423,7 +457,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                         }}
                       >
                         <Package size={14} />
-                        <span>Product Management</span>
+                        <span>Product Masters</span>
                       </span>
                       <ChevronDown
                         size={13}
@@ -473,28 +507,6 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             )}
           </div>
         )}
-
-        {filteredGroups.map((group) => (
-          <div key={group.label} className="om-arc-nav-group">
-            <div className="om-arc-group-label">{group.label}</div>
-            <div className="om-arc-group-items">
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.to;
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className={`om-arc-nav-item${active ? ' active' : ''}`}
-                  >
-                    <Icon size={17} />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
       </nav>
 
       <div className="om-arc-sidebar-footer">

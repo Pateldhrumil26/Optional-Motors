@@ -4,6 +4,7 @@ import { rootRoute } from '@/app/__root';
 import { Spinner } from '@/components/ui';
 import { AdminDashboard } from '@/features/admin/AdminDashboard';
 import { AdminLayout } from '@/features/admin/AdminLayout';
+import { AdminLoginView } from '@/features/admin/AdminLoginView';
 import { AdminSettings } from '@/features/admin/AdminSettings';
 import { CatalogMasterManager } from '@/features/admin/CatalogMasterManager';
 import { ContactMessages } from '@/features/admin/ContactMessages';
@@ -36,7 +37,7 @@ export const adminIndexRoute = createRoute({
       if (user?.roleCode === 1 || user?.role === 'admin') {
         void navigate({ to: '/admin/dashboard' });
       } else {
-        void navigate({ to: '/login', search: { redirect: '/admin/dashboard' } });
+        void navigate({ to: '/admin/login' });
       }
     }, [initialized, user, navigate]);
 
@@ -58,33 +59,7 @@ export const adminIndexRoute = createRoute({
 export const adminLoginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/admin/login',
-  component: function AdminLoginRedirect() {
-    const navigate = useNavigate();
-    const user = useAuthStore((s) => s.user);
-    const initialized = useAuthStore((s) => s.initialized);
-
-    useEffect(() => {
-      if (!initialized) return;
-      if (user?.roleCode === 1 || user?.role === 'admin') {
-        void navigate({ to: '/admin/dashboard' });
-      } else {
-        void navigate({ to: '/login', search: { redirect: '/admin/dashboard' } });
-      }
-    }, [initialized, user, navigate]);
-
-    return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Spinner size={34} />
-      </div>
-    );
-  },
+  component: AdminLoginView,
 });
 
 export const adminDashboardRoute = createRoute({
