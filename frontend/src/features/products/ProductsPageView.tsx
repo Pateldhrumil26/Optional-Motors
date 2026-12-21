@@ -45,6 +45,10 @@ export function ProductsPageView() {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [sortBy, setSortBy] = useState('featured');
+  const [spaceFilter, setSpaceFilter] = useState('All');
+  const [colorFilter, setColorFilter] = useState('All');
+  const [priceRange, setPriceRange] = useState('all');
+  const [availabilityFilter, setAvailabilityFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,17 +65,63 @@ export function ProductsPageView() {
       .finally(() => setLoading(false));
   }, []);
 
+  const spaceOptions = useMemo(() => {
+    const spaces = Array.from(
+      new Set(products.map((p) => p.vehicleType).filter(Boolean) as string[]),
+    );
+    return [
+      { value: 'All', label: 'All Spaces' },
+      ...spaces.map((s) => ({ value: s, label: s })),
+    ];
+  }, [products]);
+
+  const colorOptions = useMemo(() => {
+    const colors = Array.from(
+      new Set(products.map((p) => p.bodyColor).filter(Boolean) as string[]),
+    );
+    return [
+      { value: 'All', label: 'All Finishes' },
+      ...colors.map((c) => ({ value: c, label: c })),
+    ];
+  }, [products]);
+
   const filtered = useMemo(() => {
     const term = searchQuery.trim().toLowerCase();
     const list = products.filter((item) => {
       const matchesCategory =
         activeCategory === 'All' || item.category === activeCategory;
+      const matchesSpace =
+        spaceFilter === 'All' || item.vehicleType === spaceFilter;
+      const matchesColor =
+        colorFilter === 'All' || item.bodyColor === colorFilter;
+      const matchesAvailability =
+        availabilityFilter === 'all' ||
+        (availabilityFilter === 'in-stock' && item.inStock !== false) ||
+        (availabilityFilter === 'new' && item.isNewArrival) ||
+        (availabilityFilter === 'bestseller' && (item.isBestSeller || item.featured));
+
+      const price = item.discountedPrice ?? item.price;
+      let matchesPrice = true;
+      if (priceRange === 'under-10k') matchesPrice = price < 10000;
+      else if (priceRange === '10k-25k') matchesPrice = price >= 10000 && price <= 25000;
+      else if (priceRange === '25k-plus') matchesPrice = price > 25000;
+
       const matchesSearch =
         !term ||
         item.name.toLowerCase().includes(term) ||
         item.description.toLowerCase().includes(term) ||
-        item.category.toLowerCase().includes(term);
-      return matchesCategory && matchesSearch;
+        item.category.toLowerCase().includes(term) ||
+        (item.vehicleType || '').toLowerCase().includes(term) ||
+        (item.bodyColor || '').toLowerCase().includes(term);
+
+      return (
+        matchesCategory &&
+        matchesSpace &&
+        matchesColor &&
+        matchesAvailability &&
+        matchesPrice &&
+        matchesSearch
+      );
     });
 
     if (sortBy === 'price-asc') {
@@ -80,8 +130,35 @@ export function ProductsPageView() {
     if (sortBy === 'price-desc') {
       return [...list].sort((a, b) => b.price - a.price);
     }
+    if (sortBy === 'alpha-asc') {
+      return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (sortBy === 'alpha-desc') {
+      return [...list].sort((a, b) => b.name.localeCompare(a.name));
+    }
+    if (sortBy === 'bestseller') {
+      return [...list].sort(
+        (a, b) =>
+          Number(Boolean(b.isBestSeller || b.featured)) -
+          Number(Boolean(a.isBestSeller || a.featured)),
+      );
+    }
+    if (sortBy === 'newest') {
+      return [...list].sort(
+        (a, b) => Number(Boolean(b.isNewArrival)) - Number(Boolean(a.isNewArrival)),
+      );
+    }
     return [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
-  }, [products, activeCategory, searchQuery, sortBy]);
+  }, [
+    products,
+    activeCategory,
+    searchQuery,
+    sortBy,
+    spaceFilter,
+    colorFilter,
+    priceRange,
+    availabilityFilter,
+  ]);
 
   return (
     <section className="section">
@@ -159,7 +236,11 @@ export function ProductsPageView() {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 options={[
-                  { value: 'featured', label: 'Featured First' },
+                  { value: 'featured', label: 'Most Relevant' },
+                  { value: 'bestseller', label: 'Best Selling' },
+                  { value: 'newest', label: 'New Arrivals First' },
+                  { value: 'alpha-asc', label: 'Alphabetically, A–Z' },
+                  { value: 'alpha-desc', label: 'Alphabetically, Z–A' },
                   { value: 'price-asc', label: 'Price: Low to High' },
                   { value: 'price-desc', label: 'Price: High to Low' },
                 ]}
@@ -174,6 +255,51 @@ export function ProductsPageView() {
               </GlobalButton>
             </Link>
           </div>
+        </div>
+
+        {/* Ankur-Style Faceted Filter Bar */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+            gap: '0.75rem',
+            marginBottom: '1.25rem',
+          }}
+        >
+          <GlobalSelect
+            aria-label="Filter by availability"
+            value={availabilityFilter}
+            onChange={(e) => setAvailabilityFilter(e.target.value)}
+            options={[
+              { value: 'all', label: 'Availability: All' },
+              { value: 'in-stock', label: 'In Stock Only' },
+              { value: 'new', label: 'New Arrivals' },
+              { value: 'bestseller', label: 'Best Sellers' },
+            ]}
+          />
+          <GlobalSelect
+            aria-label="Filter by space"
+            value={spaceFilter}
+            onChange={(e) => setSpaceFilter(e.target.value)}
+            options={spaceOptions}
+          />
+          <GlobalSelect
+            aria-label="Filter by body finish"
+            value={colorFilter}
+            onChange={(e) => setColorFilter(e.target.value)}
+            options={colorOptions}
+          />
+          <GlobalSelect
+            aria-label="Filter by price range"
+            value={priceRange}
+            onChange={(e) => setPriceRange(e.target.value)}
+            options={[
+              { value: 'all', label: 'Price: All' },
+              { value: 'under-10k', label: 'Under ₹10,000' },
+              { value: '10k-25k', label: '₹10,000 – ₹25,000' },
+              { value: '25k-plus', label: 'Above ₹25,000' },
+            ]}
+          />
         </div>
 
         <GlobalTabs

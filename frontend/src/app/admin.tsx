@@ -10,8 +10,13 @@ import { ContactMessages } from '@/features/admin/ContactMessages';
 import { CustomerManagement } from '@/features/admin/CustomerManagement';
 import { DiscountManagement } from '@/features/admin/DiscountManagement';
 import { GenericMasterManager } from '@/features/admin/GenericMasterManager';
+import { BannerManager } from '@/features/admin/BannerManager';
+import { BlogManager } from '@/features/admin/BlogManager';
+import { CustomRequestManagement } from '@/features/admin/CustomRequestManagement';
+import { ReviewManagement } from '@/features/admin/ReviewManagement';
 import { LegalManagement } from '@/features/admin/LegalManagement';
 import { OrderManagement } from '@/features/admin/OrderManagement';
+import { PortfolioManager } from '@/features/admin/PortfolioManager';
 import { ProductManagement } from '@/features/admin/ProductManagement';
 import { ReportsAnalytics } from '@/features/admin/ReportsAnalytics';
 import { ShippingChargeMaster } from '@/features/admin/ShippingChargeMaster';
@@ -208,6 +213,56 @@ export const adminMasterVehicleTypesRoute = createRoute({
   component: () => (
     <AdminLayout>
       <GenericMasterManager type="vehicle-types" />
+    </AdminLayout>
+  ),
+});
+
+export const adminBannersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/cms/banners',
+  component: () => (
+    <AdminLayout>
+      <BannerManager />
+    </AdminLayout>
+  ),
+});
+
+export const adminBlogsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/cms/blogs',
+  component: () => (
+    <AdminLayout>
+      <BlogManager />
+    </AdminLayout>
+  ),
+});
+
+export const adminProjectsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/cms/projects',
+  component: () => (
+    <AdminLayout>
+      <PortfolioManager />
+    </AdminLayout>
+  ),
+});
+
+export const adminReviewsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/reviews',
+  component: () => (
+    <AdminLayout>
+      <ReviewManagement />
+    </AdminLayout>
+  ),
+});
+
+export const adminCustomRequestsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/custom-requests',
+  component: () => (
+    <AdminLayout>
+      <CustomRequestManagement />
     </AdminLayout>
   ),
 });

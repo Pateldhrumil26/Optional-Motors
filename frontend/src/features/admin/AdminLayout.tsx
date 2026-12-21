@@ -79,6 +79,31 @@ const masterDirectItems = [
     icon: BookOpen,
   },
   {
+    to: '/admin/cms/banners' as const,
+    label: 'Banners & Hero CMS',
+    icon: Package,
+  },
+  {
+    to: '/admin/cms/blogs' as const,
+    label: 'Blogs & Guides CMS',
+    icon: BookOpen,
+  },
+  {
+    to: '/admin/cms/projects' as const,
+    label: 'Portfolio Projects',
+    icon: Package,
+  },
+  {
+    to: '/admin/reviews' as const,
+    label: 'Reviews Moderation',
+    icon: Tag,
+  },
+  {
+    to: '/admin/custom-requests' as const,
+    label: 'Custom Requests',
+    icon: ShoppingBag,
+  },
+  {
     to: '/admin/master/shipping-charges' as const,
     label: 'Shipment Charges',
     icon: Truck,
@@ -136,6 +161,26 @@ const PAGE_META: Record<string, { title: string; breadcrumb: string }> = {
   '/admin/master/vehicle-types': {
     title: 'Space Type Master',
     breadcrumb: 'Master • Product Management • Space Type',
+  },
+  '/admin/cms/banners': {
+    title: 'Banners & Hero CMS',
+    breadcrumb: 'Master • Banners & Hero CMS',
+  },
+  '/admin/cms/blogs': {
+    title: 'Blogs & Guides CMS',
+    breadcrumb: 'Master • Blogs & Guides CMS',
+  },
+  '/admin/cms/projects': {
+    title: 'Portfolio Projects CMS',
+    breadcrumb: 'Master • Portfolio Projects CMS',
+  },
+  '/admin/reviews': {
+    title: 'Reviews Moderation',
+    breadcrumb: 'Master • Reviews Moderation',
+  },
+  '/admin/custom-requests': {
+    title: 'Custom Lighting Requests',
+    breadcrumb: 'Master • Custom Requests',
   },
 };
 

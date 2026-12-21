@@ -4,7 +4,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import {
   GlobalAlert,
   GlobalButton,
-  GlobalCard,
   GlobalCheckbox,
   GlobalInput,
   Spinner,
@@ -75,60 +74,40 @@ export function AdminLoginView() {
   };
 
   return (
-    <div className="auth-page" style={{ minHeight: '100vh' }}>
-      <div className="auth-card-wrap">
-        <GlobalCard variant="basic" padding="lg">
-          <div className="auth-header">
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}>
-              <img
-                src="/images/saturn-logo-full.png"
-                alt="Saturn Light"
-                className="sl-logo-light-only"
-                style={{ height: 74, width: 'auto', objectFit: 'contain' }}
-              />
-              <img
-                src="/images/saturn-logo-full-dark.png"
-                alt="Saturn Light"
-                className="sl-logo-dark-only"
-                style={{ height: 74, width: 'auto', objectFit: 'contain' }}
-              />
-            </div>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-                color: 'var(--brand-teal)',
-                marginBottom: '0.4rem',
-              }}
-            >
-              <Shield size={16} />
-              <span
-                style={{
-                  fontWeight: 600,
-                  fontSize: '0.74rem',
-                  letterSpacing: '0.14em',
-                }}
-              >
-                SATURN LIGHT ERP
-              </span>
-            </div>
-            <h1>Admin Portal Sign In</h1>
-            <p>
-              Authorized administrators only. Sign in to access the ERP
-              dashboard.
-            </p>
+    <div className="sl-auth-page sl-auth-page--full">
+      <div className="sl-auth-card">
+        <div className="sl-auth-brand">
+          <img
+            src="/images/saturn-logo-full.png"
+            alt="Saturn Light"
+            className="sl-logo-light-only"
+            style={{ height: 84, width: 'auto', objectFit: 'contain' }}
+          />
+          <img
+            src="/images/saturn-logo-full-dark.png"
+            alt="Saturn Light"
+            className="sl-logo-dark-only"
+            style={{ height: 84, width: 'auto', objectFit: 'contain' }}
+          />
+        </div>
+
+        <div className="sl-auth-heading">
+          <span className="sl-auth-badge">
+            <Shield size={13} /> SATURN LIGHT ERP
+          </span>
+          <h1>Admin Portal</h1>
+          <p>Authorized administrators only. Sign in to manage Saturn Light.</p>
+        </div>
+
+        {error && (
+          <div style={{ marginBottom: '1rem' }}>
+            <GlobalAlert tone="danger" title="Authentication Failed">
+              {error}
+            </GlobalAlert>
           </div>
+        )}
 
-          {error && (
-            <div style={{ marginBottom: '1rem' }}>
-              <GlobalAlert tone="danger" title="Authentication Failed">
-                {error}
-              </GlobalAlert>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="auth-form" noValidate>
+        <form onSubmit={handleSubmit} className="sl-auth-form" noValidate>
             <GlobalInput
               id="adminEmail"
               type="email"
@@ -160,14 +139,15 @@ export function AdminLoginView() {
               fullWidth
               loading={submitting}
             >
-              Sign In to ERP Admin Panel
+              Sign In to Admin Panel
             </GlobalButton>
           </form>
 
-          <div className="auth-footer-link">
+          <div className="sl-auth-divider">Storefront</div>
+
+          <div className="sl-auth-footer">
             <Link to="/">Return to Customer Website</Link>
           </div>
-        </GlobalCard>
       </div>
     </div>
   );

@@ -83,7 +83,39 @@ const SHOP_CATEGORIES: Array<{ label: string; category: CategoryFilter }> = [
 
 export function Footer() {
   const setActiveCategory = useStorefrontStore((s) => s.setActiveCategory);
+  const siteMasters = useStorefrontStore((s) => s.siteMasters);
+  const storeSettings = useStorefrontStore((s) => s.storeSettings);
   const user = useAuthStore((s) => s.user);
+
+  const dynamicCategories =
+    siteMasters?.categories && siteMasters.categories.length > 0
+      ? [
+          { label: 'All Lighting', category: 'All' as CategoryFilter },
+          ...siteMasters.categories.map((c) => ({
+            label: c.title,
+            category: c.title as CategoryFilter,
+          })),
+        ]
+      : SHOP_CATEGORIES;
+
+  const brandName = storeSettings?.brandName || 'Saturn Light';
+  const rawTagline = storeSettings?.tagline?.trim() || '';
+  const tagline =
+    rawTagline &&
+    rawTagline.toLowerCase() !== 'brightness for today & tomorrow'
+      ? rawTagline
+      : 'Luxury chandeliers, sculptural pendants, Spanish alabaster sconces, and 48V architectural LED systems crafted for homes, hotels, and commercial spaces across India.';
+  const address =
+    storeSettings?.address ||
+    'VISHALA ESTATE, 36, EAST)-1, nr. Sardar Patel Ring Road, Kathwada GIDC, Odhav Industrial Estate, Odhav, Kathwada, Ahmedabad, Gujarat 382415';
+  const mapUrl =
+    storeSettings?.mapUrl ||
+    'https://maps.google.com/?q=Vishala+Estate+Kathwada+GIDC+Odhav+Ahmedabad+Gujarat+382415';
+  const phone = storeSettings?.phone || '+91 97261 52534';
+  const hours = storeSettings?.hours || 'Mon–Sat, 10:00 AM – 8:00 PM IST';
+  const email = storeSettings?.email || 'support@saturnlight.com';
+  const copyrightText =
+    storeSettings?.copyrightText || `© 2026 ${brandName}. All rights reserved.`;
 
   const handleCategoryClick = (category: CategoryFilter) => {
     setActiveCategory(category);
@@ -123,27 +155,49 @@ export function Footer() {
             <Link
               to="/"
               className="footer-logo"
-              aria-label="Saturn Light Home"
+              aria-label={`${brandName} Home`}
             >
               <BrandLogo size="md" variant="stacked" />
             </Link>
-            <span className="footer-tagline">
-              Brightness For Today &amp; Tomorrow — Luxury chandeliers, sculptural
-              pendants, Spanish alabaster sconces, and 48V architectural LED
-              systems crafted for homes, hotels, and commercial spaces across
-              India.
-            </span>
+            <p className="footer-tagline">{tagline}</p>
             <div className="footer-badges">
               <span className="footer-badge">CRI 95+ Photometrics</span>
               <span className="footer-badge">2-Year LED Warranty</span>
             </div>
+            {(storeSettings?.instagramUrl ||
+              storeSettings?.facebookUrl ||
+              storeSettings?.youtubeUrl ||
+              storeSettings?.linkedinUrl) && (
+              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.85rem', flexWrap: 'wrap', fontSize: '0.8rem' }}>
+                {storeSettings?.instagramUrl && (
+                  <a href={storeSettings.instagramUrl} target="_blank" rel="noreferrer" className="footer-map-link">
+                    Instagram
+                  </a>
+                )}
+                {storeSettings?.facebookUrl && (
+                  <a href={storeSettings.facebookUrl} target="_blank" rel="noreferrer" className="footer-map-link">
+                    Facebook
+                  </a>
+                )}
+                {storeSettings?.youtubeUrl && (
+                  <a href={storeSettings.youtubeUrl} target="_blank" rel="noreferrer" className="footer-map-link">
+                    YouTube
+                  </a>
+                )}
+                {storeSettings?.linkedinUrl && (
+                  <a href={storeSettings.linkedinUrl} target="_blank" rel="noreferrer" className="footer-map-link">
+                    LinkedIn
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="footer-col">
-            <h3 className="footer-heading">Discover Saturn Light</h3>
+            <h3 className="footer-heading">Discover {brandName}</h3>
             <ul className="footer-link-list">
-              {SHOP_CATEGORIES.map((item) => (
-                <li key={item.category}>
+              {dynamicCategories.map((item) => (
+                <li key={item.label}>
                   <Link
                     to="/products"
                     onClick={() => handleCategoryClick(item.category)}
@@ -154,6 +208,15 @@ export function Footer() {
               ))}
               <li>
                 <Link to="/catalog">2026 Architectural Catalogues</Link>
+              </li>
+              <li>
+                <Link to="/portfolio">Project Portfolio</Link>
+              </li>
+              <li>
+                <Link to="/custom-lighting">Custom Lighting</Link>
+              </li>
+              <li>
+                <Link to="/blogs">Lighting Guides</Link>
               </li>
             </ul>
           </div>
@@ -221,13 +284,10 @@ export function Footer() {
                   className="footer-contact-icon"
                 />
                 <div>
-                  <span>
-                    Plot 42, Design &amp; Lighting Precinct, SG Highway,
-                    Ahmedabad, Gujarat 380054
-                  </span>
+                  <span>{address}</span>
                   <br />
                   <a
-                    href="https://maps.google.com/?q=SG+Highway+Ahmedabad+Gujarat+380054"
+                    href={mapUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="footer-map-link"
@@ -242,7 +302,7 @@ export function Footer() {
                   strokeWidth={1.5}
                   className="footer-contact-icon"
                 />
-                <a href="tel:+919876543210">Phone: +91 98765 43210</a>
+                <a href={`tel:${phone.replace(/\s+/g, '')}`}>Phone: {phone}</a>
               </li>
               <li>
                 <Clock
@@ -250,7 +310,7 @@ export function Footer() {
                   strokeWidth={1.5}
                   className="footer-contact-icon"
                 />
-                <span>Mon–Sat, 10:00 AM – 8:00 PM IST</span>
+                <span>{hours}</span>
               </li>
               <li>
                 <Mail
@@ -258,9 +318,7 @@ export function Footer() {
                   strokeWidth={1.5}
                   className="footer-contact-icon"
                 />
-                <a href="mailto:support@saturnlight.com">
-                  support@saturnlight.com
-                </a>
+                <a href={`mailto:${email}`}>{email}</a>
               </li>
               <li className="footer-contact-cta">
                 <Link to="/contact">Book Lighting Consultation &rarr;</Link>
@@ -271,7 +329,7 @@ export function Footer() {
 
         {/* Bottom Copyright Bar */}
         <div className="footer-bottom">
-          <p className="footer-copy">&copy; 2026 Saturn Light. All rights reserved.</p>
+          <p className="footer-copy">{copyrightText}</p>
           <p className="footer-copy">Razorpay Verified &bull; Insured Pan-India Studio Dispatch</p>
         </div>
       </div>

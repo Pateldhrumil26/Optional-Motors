@@ -1,6 +1,7 @@
 import { GlobalAccordion } from '@/components/ui';
+import { useStorefrontStore } from '@/store/useStorefrontStore';
 
-const FAQ_ITEMS = [
+const FALLBACK_FAQ_ITEMS = [
   {
     id: 'faq-cct',
     question: 'What is 3CCT lighting and can I adjust the color temperature?',
@@ -22,6 +23,12 @@ const FAQ_ITEMS = [
 ];
 
 export function FaqSection() {
+  const storeSettings = useStorefrontStore((s) => s.storeSettings);
+  const items =
+    storeSettings?.faqs && storeSettings.faqs.length > 0
+      ? storeSettings.faqs
+      : FALLBACK_FAQ_ITEMS;
+
   return (
     <section className="section faq-section" id="faq">
       <div className="container">
@@ -33,7 +40,7 @@ export function FaqSection() {
         </div>
 
         <div data-reveal="">
-          <GlobalAccordion items={FAQ_ITEMS} />
+          <GlobalAccordion items={items} />
         </div>
       </div>
     </section>

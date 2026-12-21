@@ -10,10 +10,10 @@ const TERMS_HTML = `
 <p><strong>Saturn Light</strong> — Luxury Architectural &amp; Decorative Lighting Studio</p>
 
 <h2>3. Registered Showroom &amp; Studio Address</h2>
-<p>Plot 42, Design &amp; Lighting Precinct, SG Highway, Ahmedabad, Gujarat 380054, India.</p>
+<p>VISHALA ESTATE, 36, EAST)-1, nr. Sardar Patel Ring Road, Kathwada GIDC, Odhav Industrial Estate, Odhav, Kathwada, Ahmedabad, Gujarat 382415, India.</p>
 
 <h2>4. Contact Email and Phone</h2>
-<p>Email: <a href="mailto:support@saturnlight.com">support@saturnlight.com</a> | Phone: +91 98765 43210 (Mon–Sat, 10:00 AM – 8:00 PM IST).</p>
+<p>Email: <a href="mailto:support@saturnlight.com">support@saturnlight.com</a> | Phone: +91 97261 52534 (Mon–Sat, 10:00 AM – 8:00 PM IST).</p>
 
 <h2>5. User Eligibility</h2>
 <p>You must be at least 18 years of age and legally competent to enter into a binding contract under the Indian Contract Act, 1872 to register or purchase luminaires on Saturn Light.</p>
@@ -76,7 +76,7 @@ const TERMS_HTML = `
 <p>Any dispute shall first be attempted to be resolved amicably through customer support and grievance redressal within 30 days before initiating legal proceedings.</p>
 
 <h2>25. Grievance Officer Details</h2>
-<p><strong>Grievance Officer — Saturn Light</strong><br/>Email: <a href="mailto:support@saturnlight.com">support@saturnlight.com</a> | Phone: +91 98765 43210<br/>Address: Plot 42, Design &amp; Lighting Precinct, SG Highway, Ahmedabad, Gujarat 380054.</p>
+<p><strong>Grievance Officer — Saturn Light</strong><br/>Email: <a href="mailto:support@saturnlight.com">support@saturnlight.com</a> | Phone: +91 97261 52534<br/>Address: VISHALA ESTATE, 36, EAST)-1, nr. Sardar Patel Ring Road, Kathwada GIDC, Odhav Industrial Estate, Odhav, Kathwada, Ahmedabad, Gujarat 382415.</p>
 
 <h2>26. Effective Date</h2>
 <p>Effective from: <strong>01 January 2026</strong></p>

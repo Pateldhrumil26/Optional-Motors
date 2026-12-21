@@ -202,6 +202,82 @@ async function verifyOtpCode(
   return record;
 }
 
+export const sendDirectEmailOtp = async (payload: { email: string }) => {
+  const email = payload.email.toLowerCase().trim();
+  const existing = await User.findOne({ email });
+
+  if (existing && existing.accountStatus === 'blocked') {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      'This account has been blocked. Please contact support.',
+    );
+  }
+
+  const otpMeta = await createAndSendOtp({
+    email,
+    userId: existing?._id || null,
+    name: existing?.name,
+    purpose: 'register',
+    enforceCooldown: true,
+  });
+
+  return {
+    sent: true,
+    isNewUser: !existing,
+    email,
+    ...otpMeta,
+  };
+};
+
+export const verifyDirectEmailOtp = async (
+  payload: { email: string; otp: string; name?: string; phone?: string },
+  meta: SessionMeta = {},
+) => {
+  const email = payload.email.toLowerCase().trim();
+  await verifyOtpCode(email, payload.otp, 'register');
+
+  let user = await User.findOne({ email });
+
+  if (user) {
+    if (user.accountStatus === 'blocked') {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        'This account has been blocked. Please contact support.',
+      );
+    }
+    if (!user.isVerified) {
+      user.isVerified = true;
+    }
+    user.lastLoginAt = new Date();
+    await user.save();
+  } else {
+    const emailPrefix = email.split('@')[0] || 'Saturn Guest';
+    const derivedName =
+      payload.name?.trim() ||
+      emailPrefix
+        .replace(/[._-]+/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase())
+        .slice(0, 60) ||
+      'Saturn Guest';
+    const randomPass = crypto.randomBytes(24).toString('hex');
+    const passwordHash = await bcrypt.hash(randomPass, 10);
+
+    user = await User.create({
+      name: derivedName.length >= 2 ? derivedName : 'Saturn Guest',
+      email,
+      phone: payload.phone?.trim() || '',
+      passwordHash,
+      role: 'customer',
+      roleCode: 0,
+      isVerified: true,
+      accountStatus: 'active',
+      lastLoginAt: new Date(),
+    });
+  }
+
+  return issueSessionTokens(user, { ...meta, rememberMe: true });
+};
+
 export const registerUser = async (payload: {
   name: string;
   email: string;

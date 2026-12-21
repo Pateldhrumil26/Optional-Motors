@@ -2,6 +2,7 @@
 @import "./variables.css";
 @import "./theme.css";
 @import "./animations.css";
+@import "./saturn-extensions.css";
 
 /* ==========================================================================
    Global Base & Prestige Luxury Typography (Ankur Lighting / Prestige 7.3)
@@ -935,7 +936,7 @@ h3 strong,
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   height: var(--header-height);
-  gap: 2rem;
+  gap: 1.25rem;
 }
 
 .brand {
@@ -948,6 +949,7 @@ h3 strong,
 .main-nav {
   display: flex;
   justify-content: center;
+  min-width: 0;
 }
 
 .nav-list {
@@ -955,7 +957,7 @@ h3 strong,
   align-items: center;
   justify-content: center;
   list-style: none;
-  gap: clamp(1rem, 1.8vw, 1.85rem);
+  gap: clamp(0.8rem, 1.25vw, 1.4rem);
 }
 
 .nav-item-dropdown {
@@ -966,10 +968,11 @@ h3 strong,
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.77rem;
+  white-space: nowrap;
+  font-size: 0.73rem;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.17em;
+  letter-spacing: 0.13em;
   color: var(--text-primary);
   position: relative;
   padding: 0.45rem 0;
@@ -2360,6 +2363,7 @@ h3 strong,
 }
 
 .footer-tagline {
+  display: block;
   color: var(--text-secondary);
   font-size: 0.86rem;
   line-height: 1.65;
@@ -4535,6 +4539,7 @@ html {
 .sl-brand-logo {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   width: fit-content;
   max-width: 100%;
   user-select: none;
@@ -4615,25 +4620,34 @@ html {
 }
 
 @media (max-width: 640px) {
-  .sl-brand-logo--horizontal[data-size="md"] {
+  .sl-brand-logo--horizontal[data-size="md"],
+  .sl-brand-logo--horizontal[data-size="lg"] {
     gap: 6px;
   }
 
-  .sl-brand-logo--horizontal[data-size="md"] .sl-brand-mark {
+  .sl-brand-logo--horizontal[data-size="md"] .sl-brand-mark,
+  .sl-brand-logo--horizontal[data-size="lg"] .sl-brand-mark {
     height: 34px;
   }
 
-  .sl-brand-logo--horizontal[data-size="md"] .sl-brand-wordmark {
+  .sl-brand-logo--horizontal[data-size="md"] .sl-brand-wordmark,
+  .sl-brand-logo--horizontal[data-size="lg"] .sl-brand-wordmark {
     height: 21px;
+  }
+
+  .site-header .brand {
+    display: none;
   }
 }
 
 @media (max-width: 420px) {
-  .sl-brand-logo--horizontal[data-size="md"] .sl-brand-mark {
+  .sl-brand-logo--horizontal[data-size="md"] .sl-brand-mark,
+  .sl-brand-logo--horizontal[data-size="lg"] .sl-brand-mark {
     height: 30px;
   }
 
-  .sl-brand-logo--horizontal[data-size="md"] .sl-brand-wordmark {
+  .sl-brand-logo--horizontal[data-size="md"] .sl-brand-wordmark,
+  .sl-brand-logo--horizontal[data-size="lg"] .sl-brand-wordmark {
     height: 18px;
   }
 }

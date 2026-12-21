@@ -35,6 +35,15 @@ export const createProductSchema = {
       .max(3, 'Up to 3 product images allowed')
       .optional(),
     featured: z.boolean().optional().default(false),
+    isNewArrival: z.boolean().optional().default(false),
+    isBestSeller: z.boolean().optional().default(false),
+    isHotSelling: z.boolean().optional().default(false),
+    bodyColor: z.string().trim().optional(),
+    wattageOptions: z.array(z.string().trim()).optional(),
+    cctOptions: z.array(z.string().trim()).optional(),
+    specSheetUrl: z.string().trim().optional(),
+    madeToOrder: z.boolean().optional().default(false),
+    leadTimeText: z.string().trim().optional(),
     inStock: z.boolean().optional().default(true),
   }),
 };
@@ -63,6 +72,15 @@ export const updateProductSchema = {
       .max(3, 'Up to 3 product images allowed')
       .optional(),
     featured: z.boolean().optional(),
+    isNewArrival: z.boolean().optional(),
+    isBestSeller: z.boolean().optional(),
+    isHotSelling: z.boolean().optional(),
+    bodyColor: z.string().trim().optional(),
+    wattageOptions: z.array(z.string().trim()).optional(),
+    cctOptions: z.array(z.string().trim()).optional(),
+    specSheetUrl: z.string().trim().optional(),
+    madeToOrder: z.boolean().optional(),
+    leadTimeText: z.string().trim().optional(),
     inStock: z.boolean().optional(),
   }),
 };

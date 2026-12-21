@@ -55,11 +55,21 @@ const INITIAL_FORM = {
   brand: 'Saturn Light',
   vehicleType: 'Living & Dining' as VehicleType,
   compatibleModels: '',
+  bodyColor: '',
+  wattageOptionsText: '',
+  cctOptionsText: '3000K Warm White, 4000K Neutral, 3CCT Switchable',
+  specSheetUrl: '',
+  leadTimeText: '',
+  attributesText: '',
   description: '',
   mrp: '',
   price: '',
   images: ['', '', ''] as [string, string, string],
   featured: false,
+  isNewArrival: false,
+  isBestSeller: false,
+  isHotSelling: false,
+  madeToOrder: false,
 };
 
 export function ProductManagement() {
@@ -144,13 +154,24 @@ export function ProductManagement() {
     setEditingId(p.id);
     const existingImages =
       p.images && p.images.length > 0 ? p.images : [p.image];
+    const attrsText = p.attributes
+      ? Object.entries(p.attributes)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join('\n')
+      : '';
     setForm({
       name: p.name,
       sku: p.sku || p.id.toUpperCase(),
-      category: String(p.category || 'Car'),
+      category: String(p.category || 'Chandeliers'),
       brand: p.brand || '',
-      vehicleType: p.vehicleType || 'Universal',
+      vehicleType: p.vehicleType || 'Living & Dining',
       compatibleModels: p.compatibleModels || '',
+      bodyColor: p.bodyColor || '',
+      wattageOptionsText: (p.wattageOptions || []).join(', '),
+      cctOptionsText: (p.cctOptions || []).join(', '),
+      specSheetUrl: p.specSheetUrl || '',
+      leadTimeText: p.leadTimeText || '',
+      attributesText: attrsText,
       description: p.description,
       mrp: String(p.mrp ?? p.price),
       price: String(p.price),
@@ -160,6 +181,10 @@ export function ProductManagement() {
         existingImages[2] || '',
       ],
       featured: p.featured,
+      isNewArrival: Boolean(p.isNewArrival),
+      isBestSeller: Boolean(p.isBestSeller),
+      isHotSelling: Boolean(p.isHotSelling),
+      madeToOrder: Boolean(p.madeToOrder),
     });
     setModalOpen(true);
   };
@@ -226,6 +251,29 @@ export function ProductManagement() {
         ? products.find((p) => p.id === editingId)
         : undefined;
 
+      const parsedAttributes: Record<string, string> = {};
+      form.attributesText
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .forEach((line) => {
+          const idx = line.indexOf(':');
+          if (idx > 0) {
+            const k = line.slice(0, idx).trim();
+            const v = line.slice(idx + 1).trim();
+            if (k && v) parsedAttributes[k] = v;
+          }
+        });
+
+      const wattageOptions = form.wattageOptionsText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const cctOptions = form.cctOptionsText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
       const basePayload = {
         name: form.name.trim(),
         ...(resolvedSku ? { sku: resolvedSku } : {}),
@@ -233,11 +281,21 @@ export function ProductManagement() {
         brand: form.brand.trim(),
         vehicleType: form.vehicleType,
         compatibleModels: form.compatibleModels.trim(),
+        bodyColor: form.bodyColor.trim(),
+        wattageOptions,
+        cctOptions,
+        specSheetUrl: form.specSheetUrl.trim(),
+        leadTimeText: form.leadTimeText.trim(),
+        attributes: parsedAttributes,
         description: form.description.trim(),
         price: Number(form.price),
         image: cleanedImages[0],
         images: cleanedImages,
         featured: form.featured,
+        isNewArrival: form.isNewArrival,
+        isBestSeller: form.isBestSeller,
+        isHotSelling: form.isHotSelling,
+        madeToOrder: form.madeToOrder,
         inStock: existingProduct ? existingProduct.inStock !== false : true,
       };
 
@@ -935,13 +993,109 @@ export function ProductManagement() {
             }
           />
 
-          <div className="auth-row-between">
+          <div className="form-row">
+            <GlobalInput
+              id="prodBodyColor"
+              label="Body Finish / Color"
+              placeholder="e.g., Brushed Brass, Matte Black"
+              value={form.bodyColor}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, bodyColor: e.target.value }))
+              }
+            />
+            <GlobalInput
+              id="prodSpecSheet"
+              label="SpecSheet PDF URL (optional)"
+              placeholder="https://.../specsheet.pdf"
+              value={form.specSheetUrl}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, specSheetUrl: e.target.value }))
+              }
+            />
+          </div>
+
+          <div className="form-row">
+            <GlobalInput
+              id="prodWattage"
+              label="Wattage Options (comma-separated)"
+              placeholder="e.g., 5W, 10W, 15W"
+              value={form.wattageOptionsText}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, wattageOptionsText: e.target.value }))
+              }
+            />
+            <GlobalInput
+              id="prodCct"
+              label="LED Colour / CCT Options (comma-separated)"
+              placeholder="e.g., 3000K Warm, 4000K Neutral, 6000K Daylight"
+              value={form.cctOptionsText}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, cctOptionsText: e.target.value }))
+              }
+            />
+          </div>
+
+          <div className="form-row">
+            <GlobalInput
+              id="prodLeadTime"
+              label="Made-to-Order Lead Time (optional)"
+              placeholder="e.g., Dispatched in 5–7 business days"
+              value={form.leadTimeText}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, leadTimeText: e.target.value }))
+              }
+            />
+            <GlobalTextarea
+              id="prodAttrs"
+              label="Technical Specifications (Key: Value per line)"
+              rows={3}
+              placeholder={'Material: K9 Crystal & Brass\nIP Rating: IP20\nWarranty: 2 Years'}
+              value={form.attributesText}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, attributesText: e.target.value }))
+              }
+            />
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
             <GlobalCheckbox
               id="prodFeatured"
-              label="Featured product"
+              label="Featured"
               checked={form.featured}
               onChange={(e) =>
                 setForm((f) => ({ ...f, featured: e.target.checked }))
+              }
+            />
+            <GlobalCheckbox
+              id="prodNewArrival"
+              label="New Arrival"
+              checked={form.isNewArrival}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, isNewArrival: e.target.checked }))
+              }
+            />
+            <GlobalCheckbox
+              id="prodBestSeller"
+              label="Best Seller"
+              checked={form.isBestSeller}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, isBestSeller: e.target.checked }))
+              }
+            />
+            <GlobalCheckbox
+              id="prodHotSelling"
+              label="Hot Selling"
+              checked={form.isHotSelling}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, isHotSelling: e.target.checked }))
+              }
+            />
+            <GlobalCheckbox
+              id="prodMadeToOrder"
+              label="Made to Order"
+              checked={form.madeToOrder}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, madeToOrder: e.target.checked }))
               }
             />
           </div>

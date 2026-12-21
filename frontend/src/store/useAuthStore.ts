@@ -6,6 +6,7 @@ import {
   loginCustomerApi,
   logoutApi,
   registerCustomerApi,
+  verifyDirectEmailOtpApi,
   verifyRegistrationOtpApi,
   type LoginPayload,
   type RegisterOtpChallenge,
@@ -70,6 +71,12 @@ interface AuthState {
   verifyRegistrationOtp: (payload: {
     email: string;
     otp: string;
+  }) => Promise<AuthResponse>;
+  verifyDirectEmailOtp: (payload: {
+    email: string;
+    otp: string;
+    name?: string;
+    phone?: string;
   }) => Promise<AuthResponse>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<UserProfile | null>;
@@ -166,6 +173,12 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
     verifyRegistrationOtp: async (payload) => {
       const res = await verifyRegistrationOtpApi(payload);
+      applyAuth(res);
+      return res;
+    },
+
+    verifyDirectEmailOtp: async (payload) => {
+      const res = await verifyDirectEmailOtpApi(payload);
       applyAuth(res);
       return res;
     },

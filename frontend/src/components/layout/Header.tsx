@@ -13,13 +13,16 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { BrandLogo } from '@/components/ui';
+import { fetchStoreSettingsApi } from '@/services/cms.service';
+import { fetchProducts } from '@/services/storefront.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
-import type { CategoryFilter } from '@/types';
+import type { CategoryFilter, Product } from '@/types';
+import { formatCurrency } from '@/utils/format';
 
-const ANNOUNCEMENTS = [
+const FALLBACK_ANNOUNCEMENTS = [
   'Saturn Light — Brightness For Today & Tomorrow • Free Insured Delivery Over ₹2,999',
   'Luxury Chandeliers, 3CCT Pendants & 48V Magnetic Tracks • 2-Year LED Warranty',
   'Cash on Delivery & Verified Razorpay Checkout Available Nationwide',
@@ -35,11 +38,24 @@ const COLLECTION_LINKS: Array<{ label: string; category: CategoryFilter }> = [
   { label: 'IP65 Outdoor & Facade Lights', category: 'Outdoor Lights' },
 ];
 
+const SPACE_LINKS: Array<{ label: string; category: CategoryFilter }> = [
+  { label: 'Living Room Lighting', category: 'Chandeliers' },
+  { label: 'Dining & Kitchen Pendants', category: 'Pendant Lights' },
+  { label: 'Bedroom & Bedside Sconces', category: 'Wall Lights' },
+  { label: 'Hotel & Hospitality Lobbies', category: 'Chandeliers' },
+  { label: 'Commercial & Office Tracks', category: 'Architectural & Track' },
+  { label: 'Outdoor Facade & Garden', category: 'Outdoor Lights' },
+];
+
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [announcementIdx, setAnnouncementIdx] = useState(0);
+  const [announcements, setAnnouncements] = useState<string[]>(
+    FALLBACK_ANNOUNCEMENTS,
+  );
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
 
   const navigate = useNavigate();
   const theme = useStorefrontStore((s) => s.theme);
@@ -50,33 +66,97 @@ export function Header() {
   const setSearchQuery = useStorefrontStore((s) => s.setSearchQuery);
   const setActiveCategory = useStorefrontStore((s) => s.setActiveCategory);
   const showToast = useStorefrontStore((s) => s.showToast);
+  const siteMasters = useStorefrontStore((s) => s.siteMasters);
+  const storeSettings = useStorefrontStore((s) => s.storeSettings);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setAnnouncementIdx((idx) => (idx + 1) % ANNOUNCEMENTS.length);
-    }, 4800);
-    return () => window.clearInterval(timer);
-  }, []);
+    if (
+      storeSettings?.announcementMessages &&
+      storeSettings.announcementMessages.length > 0
+    ) {
+      setAnnouncements(storeSettings.announcementMessages);
+      return;
+    }
+    void fetchStoreSettingsApi()
+      .then((s) => {
+        if (s.announcementMessages && s.announcementMessages.length > 0) {
+          setAnnouncements(s.announcementMessages);
+        }
+      })
+      .catch(() => {});
+  }, [storeSettings]);
+
+  const dynamicCollectionLinks = useMemo(() => {
+    const cats = siteMasters?.categories;
+    if (cats && cats.length > 0) {
+      return [
+        { label: 'All Lighting Collections', category: 'All' as CategoryFilter },
+        ...cats.map((c) => ({
+          label: c.title,
+          category: c.title as CategoryFilter,
+        })),
+      ];
+    }
+    return COLLECTION_LINKS;
+  }, [siteMasters?.categories]);
+
+  const dynamicSpaceLinks = useMemo(() => {
+    const spaces = siteMasters?.vehicleTypes;
+    if (spaces && spaces.length > 0) {
+      return spaces.map((s) => ({
+        label: s.title,
+        category: 'All' as CategoryFilter,
+        space: s.title,
+      }));
+    }
+    return SPACE_LINKS.map((s) => ({ ...s, space: '' }));
+  }, [siteMasters?.vehicleTypes]);
+
+  const showrooms = storeSettings?.showrooms || [];
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 12);
-    };
+    if (!searchOpen || allProducts.length > 0) return;
+    void fetchProducts()
+      .then(setAllProducts)
+      .catch(() => {});
+  }, [searchOpen, allProducts.length]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setAnnouncementIdx((idx) => (idx + 1) % announcements.length);
+    }, 4800);
+    return () => window.clearInterval(timer);
+  }, [announcements.length]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const liveSearchMatches = useMemo(() => {
+    const term = searchQuery.trim().toLowerCase();
+    if (!term) return allProducts.slice(0, 4);
+    return allProducts
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(term) ||
+          p.category.toLowerCase().includes(term) ||
+          p.description.toLowerCase().includes(term),
+      )
+      .slice(0, 4);
+  }, [allProducts, searchQuery]);
+
   const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-  const isAbout = pathname === '/about';
-  const isContact = pathname === '/contact';
+  const isHome = pathname === '/';
+  const isSale = pathname === '/sale';
   const isProducts =
     pathname === '/products' || pathname.startsWith('/products/');
-  const isCatalog =
-    pathname === '/catalog' || pathname.startsWith('/catalog/');
-  const isHome = pathname === '/';
+  const isCustom = pathname === '/custom-lighting';
+  const isContact = pathname === '/contact';
 
   const handleLogout = async () => {
     await logout();
@@ -109,21 +189,21 @@ export function Header() {
             aria-label="Previous announcement"
             onClick={() =>
               setAnnouncementIdx(
-                (i) => (i - 1 + ANNOUNCEMENTS.length) % ANNOUNCEMENTS.length,
+                (i) => (i - 1 + announcements.length) % announcements.length,
               )
             }
           >
             <ChevronLeft size={14} strokeWidth={1.6} />
           </button>
           <p key={announcementIdx} className="announcement-bar__text">
-            {ANNOUNCEMENTS[announcementIdx]}
+            {announcements[announcementIdx % announcements.length]}
           </p>
           <button
             type="button"
             className="announcement-bar__arrow"
             aria-label="Next announcement"
             onClick={() =>
-              setAnnouncementIdx((i) => (i + 1) % ANNOUNCEMENTS.length)
+              setAnnouncementIdx((i) => (i + 1) % announcements.length)
             }
           >
             <ChevronRight size={14} strokeWidth={1.6} />
@@ -136,7 +216,7 @@ export function Header() {
         id="top"
       >
         <div className="container header-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <button
               type="button"
               className="menu-toggle"
@@ -151,7 +231,7 @@ export function Header() {
             </button>
 
             <Link to="/" className="brand" aria-label="Saturn Light Home">
-              <BrandLogo size="md" />
+              <BrandLogo size="lg" />
             </Link>
           </div>
 
@@ -161,16 +241,6 @@ export function Header() {
             aria-label="Primary Navigation"
           >
             <ul className="nav-list">
-              <li>
-                <Link
-                  to="/"
-                  className={`nav-link${isHome ? ' active' : ''}`}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Home
-                </Link>
-              </li>
-
               <li className="nav-item-dropdown">
                 <Link
                   to="/products"
@@ -180,8 +250,8 @@ export function Header() {
                   Collections <ChevronDown size={13} strokeWidth={1.5} />
                 </Link>
                 <ul className="prestige-dropdown" role="menu">
-                  {COLLECTION_LINKS.map((item) => (
-                    <li key={item.category} role="none">
+                  {dynamicCollectionLinks.map((item) => (
+                    <li key={item.label} role="none">
                       <button
                         type="button"
                         role="menuitem"
@@ -204,7 +274,7 @@ export function Header() {
                       role="menuitem"
                       onClick={() => setMenuOpen(false)}
                     >
-                      2026 Lighting Lookbooks &rarr;
+                      2026 Lookbooks &rarr;
                     </Link>
                   </li>
                 </ul>
@@ -212,71 +282,132 @@ export function Header() {
 
               <li>
                 <Link
-                  to="/products"
-                  className="nav-link"
-                  onClick={() => {
-                    setActiveCategory('Chandeliers');
-                    setMenuOpen(false);
-                  }}
-                >
-                  Chandeliers
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  to="/products"
-                  className="nav-link"
-                  onClick={() => {
-                    setActiveCategory('Architectural & Track');
-                    setMenuOpen(false);
-                  }}
-                >
-                  Architectural
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  to="/catalog"
-                  className={`nav-link${isCatalog ? ' active' : ''}`}
+                  to="/sale"
+                  className={`nav-link nav-link--sale${isSale ? ' active' : ''}`}
                   onClick={() => setMenuOpen(false)}
                 >
-                  Catalogs
+                  Sale
+                </Link>
+              </li>
+
+              <li className="nav-item-dropdown">
+                <button
+                  type="button"
+                  className="nav-link"
+                  onClick={() => void handleCollectionJump('All')}
+                >
+                  Spaces <ChevronDown size={13} strokeWidth={1.5} />
+                </button>
+                <ul className="prestige-dropdown" role="menu">
+                  {dynamicSpaceLinks.map((item) => (
+                    <li key={item.label} role="none">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          if (item.space) {
+                            setSearchQuery(item.space);
+                          }
+                          void handleCollectionJump(item.category);
+                        }}
+                      >
+                        {item.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+
+              <li>
+                <Link
+                  to="/custom-lighting"
+                  className={`nav-link${isCustom ? ' active' : ''}`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Custom Lighting
                 </Link>
               </li>
 
               <li>
                 <Link
-                  to="/about"
-                  className={`nav-link${isAbout ? ' active' : ''}`}
+                  to="/portfolio"
+                  className={`nav-link${pathname === '/portfolio' ? ' active' : ''}`}
                   onClick={() => setMenuOpen(false)}
                 >
-                  About Us
+                  Portfolio
                 </Link>
               </li>
 
               <li>
+                <Link
+                  to="/blogs"
+                  className={`nav-link${pathname.startsWith('/blogs') ? ' active' : ''}`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Guides
+                </Link>
+              </li>
+
+              <li className="nav-item-dropdown">
                 <Link
                   to="/contact"
                   className={`nav-link${isContact ? ' active' : ''}`}
                   onClick={() => setMenuOpen(false)}
                 >
-                  Contact
+                  Contact{showrooms.length > 0 && <ChevronDown size={13} strokeWidth={1.5} />}
                 </Link>
+                {showrooms.length > 0 && (
+                  <ul className="prestige-dropdown" role="menu">
+                    <li role="none">
+                      <Link
+                        to="/contact"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        Contact &amp; Consultation
+                      </Link>
+                    </li>
+                    {showrooms.map((sr) => (
+                      <li key={sr.name} role="none">
+                        <Link
+                          to="/contact"
+                          role="menuitem"
+                          onClick={() => setMenuOpen(false)}
+                        >
+                          {sr.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
 
               <li className="mobile-nav-only">
-                <button
-                  type="button"
-                  className={`nav-link${pathname === '/cart' ? ' active' : ''}`}
-                  onClick={() => {
-                    setMenuOpen(false);
-                    openCart();
-                  }}
+                <Link
+                  to="/track-order"
+                  className="nav-link"
+                  onClick={() => setMenuOpen(false)}
                 >
-                  Cart ({totalItems})
-                </button>
+                  Track Your Order
+                </Link>
+              </li>
+              <li className="mobile-nav-only">
+                <Link
+                  to="/about"
+                  className="nav-link"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  About Us
+                </Link>
+              </li>
+              <li className="mobile-nav-only">
+                <Link
+                  to="/"
+                  className={`nav-link${isHome ? ' active' : ''}`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Home
+                </Link>
               </li>
               {user ? (
                 <>
@@ -296,7 +427,7 @@ export function Header() {
                         className="nav-link"
                         onClick={() => setMenuOpen(false)}
                       >
-                        Admin Dashboard
+                        Admin ERP Panel
                       </Link>
                     </li>
                   )}
@@ -351,7 +482,7 @@ export function Header() {
             </button>
 
             <Link
-              to={user ? '/account/orders' : '/login'}
+              to="/track-order"
               className="header-icon-btn"
               title="Track your order"
               aria-label="Track your order"
@@ -450,7 +581,7 @@ export function Header() {
                   className="header-search-input"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search for crystal chandeliers, 3CCT pendants, alabaster sconces, magnetic tracks..."
+                  placeholder="Search chandeliers, 3CCT pendants, alabaster sconces, magnetic tracks..."
                   aria-label="Search store"
                   autoFocus
                 />
@@ -468,6 +599,28 @@ export function Header() {
                   Search
                 </button>
               </form>
+
+              {liveSearchMatches.length > 0 && (
+                <div className="sl-search-results">
+                  {liveSearchMatches.map((item) => (
+                    <Link
+                      key={item.id}
+                      to="/products/$productId"
+                      params={{ productId: item.id }}
+                      className="sl-search-item"
+                      onClick={() => setSearchOpen(false)}
+                    >
+                      <img src={item.image} alt={item.name} />
+                      <div style={{ minWidth: 0 }}>
+                        <span className="sl-search-item-title">{item.name}</span>
+                        <span className="sl-search-item-price">
+                          {formatCurrency(item.discountedPrice ?? item.price)}
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}

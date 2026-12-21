@@ -1,36 +1,31 @@
 import { Link } from '@tanstack/react-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { fetchBannersApi, type BannerItem } from '@/services/cms.service';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
 import type { CategoryFilter } from '@/types';
 
-interface HeroSlide {
-  id: string;
-  eyebrow: string;
-  title: string;
-  highlight: string;
-  subtitle: string;
-  image: string;
-  ctaLabel: string;
-  secondaryLabel: string;
-  category: CategoryFilter;
-}
-
-const SLIDES: HeroSlide[] = [
+const FALLBACK_SLIDES: BannerItem[] = [
   {
     id: 'slide-chandeliers',
-    eyebrow: '2026 Saturn Atelier Collection',
+    placement: 'hero',
+    eyebrow: '2026 Saturn Light Atelier',
     title: 'Sculptural Crystal &',
     highlight: 'Statement Chandeliers',
     subtitle:
-      'Hand-cut K9 crystal rings and cascading blown-glass chandeliers in brushed champagne brass with 3CCT remote dimming.',
+      'Brightness For Today & Tomorrow — hand-cut K9 crystal rings and cascading blown-glass chandeliers in brushed brass with 3CCT remote dimming.',
     image: '/images/products/sl-101.jpg',
     ctaLabel: 'Explore Chandeliers',
-    secondaryLabel: 'Shop All Lighting',
+    ctaLink: '/products',
     category: 'Chandeliers',
+    secondaryLabel: 'Shop All Lighting',
+    secondaryLink: '/#products',
+    sortOrder: 1,
+    isActive: true,
   },
   {
     id: 'slide-pendants',
+    placement: 'hero',
     eyebrow: 'Contemporary Dining & Living',
     title: 'Minimalist 3CCT Linear &',
     highlight: 'Suspended Pendants',
@@ -38,11 +33,16 @@ const SLIDES: HeroSlide[] = [
       'Switch effortlessly between 3000K warm evening glow, neutral white, and daylight clarity across dining tables and kitchen islands.',
     image: '/images/products/sl-102.jpg',
     ctaLabel: 'Explore Pendant Lights',
-    secondaryLabel: 'View 2026 Lookbooks',
+    ctaLink: '/products',
     category: 'Pendant Lights',
+    secondaryLabel: 'View Sale Deals',
+    secondaryLink: '/sale',
+    sortOrder: 2,
+    isActive: true,
   },
   {
     id: 'slide-architectural',
+    placement: 'hero',
     eyebrow: 'Architectural & Alabaster Series',
     title: 'Spanish Alabaster Sconces &',
     highlight: '48V Magnetic Tracks',
@@ -50,23 +50,36 @@ const SLIDES: HeroSlide[] = [
       'Carved marble wall luminaires, UGR < 16 anti-glare COB downlights, and recessed magnetic track systems for residences and hotels.',
     image: '/images/products/sl-105.jpg',
     ctaLabel: 'Explore Architectural',
-    secondaryLabel: 'Shop Best Sellers',
+    ctaLink: '/products',
     category: 'Architectural & Track',
+    secondaryLabel: 'Custom Lighting',
+    secondaryLink: '/custom-lighting',
+    sortOrder: 3,
+    isActive: true,
   },
 ];
 
 export function HeroSection() {
+  const [slides, setSlides] = useState<BannerItem[]>(FALLBACK_SLIDES);
   const [activeIdx, setActiveIdx] = useState(0);
   const setActiveCategory = useStorefrontStore((s) => s.setActiveCategory);
 
   useEffect(() => {
+    void fetchBannersApi('hero')
+      .then((list) => {
+        if (list.length > 0) setSlides(list);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     const timer = window.setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % SLIDES.length);
+      setActiveIdx((prev) => (prev + 1) % slides.length);
     }, 5500);
     return () => window.clearInterval(timer);
-  }, [activeIdx]);
+  }, [activeIdx, slides.length]);
 
-  const current = SLIDES[activeIdx];
+  const current = slides[activeIdx % slides.length];
 
   return (
     <section
@@ -75,11 +88,11 @@ export function HeroSection() {
       aria-roledescription="carousel"
       aria-label="Featured lighting collections slideshow"
     >
-      {SLIDES.map((slide, idx) => (
+      {slides.map((slide, idx) => (
         <div
           key={slide.id}
-          className={`prestige-slide${idx === activeIdx ? ' is-active' : ''}`}
-          aria-hidden={idx !== activeIdx}
+          className={`prestige-slide${idx === activeIdx % slides.length ? ' is-active' : ''}`}
+          aria-hidden={idx !== activeIdx % slides.length}
         >
           <img
             src={slide.image}
@@ -95,24 +108,28 @@ export function HeroSection() {
         <div key={current.id} className="prestige-slide__content">
           <span className="prestige-slide__eyebrow">{current.eyebrow}</span>
           <h1 className="prestige-slide__title">
-            {current.title} <strong>{current.highlight}</strong>
+            {current.title}{' '}
+            {current.highlight && <strong>{current.highlight}</strong>}
           </h1>
           <p className="prestige-slide__subtitle">{current.subtitle}</p>
           <div className="hero-cta-group">
             <Link
-              to="/products"
+              to={(current.ctaLink || '/products') as '/products'}
               className="om-btn om-btn-lg prestige-btn-white"
-              onClick={() => setActiveCategory(current.category)}
+              onClick={() =>
+                setActiveCategory((current.category || 'All') as CategoryFilter)
+              }
             >
               {current.ctaLabel}
             </Link>
-            <a
-              href="#products"
-              className="om-btn om-btn-lg prestige-btn-glass"
-              onClick={() => setActiveCategory('All')}
-            >
-              {current.secondaryLabel}
-            </a>
+            {current.secondaryLabel && (
+              <a
+                href={current.secondaryLink || '#products'}
+                className="om-btn om-btn-lg prestige-btn-glass"
+              >
+                {current.secondaryLabel}
+              </a>
+            )}
           </div>
         </div>
 
@@ -122,14 +139,14 @@ export function HeroSection() {
             role="tablist"
             aria-label="Slide selector"
           >
-            {SLIDES.map((slide, idx) => (
+            {slides.map((slide, idx) => (
               <button
                 key={slide.id}
                 type="button"
                 role="tab"
-                aria-selected={idx === activeIdx}
+                aria-selected={idx === activeIdx % slides.length}
                 aria-label={`Go to slide ${idx + 1}: ${slide.eyebrow}`}
-                className={`prestige-dot${idx === activeIdx ? ' is-active' : ''}`}
+                className={`prestige-dot${idx === activeIdx % slides.length ? ' is-active' : ''}`}
                 onClick={() => setActiveIdx(idx)}
               >
                 <span className="prestige-dot__fill" />
@@ -144,7 +161,7 @@ export function HeroSection() {
               aria-label="Previous slide"
               onClick={() =>
                 setActiveIdx(
-                  (prev) => (prev - 1 + SLIDES.length) % SLIDES.length,
+                  (prev) => (prev - 1 + slides.length) % slides.length,
                 )
               }
             >
@@ -154,7 +171,7 @@ export function HeroSection() {
               type="button"
               className="prestige-arrow-btn"
               aria-label="Next slide"
-              onClick={() => setActiveIdx((prev) => (prev + 1) % SLIDES.length)}
+              onClick={() => setActiveIdx((prev) => (prev + 1) % slides.length)}
             >
               <ChevronRight size={18} strokeWidth={1.5} />
             </button>

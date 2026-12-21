@@ -1,9 +1,9 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
 import {
+  BrandLogo,
   GlobalAlert,
   GlobalButton,
-  GlobalCard,
   GlobalInput,
 } from '@/components/ui';
 import { OtpVerificationBox } from '@/features/auth/OtpVerificationBox';
@@ -133,24 +133,29 @@ export function ForgotPasswordForm() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card-wrap">
-        <GlobalCard variant="basic" padding="lg">
-          <div className="auth-header">
-            <h1>
-              {step === 'email' && 'Forgot Password'}
-              {step === 'otp' && 'Verify Reset OTP'}
-              {step === 'password' && 'Create New Password'}
-            </h1>
-            <p>
-              {step === 'email' &&
-                'Enter your registered email to receive a 6-digit OTP.'}
-              {step === 'otp' &&
-                'Enter the 6-digit verification code sent to your Gmail.'}
-              {step === 'password' &&
-                'Choose a strong new password for your Saturn Light account.'}
-            </p>
-          </div>
+    <div className="sl-auth-page">
+      <div className="sl-auth-card">
+        <div className="sl-auth-brand">
+          <Link to="/" aria-label="Saturn Light Home">
+            <BrandLogo size="sm" variant="stacked" />
+          </Link>
+        </div>
+
+        <div className="sl-auth-heading">
+          <h1>
+            {step === 'email' && 'Reset Password'}
+            {step === 'otp' && 'Verify Reset OTP'}
+            {step === 'password' && 'Create New Password'}
+          </h1>
+          <p>
+            {step === 'email' &&
+              'Enter your registered email to receive a 6-digit OTP.'}
+            {step === 'otp' &&
+              'Enter the 6-digit verification code sent to your email.'}
+            {step === 'password' &&
+              'Choose a strong new password for your Saturn Light account.'}
+          </p>
+        </div>
 
           {serverError && (
             <div style={{ marginBottom: '1rem' }}>
@@ -237,10 +242,11 @@ export function ForgotPasswordForm() {
             </form>
           )}
 
-          <div className="auth-footer-link">
+          <div className="sl-auth-divider">Account Access</div>
+
+          <div className="sl-auth-footer">
             Remembered your password? <Link to="/login">Back to Sign In</Link>
           </div>
-        </GlobalCard>
       </div>
     </div>
   );

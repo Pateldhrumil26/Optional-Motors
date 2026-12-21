@@ -13,6 +13,7 @@ import { useScrollReveal } from '@/utils/useScrollReveal';
 function RootLayout() {
   const initTheme = useStorefrontStore((s) => s.initTheme);
   const loadSiteMasters = useStorefrontStore((s) => s.loadSiteMasters);
+  const loadStoreSettings = useStorefrontStore((s) => s.loadStoreSettings);
   const initAuth = useAuthStore((s) => s.initAuth);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -22,7 +23,8 @@ function RootLayout() {
     initTheme();
     void initAuth();
     void loadSiteMasters();
-  }, [initTheme, initAuth, loadSiteMasters]);
+    void loadStoreSettings();
+  }, [initTheme, initAuth, loadSiteMasters, loadStoreSettings]);
 
   const isDedicatedAdminPanel =
     pathname === '/admin' || pathname.startsWith('/admin/');

@@ -80,8 +80,9 @@ export function ContactSection() {
                 <div>
                   <span className="contact-label">Showroom &amp; Studio</span>
                   <p>
-                    Plot 42, Design &amp; Lighting Precinct, SG Highway,
-                    Ahmedabad, Gujarat 380054
+                    VISHALA ESTATE, 36, EAST)-1, nr. Sardar Patel Ring Road,
+                    Kathwada GIDC, Odhav Industrial Estate, Odhav, Kathwada,
+                    Ahmedabad, Gujarat 382415
                   </p>
                 </div>
               </GlobalCard>
@@ -91,7 +92,7 @@ export function ContactSection() {
                 </span>
                 <div>
                   <span className="contact-label">Direct Concierge</span>
-                  <p>+91 98765 43210 (Mon–Sat, 10:00 AM – 8:00 PM)</p>
+                  <p>+91 97261 52534 (Mon–Sat, 10:00 AM – 8:00 PM)</p>
                 </div>
               </GlobalCard>
               <GlobalCard variant="info" padding="md" className="contact-card">

@@ -79,6 +79,15 @@ export interface Product {
   image: string;
   images?: string[];
   featured: boolean;
+  isNewArrival?: boolean;
+  isBestSeller?: boolean;
+  isHotSelling?: boolean;
+  bodyColor?: string;
+  wattageOptions?: string[];
+  cctOptions?: string[];
+  specSheetUrl?: string;
+  madeToOrder?: boolean;
+  leadTimeText?: string;
   inStock?: boolean;
   originalPrice?: number;
   discountedPrice?: number;

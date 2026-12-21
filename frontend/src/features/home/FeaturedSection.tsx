@@ -9,8 +9,9 @@ interface FeaturedSectionProps {
 
 export function FeaturedSection({ products }: FeaturedSectionProps) {
   const setActiveCategory = useStorefrontStore((s) => s.setActiveCategory);
-  const featured = products.filter((p) => p.featured).slice(0, 4);
-  const listToShow = featured.length > 0 ? featured : products.slice(0, 4);
+  const bestSellers = products.filter((p) => p.isBestSeller || p.featured).slice(0, 4);
+  const listToShow = bestSellers.length > 0 ? bestSellers : products.slice(0, 4);
+  const hotSelling = products.filter((p) => p.isHotSelling).slice(0, 4);
 
   return (
     <>
@@ -43,6 +44,28 @@ export function FeaturedSection({ products }: FeaturedSectionProps) {
           </div>
         </div>
       </section>
+
+      {hotSelling.length > 0 && (
+        <section
+          className="section bordered-section"
+          id="hot-selling"
+        >
+          <div className="container">
+            <div className="section-header section-header--center" data-reveal="">
+              <span className="section-tag">Trending Now</span>
+              <h2 className="section-title">
+                Explore <strong>Hot Selling</strong>
+              </h2>
+            </div>
+
+            <div className="product-grid">
+              {hotSelling.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Ankur Lighting Style Image-With-Text-Overlay Editorial Banner */}
       <section className="section" style={{ paddingTop: 0 }}>

@@ -1,6 +1,7 @@
 import { connectDatabase, disconnectDatabase } from '@/config/database';
 import { logger } from '@/config/logger';
 import { seedAdmin } from '@/seeders/admin.seeder';
+import { seedCms } from '@/modules/cms/cms.seeder';
 import { seedLegalPages } from '@/seeders/legal.seeder';
 import { seedMasters } from '@/seeders/masters.seeder';
 import { seedProducts } from '@/seeders/products.seeder';
@@ -12,6 +13,7 @@ export const runSeeders = async (): Promise<void> => {
   await seedReviews();
   await seedMasters();
   await seedLegalPages();
+  await seedCms();
 };
 
 if (require.main === module) {

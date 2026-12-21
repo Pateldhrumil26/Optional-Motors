@@ -24,6 +24,15 @@ export function CatalogSection({ products }: CatalogSectionProps) {
   const searchQuery = useStorefrontStore((s) => s.searchQuery);
   const setActiveCategory = useStorefrontStore((s) => s.setActiveCategory);
   const setSearchQuery = useStorefrontStore((s) => s.setSearchQuery);
+  const masterCategories = useStorefrontStore((s) => s.siteMasters?.categories);
+
+  const dynamicTabs =
+    masterCategories && masterCategories.length > 0
+      ? [
+          { id: 'All', label: 'All' },
+          ...masterCategories.map((c) => ({ id: c.title, label: c.title })),
+        ]
+      : FILTER_TABS;
 
   const term = searchQuery.trim().toLowerCase();
   const filtered = products.filter((item) => {
@@ -70,7 +79,7 @@ export function CatalogSection({ products }: CatalogSectionProps) {
 
         <div data-reveal="">
           <GlobalTabs
-            tabs={FILTER_TABS}
+            tabs={dynamicTabs}
             activeId={activeCategory}
             onChange={(id) => setActiveCategory(id as CategoryFilter)}
           />

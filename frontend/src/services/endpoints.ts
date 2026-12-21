@@ -10,6 +10,8 @@ export const ENDPOINTS = {
   CONTACT: '/contact',
   HEALTH: '/health',
   AUTH_REGISTER: '/auth/register',
+  AUTH_EMAIL_OTP_SEND: '/auth/email-otp/send',
+  AUTH_EMAIL_OTP_VERIFY: '/auth/email-otp/verify',
   AUTH_VERIFY_OTP: '/auth/verify-otp',
   AUTH_RESEND_OTP: '/auth/resend-otp',
   AUTH_LOGIN: '/auth/login',

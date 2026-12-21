@@ -37,6 +37,24 @@ export const verifyOtpSchema = {
   }),
 };
 
+export const emailOtpSendSchema = {
+  body: z.object({
+    email: z.string().trim().email('Valid email address is required'),
+  }),
+};
+
+export const emailOtpVerifySchema = {
+  body: z.object({
+    email: z.string().trim().email('Valid email address is required'),
+    otp: z
+      .string()
+      .trim()
+      .regex(otpRegex, 'Enter a valid 6-digit OTP code'),
+    name: z.string().trim().min(2).max(100).optional(),
+    phone: z.string().trim().optional(),
+  }),
+};
+
 export const resendOtpSchema = {
   body: z.object({
     email: z.string().trim().email('Valid email address is required'),

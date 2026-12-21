@@ -1,9 +1,9 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  BrandLogo,
   GlobalAlert,
   GlobalButton,
-  GlobalCard,
   GlobalCheckbox,
   GlobalInput,
 } from '@/components/ui';
@@ -91,7 +91,7 @@ export function RegisterForm({ redirectTo }: RegisterFormProps = {}) {
         acceptTerms,
       });
       setOtpChallenge(challenge);
-      showToast('6-digit OTP sent to your Gmail!');
+      showToast('6-digit OTP sent to your email!');
     } catch (err) {
       const msg =
         err instanceof Error
@@ -144,40 +144,41 @@ export function RegisterForm({ redirectTo }: RegisterFormProps = {}) {
       setOtpSuccess('A fresh 6-digit OTP has been sent to your email.');
       return meta;
     } catch (err) {
-      setOtpError(
-        err instanceof Error ? err.message : 'Could not resend OTP',
-      );
+      setOtpError(err instanceof Error ? err.message : 'Could not resend OTP');
     } finally {
       setResending(false);
     }
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card-wrap auth-card-wrap--wide">
-        <GlobalCard variant="basic" padding="lg">
-          <div className="auth-header">
-            <h1>
-              {otpChallenge ? 'Verify Your Email' : 'Create Customer Account'}
-            </h1>
-            <p>
-              {otpChallenge
-                ? 'Enter the 6-digit OTP sent to your Gmail to activate your account.'
-                : 'Register to track your orders, manage addresses, and check out faster.'}
-            </p>
-          </div>
+    <div className="sl-auth-page">
+      <div className="sl-auth-card sl-auth-card--wide">
+        <div className="sl-auth-brand">
+          <Link to="/" aria-label="Saturn Light Home">
+            <BrandLogo size="sm" variant="stacked" />
+          </Link>
+        </div>
 
-          {otpChallenge ? (
-            <>
-              {otpChallenge.devOtp && (
-                <div style={{ marginBottom: '1rem' }}>
-                  <GlobalAlert tone="info" title="Development OTP Fallback">
-                    SMTP email delivery failed, so use this development OTP:{' '}
-                    <strong>{otpChallenge.devOtp}</strong>
-                  </GlobalAlert>
-                </div>
-              )}
-              <OtpVerificationBox
+        <div className="sl-auth-heading">
+          <h1>{otpChallenge ? 'Verify Your Email' : 'Create Account'}</h1>
+          <p>
+            {otpChallenge
+              ? 'Enter the 6-digit verification code sent to your email.'
+              : 'Please fill in the information below to create your Saturn Light account'}
+          </p>
+        </div>
+
+        {otpChallenge ? (
+          <>
+            {otpChallenge.devOtp && (
+              <div style={{ marginBottom: '1rem' }}>
+                <GlobalAlert tone="info" title="Development OTP Fallback">
+                  SMTP email delivery failed, so use this development OTP:{' '}
+                  <strong>{otpChallenge.devOtp}</strong>
+                </GlobalAlert>
+              </div>
+            )}
+            <OtpVerificationBox
               maskedEmail={otpChallenge.maskedEmail}
               initialExpiresInSeconds={otpChallenge.expiresInSeconds}
               initialResendCooldownSeconds={otpChallenge.resendCooldownSeconds}
@@ -185,121 +186,122 @@ export function RegisterForm({ redirectTo }: RegisterFormProps = {}) {
               resending={resending}
               error={otpError}
               successMessage={otpSuccess}
-              submitLabel="Verify & Activate Account"
               onVerify={handleVerifyOtp}
               onResend={handleResendOtp}
-              onChangeEmail={() => {
-                setOtpChallenge(null);
-                setOtpError(null);
-                setOtpSuccess(null);
-              }}
-              />
-            </>
-          ) : (
-            <>
-              {serverError && (
-                <div style={{ marginBottom: '1rem' }}>
-                  <GlobalAlert tone="danger" title="Registration failed">
-                    {serverError}
-                  </GlobalAlert>
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} className="auth-form" noValidate>
-                <GlobalInput
-                  id="regName"
-                  label="Full Name"
-                  required
-                  placeholder="e.g., Aarav Patel"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  error={errors.name}
-                />
-
-                <div className="form-row">
-                  <GlobalInput
-                    id="regEmail"
-                    type="email"
-                    label="Email Address"
-                    required
-                    placeholder="you@gmail.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    error={errors.email}
-                  />
-                  <GlobalInput
-                    id="regPhone"
-                    type="tel"
-                    label="Mobile Number"
-                    required
-                    maxLength={10}
-                    placeholder="10-digit mobile number"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                    error={errors.phone}
-                  />
-                </div>
-
-                <div className="form-row">
-                  <GlobalInput
-                    id="regPassword"
-                    type="password"
-                    label="Password"
-                    required
-                    placeholder="Minimum 6 characters"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    error={errors.password}
-                  />
-                  <GlobalInput
-                    id="regConfirmPassword"
-                    type="password"
-                    label="Confirm Password"
-                    required
-                    placeholder="Re-enter password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    error={errors.confirmPassword}
-                  />
-                </div>
-
-                <div>
-                  <GlobalCheckbox
-                    id="acceptTerms"
-                    label="I accept the Saturn Light Terms & Conditions and Privacy Policy."
-                    checked={acceptTerms}
-                    onChange={(e) => setAcceptTerms(e.target.checked)}
-                  />
-                  {errors.acceptTerms && (
-                    <p className="field-error" style={{ marginTop: '0.25rem' }}>
-                      {errors.acceptTerms}
-                    </p>
-                  )}
-                </div>
-
-                <GlobalButton
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  loading={submitting}
-                >
-                  Send Verification OTP
-                </GlobalButton>
-              </form>
-
-              <div className="auth-footer-link">
-                Already have an account?{' '}
-                <Link
-                  to="/login"
-                  search={redirectTo ? { redirect: redirectTo } : {}}
-                >
-                  Sign In
-                </Link>
+            />
+          </>
+        ) : (
+          <>
+            {serverError && (
+              <div style={{ marginBottom: '1rem' }}>
+                <GlobalAlert tone="danger" title="Registration Failed">
+                  {serverError}
+                </GlobalAlert>
               </div>
-            </>
-          )}
-        </GlobalCard>
+            )}
+
+            <form onSubmit={handleSubmit} className="sl-auth-form" noValidate>
+              <GlobalInput
+                id="regName"
+                label="Full Name"
+                required
+                placeholder="Enter your full name"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                error={errors.name}
+              />
+
+              <div className="form-row">
+                <GlobalInput
+                  id="regEmail"
+                  type="email"
+                  label="Email Address"
+                  required
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  error={errors.email}
+                />
+                <GlobalInput
+                  id="regPhone"
+                  type="tel"
+                  label="Mobile Number"
+                  required
+                  maxLength={10}
+                  placeholder="10-digit mobile"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) =>
+                    setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))
+                  }
+                  error={errors.phone}
+                />
+              </div>
+
+              <div className="form-row">
+                <GlobalInput
+                  id="regPassword"
+                  type="password"
+                  label="Password"
+                  required
+                  placeholder="Create password"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  error={errors.password}
+                />
+                <GlobalInput
+                  id="regConfirmPassword"
+                  type="password"
+                  label="Confirm Password"
+                  required
+                  placeholder="Repeat password"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  error={errors.confirmPassword}
+                />
+              </div>
+
+              <div>
+                <GlobalCheckbox
+                  id="regAcceptTerms"
+                  label="I accept the Saturn Light Terms & Conditions and Privacy Policy."
+                  checked={acceptTerms}
+                  onChange={(e) => setAcceptTerms(e.target.checked)}
+                />
+                {errors.acceptTerms && (
+                  <p className="om-field-message error" style={{ marginTop: 4 }}>
+                    {errors.acceptTerms}
+                  </p>
+                )}
+              </div>
+
+              <GlobalButton
+                type="submit"
+                variant="primary"
+                size="lg"
+                fullWidth
+                loading={submitting}
+              >
+                Create Account
+              </GlobalButton>
+            </form>
+
+            <div className="sl-auth-divider">Already have an account?</div>
+
+            <div className="sl-auth-footer">
+              <Link
+                to="/login"
+                search={redirectTo ? { redirect: redirectTo } : {}}
+              >
+                Sign In
+              </Link>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

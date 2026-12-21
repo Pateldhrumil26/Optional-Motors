@@ -4,6 +4,8 @@ import { env } from '@/config/env';
 import * as authController from '@/modules/auth/auth.controller';
 import {
   changePasswordSchema,
+  emailOtpSendSchema,
+  emailOtpVerifySchema,
   forgotPasswordSchema,
   loginSchema,
   refreshSchema,
@@ -41,6 +43,18 @@ const otpLimiter = rateLimit({
   },
 });
 
+authRouter.post(
+  '/email-otp/send',
+  otpLimiter,
+  validate(emailOtpSendSchema),
+  authController.sendDirectEmailOtp,
+);
+authRouter.post(
+  '/email-otp/verify',
+  authLimiter,
+  validate(emailOtpVerifySchema),
+  authController.verifyDirectEmailOtp,
+);
 authRouter.post(
   '/register',
   authLimiter,
