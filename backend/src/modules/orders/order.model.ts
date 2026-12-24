@@ -85,6 +85,7 @@ export interface IShipmentTrackingEvent {
 export interface IShippingDetails {
   shiprocketOrderId?: number;
   shipmentId?: number;
+  trackingId?: string;
   awbCode?: string;
   courierId?: number;
   courierName?: string;
@@ -184,6 +185,7 @@ const shippingDetailsSchema = new Schema<IShippingDetails>(
   {
     shiprocketOrderId: { type: Number, index: true },
     shipmentId: { type: Number, index: true },
+    trackingId: { type: String, trim: true, index: true },
     awbCode: { type: String, trim: true, index: true },
     courierId: { type: Number },
     courierName: { type: String, trim: true },

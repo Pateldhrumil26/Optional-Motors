@@ -38,7 +38,7 @@ export function AccountLayout({
   if (!initialized || !user) {
     return (
       <section className="portal-section">
-        <div className="container" style={{ display: 'flex', justifyContent: 'center', padding: '4rem 0' }}>
+        <div className="container" style={{ display: 'flex', justifyContent: 'center', padding: '2.5rem 0' }}>
           <Spinner size={32} />
         </div>
       </section>
@@ -74,8 +74,8 @@ export function AccountLayout({
           <div className="portal-shell">
             <aside className="portal-sidebar" aria-label="Account navigation">
             <div className="portal-sidebar-head">
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                <h3>{user.name}</h3>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <h3 style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{user.name}</h3>
                 <GlobalBadge tone={user.isVerified ? 'success' : 'warning'}>
                   {user.isVerified ? 'Verified' : 'Unverified'}
                 </GlobalBadge>

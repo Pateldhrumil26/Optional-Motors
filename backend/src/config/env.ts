@@ -17,11 +17,11 @@ const envSchema = z.object({
     .default('optional-motors-dev-refresh-secret-change-in-prod-32chars'),
   JWT_ACCESS_EXPIRATION_MINUTES: z.coerce.number().int().positive().default(60),
   JWT_REFRESH_EXPIRATION_DAYS: z.coerce.number().int().positive().default(30),
-  ADMIN_SEED_NAME: z.string().default('Optional Motors Admin'),
+  ADMIN_SEED_NAME: z.string().default('Saturn Light Admin'),
   ADMIN_SEED_EMAIL: z.string().email().default('admin@gmail.com'),
   ADMIN_SEED_PASSWORD: z.string().min(6).default('123456'),
-  RAZORPAY_KEY_ID: z.string().default('rzp_test_optionalmotors'),
-  RAZORPAY_KEY_SECRET: z.string().default('rzp_test_secret_optionalmotors_dev'),
+  RAZORPAY_KEY_ID: z.string().default('rzp_test_saturnlight'),
+  RAZORPAY_KEY_SECRET: z.string().default('rzp_test_secret_saturnlight_dev'),
   CORS_ORIGIN: z
     .string()
     .default('http://localhost:5174,http://127.0.0.1:5174')
@@ -37,7 +37,7 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
-  SMTP_FROM: z.string().default('Optional Motors <noreply@optionalmotors.in>'),
+  SMTP_FROM: z.string().default('Saturn Light <noreply@saturnlight.com>'),
   OTP_EXPIRY_MINUTES: z.coerce.number().int().positive().default(5),
   OTP_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
   OTP_RESEND_COOLDOWN_SECONDS: z.coerce.number().int().positive().default(60),

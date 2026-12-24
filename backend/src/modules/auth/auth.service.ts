@@ -4,7 +4,7 @@ import httpStatus from 'http-status';
 import jwt from 'jsonwebtoken';
 import { env } from '@/config/env';
 import { logger } from '@/config/logger';
-import { Otp, type OtpPurpose } from '@/modules/auth/otp.model';
+import { Otp, type OtpPurpose, type PendingRegistrationData } from '@/modules/auth/otp.model';
 import { IUser, User } from '@/modules/users/user.model';
 import { ApiError } from '@/shared/utils/ApiError';
 import { maskEmailAddress, sendOtpEmail } from '@/shared/utils/mailer';
@@ -85,6 +85,7 @@ async function createAndSendOtp(params: {
   name?: string;
   purpose: OtpPurpose;
   enforceCooldown?: boolean;
+  pendingRegistration?: PendingRegistrationData;
 }) {
   const email = params.email.toLowerCase().trim();
 
@@ -107,19 +108,22 @@ async function createAndSendOtp(params: {
   const rawOtp = generateSixDigitOtp();
   const expiresAt = new Date(Date.now() + env.OTP_EXPIRY_MINUTES * 60 * 1000);
 
+  const updateFields: Record<string, unknown> = {
+    userId: params.userId || null,
+    email,
+    purpose: params.purpose,
+    otpHash: hashToken(rawOtp),
+    attempts: 0,
+    lastSentAt: new Date(),
+    expiresAt,
+  };
+  if (params.pendingRegistration) {
+    updateFields.pendingRegistration = params.pendingRegistration;
+  }
+
   await Otp.findOneAndUpdate(
     { email, purpose: params.purpose },
-    {
-      $set: {
-        userId: params.userId || null,
-        email,
-        purpose: params.purpose,
-        otpHash: hashToken(rawOtp),
-        attempts: 0,
-        lastSentAt: new Date(),
-        expiresAt,
-      },
-    },
+    { $set: updateFields },
     { upsert: true, new: true },
   );
 
@@ -144,9 +148,12 @@ async function verifyOtpCode(
   emailInput: string,
   rawOtp: string,
   purpose: OtpPurpose,
+  options: { consumeImmediately?: boolean } = {},
 ) {
   const email = emailInput.toLowerCase().trim();
-  const record = await Otp.findOne({ email, purpose }).select('+otpHash');
+  const record = await Otp.findOne({ email, purpose }).select(
+    '+otpHash +pendingRegistration.passwordHash',
+  );
 
   if (!record) {
     throw new ApiError(
@@ -189,9 +196,87 @@ async function verifyOtpCode(
     );
   }
 
-  await Otp.deleteMany({ email, purpose });
+  if (options.consumeImmediately !== false) {
+    await Otp.deleteMany({ email, purpose });
+  }
   return record;
 }
+
+export const sendDirectEmailOtp = async (payload: { email: string }) => {
+  const email = payload.email.toLowerCase().trim();
+  const existing = await User.findOne({ email });
+
+  if (existing && existing.accountStatus === 'blocked') {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      'This account has been blocked. Please contact support.',
+    );
+  }
+
+  const otpMeta = await createAndSendOtp({
+    email,
+    userId: existing?._id || null,
+    name: existing?.name,
+    purpose: 'register',
+    enforceCooldown: true,
+  });
+
+  return {
+    sent: true,
+    isNewUser: !existing,
+    email,
+    ...otpMeta,
+  };
+};
+
+export const verifyDirectEmailOtp = async (
+  payload: { email: string; otp: string; name?: string; phone?: string },
+  meta: SessionMeta = {},
+) => {
+  const email = payload.email.toLowerCase().trim();
+  await verifyOtpCode(email, payload.otp, 'register');
+
+  let user = await User.findOne({ email });
+
+  if (user) {
+    if (user.accountStatus === 'blocked') {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        'This account has been blocked. Please contact support.',
+      );
+    }
+    if (!user.isVerified) {
+      user.isVerified = true;
+    }
+    user.lastLoginAt = new Date();
+    await user.save();
+  } else {
+    const emailPrefix = email.split('@')[0] || 'Saturn Guest';
+    const derivedName =
+      payload.name?.trim() ||
+      emailPrefix
+        .replace(/[._-]+/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase())
+        .slice(0, 60) ||
+      'Saturn Guest';
+    const randomPass = crypto.randomBytes(24).toString('hex');
+    const passwordHash = await bcrypt.hash(randomPass, 10);
+
+    user = await User.create({
+      name: derivedName.length >= 2 ? derivedName : 'Saturn Guest',
+      email,
+      phone: payload.phone?.trim() || '',
+      passwordHash,
+      role: 'customer',
+      roleCode: 0,
+      isVerified: true,
+      accountStatus: 'active',
+      lastLoginAt: new Date(),
+    });
+  }
+
+  return issueSessionTokens(user, { ...meta, rememberMe: true });
+};
 
 export const registerUser = async (payload: {
   name: string;
@@ -207,34 +292,21 @@ export const registerUser = async (payload: {
   }
 
   const passwordHash = await bcrypt.hash(payload.password, 10);
+  const cleanName = payload.name.trim();
+  const cleanPhone = payload.phone.trim();
 
-  let user: IUser;
-  if (existing && !existing.isVerified) {
-    existing.name = payload.name.trim();
-    existing.phone = payload.phone.trim();
-    existing.passwordHash = passwordHash;
-    existing.role = 'customer';
-    existing.roleCode = 0;
-    existing.accountStatus = 'active';
-    user = await existing.save();
-  } else {
-    user = await User.create({
-      name: payload.name.trim(),
-      email,
-      phone: payload.phone.trim(),
-      passwordHash,
-      role: 'customer',
-      roleCode: 0,
-      isVerified: false,
-      accountStatus: 'active',
-    });
-  }
-
+  // Hold registration in Otp collection until 6-digit OTP verification succeeds.
+  // No customer account is created/opened in User until OTP is verified.
   const otpMeta = await createAndSendOtp({
     email,
-    userId: user._id,
-    name: user.name,
+    userId: existing?._id || null,
+    name: cleanName,
     purpose: 'register',
+    pendingRegistration: {
+      name: cleanName,
+      phone: cleanPhone,
+      passwordHash,
+    },
   });
 
   return {
@@ -249,18 +321,46 @@ export const verifyRegistrationOtp = async (
   meta: SessionMeta = {},
 ) => {
   const email = payload.email.toLowerCase().trim();
-  await verifyOtpCode(email, payload.otp, 'register');
+  const otpRecord = await verifyOtpCode(email, payload.otp, 'register', {
+    consumeImmediately: false,
+  });
 
-  const user = await User.findOne({ email });
-  if (!user) {
-    throw new ApiError(httpStatus.NOT_FOUND, 'User account not found');
+  const pending = otpRecord.pendingRegistration;
+  let user = await User.findOne({ email });
+
+  if (user) {
+    if (pending?.name) user.name = pending.name;
+    if (pending?.phone) user.phone = pending.phone;
+    if (pending?.passwordHash) user.passwordHash = pending.passwordHash;
+    user.role = 'customer';
+    user.roleCode = 0;
+    user.isVerified = true;
+    user.accountStatus = 'active';
+    user.emailVerificationTokenHash = undefined;
+    user.emailVerificationExpiresAt = undefined;
+    user.lastLoginAt = new Date();
+    await user.save();
+  } else {
+    if (!pending?.name || !pending?.passwordHash) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        'Registration session expired. Please submit the registration form again.',
+      );
+    }
+    user = await User.create({
+      name: pending.name,
+      email,
+      phone: pending.phone || '',
+      passwordHash: pending.passwordHash,
+      role: 'customer',
+      roleCode: 0,
+      isVerified: true,
+      accountStatus: 'active',
+      lastLoginAt: new Date(),
+    });
   }
 
-  user.isVerified = true;
-  user.emailVerificationTokenHash = undefined;
-  user.emailVerificationExpiresAt = undefined;
-  user.lastLoginAt = new Date();
-  await user.save();
+  await Otp.deleteMany({ email, purpose: 'register' });
 
   return issueSessionTokens(user, { ...meta, rememberMe: true });
 };
@@ -273,21 +373,32 @@ export const resendOtp = async (payload: {
   const user = await User.findOne({ email });
 
   if (payload.purpose === 'register') {
-    if (!user) {
-      throw new ApiError(httpStatus.NOT_FOUND, 'No pending registration found');
-    }
-    if (user.isVerified) {
+    if (user && user.isVerified) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
         'Account is already verified. Please sign in.',
       );
     }
+
+    const pendingOtp = await Otp.findOne({
+      email,
+      purpose: 'register',
+    }).select('+pendingRegistration.passwordHash');
+
+    if (!pendingOtp?.pendingRegistration && !user) {
+      throw new ApiError(
+        httpStatus.NOT_FOUND,
+        'No pending registration found. Please register again.',
+      );
+    }
+
     const meta = await createAndSendOtp({
       email,
-      userId: user._id,
-      name: user.name,
+      userId: user?._id || null,
+      name: pendingOtp?.pendingRegistration?.name || user?.name,
       purpose: 'register',
       enforceCooldown: true,
+      pendingRegistration: pendingOtp?.pendingRegistration,
     });
     return { sent: true, ...meta };
   }
@@ -324,14 +435,25 @@ export const loginUser = async (
   const email = payload.email.toLowerCase().trim();
   const user = await User.findOne({ email }).select('+passwordHash');
 
-  if (!user || !(await user.comparePassword(payload.password))) {
+  if (!user) {
+    const pendingReg = await Otp.exists({ email, purpose: 'register' });
+    if (pendingReg) {
+      throw new ApiError(
+        httpStatus.FORBIDDEN,
+        'Your registration is not verified yet. Please verify the 6-digit OTP sent to your email to open your account.',
+      );
+    }
+    throw new ApiError(httpStatus.UNAUTHORIZED, 'Invalid email or password');
+  }
+
+  if (!(await user.comparePassword(payload.password))) {
     throw new ApiError(httpStatus.UNAUTHORIZED, 'Invalid email or password');
   }
 
   if (user.accountStatus === 'blocked') {
     throw new ApiError(
       httpStatus.FORBIDDEN,
-      'Your account has been blocked. Please contact Optional Motors support.',
+      'Your account has been blocked. Please contact Saturn Light support.',
     );
   }
 

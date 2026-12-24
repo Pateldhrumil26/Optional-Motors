@@ -1,21 +1,20 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
 export const PRODUCT_CATEGORIES = [
-  'Car',
-  'Bike',
-  'Lighting',
-  'Accessories',
-  'Car Accessories',
-  'Interior Accessories',
-  'Exterior Accessories',
-  'Car Electronics',
+  'Chandeliers',
+  'Pendant Lights',
+  'Wall Lights',
+  'Table & Floor Lamps',
+  'Architectural & Track',
+  'Outdoor Lights',
 ] as const;
 
 export const VEHICLE_TYPES = [
-  'Car',
-  'Bike',
-  'Motorcycle',
-  'Universal',
+  'Living & Dining',
+  'Bedroom & Lounge',
+  'Hospitality & Hotel',
+  'Commercial & Office',
+  'Outdoor & Facade',
 ] as const;
 
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
@@ -38,6 +37,15 @@ export interface IProduct extends Document {
   image: string;
   images: string[];
   featured: boolean;
+  isNewArrival?: boolean;
+  isBestSeller?: boolean;
+  isHotSelling?: boolean;
+  bodyColor?: string;
+  wattageOptions?: string[];
+  cctOptions?: string[];
+  specSheetUrl?: string;
+  madeToOrder?: boolean;
+  leadTimeText?: string;
   inStock: boolean;
 }
 
@@ -67,6 +75,15 @@ const productSchema = new Schema<IProduct>(
     image: { type: String, required: true, trim: true },
     images: { type: [String], default: [] },
     featured: { type: Boolean, default: false },
+    isNewArrival: { type: Boolean, default: false },
+    isBestSeller: { type: Boolean, default: false },
+    isHotSelling: { type: Boolean, default: false },
+    bodyColor: { type: String, trim: true, default: '' },
+    wattageOptions: { type: [String], default: [] },
+    cctOptions: { type: [String], default: [] },
+    specSheetUrl: { type: String, trim: true, default: '' },
+    madeToOrder: { type: Boolean, default: false },
+    leadTimeText: { type: String, trim: true, default: '' },
     inStock: { type: Boolean, default: true },
   },
   {

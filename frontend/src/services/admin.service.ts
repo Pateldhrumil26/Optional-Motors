@@ -111,6 +111,7 @@ export async function updateAdminOrderStatusApi(
   payload: {
     orderStatus: OrderStatus;
     paymentStatus?: PaymentStatus;
+    trackingId?: string;
     note?: string;
   },
 ): Promise<CreatedOrder> {
@@ -136,7 +137,7 @@ export async function createAdminProductApi(
 
 export async function updateAdminProductApi(
   productId: string,
-  payload: Partial<Product>,
+  payload: Omit<Partial<Product>, 'mrp'> & { mrp?: number | null },
 ): Promise<Product> {
   const res = await apiRequest<Product>(
     `${ENDPOINTS.PRODUCTS}/${encodeURIComponent(productId)}`,

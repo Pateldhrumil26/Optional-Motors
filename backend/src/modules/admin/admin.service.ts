@@ -37,7 +37,7 @@ export const getDashboardData = async () => {
     bestSellingAgg,
     recentOrders,
   ] = await Promise.all([
-    User.countDocuments({ role: 'customer' }),
+    User.countDocuments({ role: 'customer', isVerified: true }),
     Product.countDocuments(),
     Order.aggregate([
       {
@@ -111,7 +111,13 @@ export const getDashboardData = async () => {
       },
     ]),
     User.aggregate([
-      { $match: { role: 'customer', createdAt: { $gte: sixMonthsAgo } } },
+      {
+        $match: {
+          role: 'customer',
+          isVerified: true,
+          createdAt: { $gte: sixMonthsAgo },
+        },
+      },
       {
         $group: {
           _id: {
@@ -221,7 +227,7 @@ export const listCustomers = async (params: {
   const limit = Math.min(100, Math.max(1, params.limit || 10));
   const skip = (page - 1) * limit;
 
-  const match: Record<string, unknown> = { role: 'customer' };
+  const match: Record<string, unknown> = { role: 'customer', isVerified: true };
   if (params.status === 'active' || params.status === 'blocked') {
     match.accountStatus = params.status;
   }
@@ -468,6 +474,8 @@ export const listAdminOrders = async (params: {
       { 'customer.name': regex },
       { 'customer.email': regex },
       { 'customer.mobile': regex },
+      { 'shippingDetails.trackingId': regex },
+      { 'shippingDetails.awbCode': regex },
     ];
   }
 
@@ -504,6 +512,7 @@ export const updateAdminOrderStatus = async (
   payload: {
     orderStatus: OrderStatus;
     paymentStatus?: PaymentStatus;
+    trackingId?: string;
     note?: string;
   },
   adminId: string,
@@ -524,10 +533,17 @@ export const updateAdminOrderStatus = async (
     );
   }
 
+  const prevTrackingId =
+    order.shippingDetails?.trackingId || order.shippingDetails?.awbCode || '';
+  const trimmedTrackingId =
+    payload.trackingId !== undefined ? payload.trackingId.trim() : undefined;
+
   order.orderStatus = payload.orderStatus;
   order.status = payload.orderStatus;
 
-  if (
+  if (payload.paymentStatus) {
+    order.paymentStatus = payload.paymentStatus;
+  } else if (
     payload.orderStatus === 'Delivered' &&
     order.paymentMethod === 'COD' &&
     order.paymentStatus === 'Pending'
@@ -535,14 +551,41 @@ export const updateAdminOrderStatus = async (
     order.paymentStatus = 'Paid';
   }
 
+  const trackingChanged =
+    trimmedTrackingId !== undefined &&
+    trimmedTrackingId.length > 0 &&
+    trimmedTrackingId !== prevTrackingId;
+
+  const autoNote =
+    payload.note ||
+    (trackingChanged
+      ? `Status updated to ${payload.orderStatus} (Tracking ID: ${trimmedTrackingId})`
+      : `Status updated to ${payload.orderStatus} by admin`);
+
   order.statusHistory.push({
     status: payload.orderStatus,
-    note: payload.note || `Status updated to ${payload.orderStatus} by admin`,
+    note: autoNote,
     updatedBy: adminId,
     updatedAt: new Date(),
   });
 
-  if (order.shippingDetails) {
+  if (trimmedTrackingId !== undefined || order.shippingDetails) {
+    if (!order.shippingDetails) {
+      order.shippingDetails = { trackingHistory: [] };
+    }
+
+    if (trimmedTrackingId !== undefined) {
+      if (trimmedTrackingId.length > 0) {
+        order.shippingDetails.trackingId = trimmedTrackingId;
+        order.shippingDetails.awbCode = trimmedTrackingId;
+      } else {
+        order.shippingDetails.trackingId = undefined;
+        if (!order.shippingDetails.shipmentId) {
+          order.shippingDetails.awbCode = undefined;
+        }
+      }
+    }
+
     const trackingLabelMap: Partial<Record<OrderStatus, string>> = {
       Confirmed: 'Order Placed',
       Processing: 'Shipment Created',
@@ -560,7 +603,7 @@ export const updateAdminOrderStatus = async (
         ...(order.shippingDetails.trackingHistory || []),
         {
           status: nextTrackingLabel,
-          activity: payload.note || `Status updated to ${payload.orderStatus} by admin`,
+          activity: autoNote,
           date: new Date(),
           eventKey: `admin-${payload.orderStatus}-${Date.now()}`,
         },

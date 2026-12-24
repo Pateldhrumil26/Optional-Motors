@@ -1,40 +1,48 @@
 import { logger } from '@/config/logger';
 import { Review } from '@/modules/reviews/review.model';
 
+const LEGACY_REVIEW_VEHICLES = [
+  'Volkswagen Virtus GT',
+  'Hyundai Creta',
+  'Honda City',
+];
+
 export const DEFAULT_REVIEWS = [
   {
-    author: 'Rohan Desai',
-    vehicle: 'Volkswagen Virtus GT',
-    city: 'Surat',
+    author: 'Ar. Meera Kapoor',
+    vehicle: 'Duplex Residence Project',
+    city: 'New Delhi',
     rating: 5,
     quote:
-      'The ProBeam H7 LED kit completely transformed highway night driving on my Virtus. Zero glare for oncoming traffic and super clean plug-and-play install.',
+      'We specified the Aurelia Double-Ring Chandelier and Halo Alabaster Sconces for a client duplex. The brass finish and warm 2700K diffusion rival imported European fixtures.',
     verified: true,
   },
   {
-    author: 'Karan Mehta',
-    vehicle: 'Hyundai Creta',
-    city: 'Ahmedabad',
+    author: 'Siddharth Malhotra',
+    vehicle: 'Dining & Living Renovation',
+    city: 'Mumbai',
     rating: 5,
     quote:
-      'Ordered the Nappa Leather Seat Covers with orange stitching and 3D floor mats. Packaging was solid and the cabin looks straight out of a factory sport trim.',
+      'The Lumea 3CCT Linear Pendant above our dining table completely elevated the room. Switching from warm evening amber to crisp daylight takes a single tap.',
     verified: true,
   },
   {
-    author: 'Vikram Joshi',
-    vehicle: 'Honda City',
-    city: 'Pune',
+    author: 'Rohan & Priya Nair',
+    vehicle: 'Villa Facade & Lounge',
+    city: 'Bengaluru',
     rating: 5,
     quote:
-      'The 9-inch Wireless CarPlay screen boots fast and connects automatically every morning. Easily the best value upgrade I have added to my car.',
+      'Installed the Nanoslim 48V Magnetic Track indoors and Terra IP65 wall washers across our stone facade. Packaging was crate-grade and zero glare across the ceiling.',
     verified: true,
   },
 ];
 
 export const seedReviews = async (): Promise<void> => {
+  await Review.deleteMany({ vehicle: { $in: LEGACY_REVIEW_VEHICLES } });
+
   const count = await Review.countDocuments();
   if (count > 0) return;
 
   await Review.insertMany(DEFAULT_REVIEWS);
-  logger.info(`Seeded ${DEFAULT_REVIEWS.length} verified driver reviews`);
+  logger.info(`Seeded ${DEFAULT_REVIEWS.length} Saturn Light client reviews`);
 };

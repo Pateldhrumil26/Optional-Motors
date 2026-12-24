@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowRight, ShoppingBag, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
@@ -14,6 +14,7 @@ import {
   type CartPricingResponse,
   type PublicOfferItem,
 } from '@/services/discounts.service';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
 import {
   FREE_SHIPPING_THRESHOLD,
@@ -22,10 +23,15 @@ import {
 } from '@/utils/format';
 
 export function CartPageView() {
+  const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const isAuthenticated = Boolean(user && accessToken);
   const cart = useStorefrontStore((s) => s.cart);
   const updateCartQty = useStorefrontStore((s) => s.updateCartQty);
   const removeFromCart = useStorefrontStore((s) => s.removeFromCart);
   const clearCart = useStorefrontStore((s) => s.clearCart);
+  const showToast = useStorefrontStore((s) => s.showToast);
 
   const siteMasters = useStorefrontStore((s) => s.siteMasters);
   const hasZoneCharges = Boolean(
@@ -72,10 +78,10 @@ export function CartPageView() {
           items={[{ label: 'Home', href: '/' }, { label: 'Shopping Cart' }]}
         />
 
-        <div className="portal-page-header" style={{ margin: '1rem 0 1.5rem' }}>
+        <div className="portal-page-header" style={{ margin: '0.65rem 0 1rem' }}>
           <div>
             <h1>Shopping Cart</h1>
-            <p>Review your selected automotive gear before checkout.</p>
+            <p>Review your selected luminaires before checkout.</p>
           </div>
           {cart.length > 0 && (
             <GlobalButton variant="ghost" size="sm" onClick={clearCart}>
@@ -86,7 +92,7 @@ export function CartPageView() {
 
         {cart.length === 0 ? (
           <GlobalCard variant="basic" padding="lg">
-            <div style={{ textAlign: 'center', padding: '1.5rem 0' }}>
+            <div style={{ textAlign: 'center', padding: '0.5rem 0' }}>
               <EmptyState message="Your shopping cart is empty." />
               <div style={{ marginTop: '1rem' }}>
                 <Link to="/products">
@@ -99,7 +105,7 @@ export function CartPageView() {
           </GlobalCard>
         ) : (
           <div className="checkout-grid">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               {cart.map((item) => (
                 <GlobalCard key={item.id} variant="basic" padding="md">
                   <div
@@ -111,22 +117,23 @@ export function CartPageView() {
                       flexWrap: 'wrap',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0, flex: '1 1 200px' }}>
                       <img
                         src={item.image}
                         alt={item.name}
                         style={{
-                          width: 76,
-                          height: 76,
+                          width: 72,
+                          height: 72,
                           objectFit: 'cover',
                           borderRadius: 'var(--radius-sm)',
+                          flexShrink: 0,
                         }}
                       />
-                      <div>
+                      <div style={{ minWidth: 0 }}>
                         <Link
                           to="/products/$productId"
                           params={{ productId: item.id }}
-                          style={{ fontWeight: 700, color: 'inherit' }}
+                          style={{ fontWeight: 700, color: 'inherit', overflowWrap: 'anywhere' }}
                         >
                           {item.name}
                         </Link>
@@ -136,7 +143,7 @@ export function CartPageView() {
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.85rem', flexWrap: 'wrap', flex: '0 1 auto' }}>
                       <div className="qty-box">
                         <button
                           type="button"
@@ -184,9 +191,9 @@ export function CartPageView() {
                   style={{
                     marginBottom: '1rem',
                     padding: '0.65rem 0.8rem',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid rgba(255, 90, 31, 0.35)',
-                    backgroundColor: 'var(--accent-soft)',
+                    borderRadius: 0,
+                    border: '1px solid var(--border-color)',
+                    backgroundColor: 'var(--bg-secondary)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '0.35rem',
@@ -242,11 +249,25 @@ export function CartPageView() {
               </div>
 
               <div style={{ marginTop: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                <Link to="/checkout">
-                  <GlobalButton variant="primary" size="lg" fullWidth>
-                    Proceed to Checkout <ArrowRight size={16} />
-                  </GlobalButton>
-                </Link>
+                <GlobalButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  onClick={() => {
+                    if (!isAuthenticated) {
+                      showToast('Please sign in to proceed to checkout.');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      void navigate({
+                        to: '/login',
+                        search: { redirect: '/checkout' },
+                      });
+                      return;
+                    }
+                    void navigate({ to: '/checkout' });
+                  }}
+                >
+                  Proceed to Checkout <ArrowRight size={16} />
+                </GlobalButton>
                 <Link to="/products">
                   <GlobalButton variant="outline" fullWidth>
                     Continue Shopping

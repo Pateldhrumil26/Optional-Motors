@@ -52,9 +52,9 @@ export function GlobalProgressBar({ value }: { value: number }) {
     <div
       style={{
         width: '100%',
-        height: 8,
-        borderRadius: 'var(--radius-pill)',
-        backgroundColor: 'var(--bg-surface-hover)',
+        height: 3,
+        borderRadius: 0,
+        backgroundColor: 'var(--border-color)',
         overflow: 'hidden',
       }}
       role="progressbar"
@@ -66,7 +66,7 @@ export function GlobalProgressBar({ value }: { value: number }) {
         style={{
           width: `${clamped}%`,
           height: '100%',
-          backgroundColor: 'var(--accent)',
+          backgroundColor: 'var(--brass)',
           transition: 'width var(--transition)',
         }}
       />

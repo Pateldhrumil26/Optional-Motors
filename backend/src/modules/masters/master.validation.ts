@@ -17,5 +17,14 @@ export const createMasterSchema = {
 };
 
 export const updateMasterSchema = {
-  body: createMasterSchema.body.partial(),
+  body: z.object({
+    title: z.string().trim().min(1, 'Title is required').optional(),
+    code: z.string().trim().optional(),
+    subtitle: z.string().trim().optional(),
+    description: z.string().trim().optional(),
+    image: z.string().trim().optional(),
+    data: z.record(z.string(), z.unknown()).optional(),
+    isActive: z.boolean().optional(),
+    sortOrder: z.coerce.number().int().optional(),
+  }),
 };

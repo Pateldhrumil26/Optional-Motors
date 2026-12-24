@@ -9,17 +9,25 @@ export interface BreadcrumbItem {
 
 export function GlobalBreadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   return (
-    <nav aria-label="Breadcrumb" style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-      <ol style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', listStyle: 'none' }}>
+    <nav
+      aria-label="Breadcrumb"
+      style={{
+        fontSize: '0.72rem',
+        letterSpacing: '0.16em',
+        textTransform: 'uppercase',
+        color: 'var(--text-muted)',
+      }}
+    >
+      <ol style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', listStyle: 'none' }}>
         {items.map((item, idx) => (
-          <li key={item.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+          <li key={item.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
             {idx > 0 && <span aria-hidden="true">/</span>}
             {item.href ? (
-              <a href={item.href} style={{ color: 'var(--text-secondary)' }}>
+              <a href={item.href} style={{ color: 'var(--text-muted)' }}>
                 {item.label}
               </a>
             ) : (
-              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
                 {item.label}
               </span>
             )}

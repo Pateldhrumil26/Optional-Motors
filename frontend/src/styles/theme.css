@@ -1,64 +1,121 @@
 /* ==========================================================================
-   Global Color & Theme System (Dark Mode Default + Light Mode)
+   Global Color & Theme System — Official Saturn Light Logo Palette
+   Decoded from logo:
+     • Primary Royal Blue : #174399  (SATURN + Bulb Outline)
+     • Secondary Deep Teal: #025E82  (LIGHT + Inner Bulb Arc)
+     • Accent Energy Orange: #F88221 (Orbital Saturn Ring + Dot)
+     • Neutral Slate Grey : #6C6B70  (Bulb Base + Tagline)
    ========================================================================== */
 
 :root,
-[data-theme="dark"] {
-  --bg-primary: #0a0a0c;
-  --bg-secondary: #121419;
-  --bg-surface: #181b22;
-  --bg-surface-hover: #20242e;
-  --bg-elevated: #272c38;
-  --header-bg: rgba(10, 10, 12, 0.9);
-  --overlay-bg: rgba(0, 0, 0, 0.72);
+[data-theme="light"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f6f8fb;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #edf2f8;
+  --bg-elevated: #e3eaf4;
+  --header-bg: rgba(255, 255, 255, 0.97);
+  --overlay-bg: rgba(11, 22, 48, 0.48);
 
-  --border-color: #2a2f3a;
-  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-color: #dce3ee;
+  --border-subtle: rgba(23, 67, 153, 0.1);
 
-  --text-primary: #ffffff;
-  --text-secondary: #b5bcc9;
-  --text-muted: #7f8796;
+  --text-primary: #14223d;
+  --text-secondary: #49505c;
+  --text-muted: #6c6b70;
   --text-on-accent: #ffffff;
 
-  --accent: #ff5a1f;
-  --accent-hover: #ff733f;
-  --accent-glow: rgba(255, 90, 31, 0.25);
-  --accent-soft: rgba(255, 90, 31, 0.14);
-  --accent-border: rgba(255, 90, 31, 0.35);
+  /* Exact Logo-Decoded Brand Tokens */
+  --brand-blue: #174399;
+  --brand-blue-dark: #103276;
+  --brand-teal: #025e82;
+  --brand-teal-dark: #014661;
+  --brand-orange: #f88221;
+  --brand-orange-dark: #e06e12;
+  --brand-slate: #6c6b70;
 
-  --success: #22c55e;
-  --success-soft: rgba(34, 197, 94, 0.16);
-  --warning: #f59e0b;
-  --warning-soft: rgba(245, 158, 11, 0.16);
-  --danger: #ef4444;
-  --danger-soft: rgba(239, 68, 68, 0.16);
-  --info: #3b82f6;
-  --info-soft: rgba(59, 130, 246, 0.16);
+  /* Primary Theme Accent = Saturn Light Royal Blue */
+  --accent: #174399;
+  --accent-hover: #103276;
+  --accent-glow: rgba(23, 67, 153, 0.18);
+  --accent-soft: rgba(23, 67, 153, 0.08);
+  --accent-border: rgba(23, 67, 153, 0.32);
 
-  --focus-ring: 0 0 0 3px rgba(255, 90, 31, 0.28);
-  --disabled-opacity: 0.45;
-  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.45);
-  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
+  /* Highlight Accent = Saturn Ring Orange / Secondary = Deep Teal */
+  --brass: #f88221;
+  --brass-light: #ffa04c;
+  --brass-soft: rgba(248, 130, 33, 0.12);
+  --sale-red: #f88221;
+
+  --announcement-bg: #174399;
+  --announcement-text: #ffffff;
+
+  --success: #0d7a5f;
+  --success-soft: #e6f4f0;
+  --warning: #d96b0f;
+  --warning-soft: #fef2e6;
+  --danger: #d93025;
+  --danger-soft: #fdecea;
+  --info: #025e82;
+  --info-soft: #e6f1f6;
+
+  --focus-ring: 0 0 0 2px rgba(23, 67, 153, 0.24);
+  --disabled-opacity: 0.44;
+  --shadow-card: 0 10px 30px rgba(23, 67, 153, 0.08);
+  --shadow-sm: 0 2px 10px rgba(23, 67, 153, 0.05);
 }
 
-[data-theme="light"] {
-  --bg-primary: #f5f6f8;
-  --bg-secondary: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-surface-hover: #f0f2f6;
-  --bg-elevated: #e5e8ef;
-  --header-bg: rgba(255, 255, 255, 0.92);
-  --overlay-bg: rgba(17, 19, 24, 0.55);
+[data-theme="dark"] {
+  --bg-primary: #0b1220;
+  --bg-secondary: #10192b;
+  --bg-surface: #141f35;
+  --bg-surface-hover: #1b2944;
+  --bg-elevated: #233456;
+  --header-bg: rgba(11, 18, 32, 0.95);
+  --overlay-bg: rgba(4, 8, 16, 0.76);
 
-  --border-color: #dde1e8;
-  --border-subtle: rgba(17, 19, 24, 0.08);
+  --border-color: #243350;
+  --border-subtle: rgba(255, 255, 255, 0.1);
 
-  --text-primary: #111318;
-  --text-secondary: #4a5260;
-  --text-muted: #6b7280;
+  --text-primary: #f4f7fc;
+  --text-secondary: #bdc7d8;
+  --text-muted: #8b98ae;
+  --text-on-accent: #ffffff;
 
-  --shadow-card: 0 12px 28px rgba(17, 19, 24, 0.08);
-  --shadow-sm: 0 4px 12px rgba(17, 19, 24, 0.06);
+  --brand-blue: #4e82e5;
+  --brand-blue-dark: #376ad0;
+  --brand-teal: #2da4cc;
+  --brand-teal-dark: #1d86ab;
+  --brand-orange: #f88221;
+  --brand-orange-dark: #ffa04c;
+  --brand-slate: #9ca5b4;
+
+  --accent: #4e82e5;
+  --accent-hover: #6c98eb;
+  --accent-glow: rgba(78, 130, 229, 0.22);
+  --accent-soft: rgba(78, 130, 229, 0.14);
+  --accent-border: rgba(78, 130, 229, 0.38);
+
+  --brass: #f88221;
+  --brass-light: #ffa04c;
+  --brass-soft: rgba(248, 130, 33, 0.16);
+  --sale-red: #f88221;
+
+  --announcement-bg: #070d18;
+  --announcement-text: #f88221;
+
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --info: #2da4cc;
+  --info-soft: rgba(45, 164, 204, 0.14);
+
+  --focus-ring: 0 0 0 2px rgba(78, 130, 229, 0.32);
+  --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
 /* Enterprise Skeleton Loading & Admin Transitions */
@@ -74,7 +131,7 @@
 @keyframes om-fade-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -83,7 +140,7 @@
 }
 
 .om-page-fade-in {
-  animation: om-fade-in 0.2s ease-out;
+  animation: om-fade-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .om-skeleton-base {
@@ -109,14 +166,17 @@
 .om-legal-prose {
   color: var(--text-secondary);
   line-height: 1.75;
-  font-size: 0.96rem;
+  font-size: 0.95rem;
+  max-width: 72ch;
 }
 
 .om-legal-prose h2 {
-  color: var(--text-primary);
-  font-size: 1.2rem;
-  font-weight: 700;
-  margin: 1.5rem 0 0.55rem;
+  color: var(--brand-blue);
+  font-size: 1.15rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 2rem 0 0.7rem;
 }
 
 .om-legal-prose h2:first-child {
@@ -124,26 +184,38 @@
 }
 
 .om-legal-prose h3 {
-  color: var(--text-primary);
-  font-size: 1.04rem;
-  font-weight: 700;
-  margin: 1.15rem 0 0.4rem;
+  color: var(--brand-teal);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin: 1.35rem 0 0.45rem;
 }
 
 .om-legal-prose p {
-  margin: 0 0 0.85rem;
+  margin: 0 0 1rem;
 }
 
 .om-legal-prose ul,
 .om-legal-prose ol {
-  margin: 0 0 1rem 1.35rem;
+  margin: 0 0 1.1rem 1.25rem;
 }
 
 .om-legal-prose li {
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.om-legal-prose li::marker {
+  color: var(--brand-orange);
 }
 
 .om-legal-prose a {
-  color: var(--accent);
-  text-decoration: underline;
+  color: var(--brand-blue);
+  border-bottom: 1px solid var(--accent-border);
+  text-decoration: none;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.om-legal-prose a:hover {
+  color: var(--brand-orange);
+  border-bottom-color: var(--brand-orange);
 }

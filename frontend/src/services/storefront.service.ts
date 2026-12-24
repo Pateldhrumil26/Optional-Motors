@@ -13,6 +13,7 @@ export async function fetchProducts(params?: {
   category?: string;
   search?: string;
   featured?: boolean;
+  includeDisabled?: boolean;
 }): Promise<Product[]> {
   const query = new URLSearchParams();
   if (params?.category && params.category !== 'All') {
@@ -23,6 +24,9 @@ export async function fetchProducts(params?: {
   }
   if (typeof params?.featured === 'boolean') {
     query.set('featured', String(params.featured));
+  }
+  if (params?.includeDisabled) {
+    query.set('includeDisabled', 'true');
   }
   const suffix = query.toString() ? `?${query.toString()}` : '';
   const res = await apiRequest<Product[]>(`${ENDPOINTS.PRODUCTS}${suffix}`);

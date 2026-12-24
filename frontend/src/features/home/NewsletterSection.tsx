@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { GlobalButton, GlobalCard, GlobalInput } from '@/components/ui';
+import { GlobalButton, GlobalInput } from '@/components/ui';
 import { subscribeNewsletter } from '@/services/storefront.service';
+import { validateNewsletterForm } from '@/validations';
 
 export function NewsletterSection() {
   const [email, setEmail] = useState('');
@@ -12,7 +13,11 @@ export function NewsletterSection() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    const emailErr = validateNewsletterForm(email);
+    if (emailErr) {
+      setFeedback({ text: emailErr, type: 'error' });
+      return;
+    }
     setSubmitting(true);
     setFeedback(null);
 
@@ -34,22 +39,17 @@ export function NewsletterSection() {
   };
 
   return (
-    <section className="section newsletter-section">
+    <section className="newsletter-section">
       <div className="container">
-        <GlobalCard
-          variant="basic"
-          padding="lg"
-          radius="lg"
-          className="newsletter-box"
-        >
+        <div className="newsletter-box" data-reveal="">
           <div>
-            <span className="section-tag">Stay Ahead</span>
+            <span className="section-tag">Atelier Invitations</span>
             <h2 className="section-title">
-              Get New Drop Alerts &amp; Exclusive Deals
+              Receive New Luminaire Releases &amp; <strong>Trade Privileges</strong>
             </h2>
             <p className="newsletter-sub">
-              Join 8,000+ car enthusiasts receiving new accessory launches and
-              seasonal offers.
+              Join architects, interior designers, and homeowners receiving
+              early access to new chandelier editions and seasonal lookbooks.
             </p>
           </div>
           <div>
@@ -66,6 +66,7 @@ export function NewsletterSection() {
               <GlobalButton
                 type="submit"
                 variant="primary"
+                className="prestige-btn-white"
                 loading={submitting}
               >
                 {submitting ? 'Subscribing...' : 'Subscribe'}
@@ -81,7 +82,7 @@ export function NewsletterSection() {
               </p>
             )}
           </div>
-        </GlobalCard>
+        </div>
       </div>
     </section>
   );

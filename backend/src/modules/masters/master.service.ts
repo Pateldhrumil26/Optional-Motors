@@ -28,6 +28,7 @@ export const listAdminMasters = async (
       { code: regex },
       { subtitle: regex },
       { description: regex },
+      { 'data.productsName': regex },
       { 'data.brand': regex },
       { 'data.category': regex },
       { 'data.vehicleType': regex },
@@ -97,7 +98,13 @@ export const updateMasterRecord = async (
     existing.description = payload.description.trim();
   }
   if (payload.image !== undefined) existing.image = payload.image.trim();
-  if (payload.data !== undefined) existing.data = payload.data;
+  if (payload.data !== undefined) {
+    existing.data = {
+      ...(existing.data || {}),
+      ...payload.data,
+    };
+    existing.markModified('data');
+  }
   if (payload.isActive !== undefined) existing.isActive = payload.isActive;
   if (payload.sortOrder !== undefined) existing.sortOrder = payload.sortOrder;
 

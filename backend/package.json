@@ -1,11 +1,11 @@
 {
-  "name": "optional-motors-backend",
+  "name": "saturn-light-backend",
   "version": "1.0.0",
   "private": true,
   "_moduleAliases": {
     "@": "dist"
   },
-  "description": "Backend API for Optional Motors Automotive E-Commerce",
+  "description": "Backend API for Saturn Light Luxury Architectural Lighting E-Commerce",
   "main": "dist/server.js",
   "scripts": {
     "dev": "cross-env NODE_ENV=development npx tsx watch -r tsconfig-paths/register src/server.ts",

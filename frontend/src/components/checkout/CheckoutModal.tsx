@@ -8,6 +8,7 @@ import {
   GlobalInput,
   GlobalModal,
 } from '@/components/ui';
+import { OrderItemsTable } from '@/components/common/OrderItemsTable';
 import { fetchMyAddressesApi } from '@/services/account.service';
 import { fetchCheckoutPoliciesApi, type LegalPageItem } from '@/services/legal.service';
 import { lookupPincodeApi } from '@/services/shipping.service';
@@ -21,6 +22,11 @@ import { useStorefrontStore } from '@/store/useStorefrontStore';
 import type { CreatedOrder, OrderCustomer, PaymentMethod } from '@/types';
 import { calculateTotals, formatCurrency } from '@/utils/format';
 import { openRazorpayCheckout } from '@/utils/razorpay';
+import {
+  hasValidationErrors,
+  validateCheckoutForm,
+  type CheckoutFormErrors,
+} from '@/validations';
 
 const INITIAL_CUSTOMER: OrderCustomer = {
   name: '',
@@ -32,7 +38,7 @@ const INITIAL_CUSTOMER: OrderCustomer = {
   pin: '',
 };
 
-type FormErrors = Partial<Record<keyof OrderCustomer, string>>;
+type FormErrors = CheckoutFormErrors;
 
 function makeIdempotencyKey() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -53,6 +59,9 @@ export function CheckoutModal() {
   const siteMasters = useStorefrontStore((s) => s.siteMasters);
 
   const user = useAuthStore((s) => s.user);
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const initialized = useAuthStore((s) => s.initialized);
+  const isAuthenticated = Boolean(user && accessToken);
 
   const [customer, setCustomer] = useState<OrderCustomer>(INITIAL_CUSTOMER);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
@@ -111,6 +120,13 @@ export function CheckoutModal() {
 
   useEffect(() => {
     if (!isCheckoutOpen) return;
+    if (initialized && !isAuthenticated) {
+      closeCheckout();
+      showToast('Please sign in to proceed to checkout.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      void navigate({ to: '/login', search: { redirect: '/checkout' } });
+      return;
+    }
     setIdempotencyKey(makeIdempotencyKey());
     setAcceptedLegalTerms(false);
     void fetchCheckoutPoliciesApi()
@@ -142,7 +158,7 @@ export function CheckoutModal() {
       .catch(() => {
         // ignore if addresses unavailable
       });
-  }, [isCheckoutOpen, user]);
+  }, [isCheckoutOpen, initialized, isAuthenticated, user, closeCheckout, showToast, navigate]);
 
   const handleClose = () => {
     setConfirmedOrder(null);
@@ -152,30 +168,9 @@ export function CheckoutModal() {
   };
 
   const validate = (): boolean => {
-    const next: FormErrors = {};
-    if (customer.name.trim().length < 2) {
-      next.name = 'Please enter your full name.';
-    }
-    if (!/^\d{10}$/.test(customer.mobile.trim())) {
-      next.mobile = 'Enter a valid 10-digit mobile number.';
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) {
-      next.email = 'Enter a valid email address.';
-    }
-    if (customer.address.trim().length < 5) {
-      next.address = 'Enter your full street address.';
-    }
-    if (customer.city.trim().length < 2) {
-      next.city = 'Enter your city.';
-    }
-    if (customer.state.trim().length < 2) {
-      next.state = 'Enter your state.';
-    }
-    if (!/^\d{6}$/.test(customer.pin.trim())) {
-      next.pin = 'Enter a valid 6-digit PIN code.';
-    }
+    const next = validateCheckoutForm(customer);
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return !hasValidationErrors(next);
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -294,7 +289,12 @@ export function CheckoutModal() {
     >
       {!confirmedOrder ? (
         <div className="checkout-grid">
-          <form onSubmit={handleSubmit} className="checkout-form" noValidate>
+          <form
+            id="checkoutModalForm"
+            onSubmit={handleSubmit}
+            className="checkout-form"
+            noValidate
+          >
             {!user && (
               <div style={{ marginBottom: '0.85rem' }}>
                 <GlobalAlert tone="info">
@@ -436,12 +436,44 @@ export function CheckoutModal() {
                 </button>
               </div>
             </div>
+          </form>
+
+          <GlobalCard variant="info" padding="md" className="order-summary">
+            <h3>Order Summary</h3>
+            <div style={{ marginBottom: '1rem' }}>
+              <OrderItemsTable items={activeItems} compact />
+            </div>
+            <div className="summary-totals">
+              <div className="total-row">
+                <span>Subtotal</span>
+                <span>{formatCurrency(subtotal)}</span>
+              </div>
+              <div className="total-row">
+                <span>Shipping</span>
+                <span>
+                  {shipping === null
+                    ? 'Enter PIN to calculate'
+                    : shipping === 0
+                      ? 'Free'
+                      : formatCurrency(shipping)}
+                </span>
+              </div>
+              {activeZoneCharge && (
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '-0.2rem', marginBottom: '0.3rem' }}>
+                  {activeZoneCharge.title} ({isGujaratZone ? 'Gujarat' : 'Out of State'})
+                </div>
+              )}
+              <div className="total-row grand-total">
+                <span>Total Amount</span>
+                <span>{formatCurrency(total)}</span>
+              </div>
+            </div>
 
             <div
               style={{
-                margin: '0.5rem 0 0.85rem',
+                margin: '1rem 0 0.85rem',
                 padding: '0.75rem 0.9rem',
-                borderRadius: '10px',
+                borderRadius: 0,
                 border: '1px solid var(--border-color)',
                 background: 'var(--bg-secondary)',
               }}
@@ -493,6 +525,7 @@ export function CheckoutModal() {
 
             <GlobalButton
               type="submit"
+              form="checkoutModalForm"
               variant="primary"
               size="lg"
               fullWidth
@@ -501,45 +534,6 @@ export function CheckoutModal() {
             >
               {submitting ? 'Placing Order...' : 'Confirm & Place Order'}
             </GlobalButton>
-          </form>
-
-          <GlobalCard variant="info" padding="md" className="order-summary">
-            <h3>Order Summary</h3>
-            <div className="summary-items">
-              {activeItems.map((item) => (
-                <div className="summary-item-row" key={item.id}>
-                  <span>
-                    {item.name} &times; {item.qty}
-                  </span>
-                  <strong>{formatCurrency(item.price * item.qty)}</strong>
-                </div>
-              ))}
-            </div>
-            <div className="summary-totals">
-              <div className="total-row">
-                <span>Subtotal</span>
-                <span>{formatCurrency(subtotal)}</span>
-              </div>
-              <div className="total-row">
-                <span>Shipping</span>
-                <span>
-                  {shipping === null
-                    ? 'Enter PIN to calculate'
-                    : shipping === 0
-                      ? 'Free'
-                      : formatCurrency(shipping)}
-                </span>
-              </div>
-              {activeZoneCharge && (
-                <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '-0.2rem', marginBottom: '0.3rem' }}>
-                  {activeZoneCharge.title} ({isGujaratZone ? 'Gujarat' : 'Out of State'})
-                </div>
-              )}
-              <div className="total-row grand-total">
-                <span>Total Amount</span>
-                <span>{formatCurrency(total)}</span>
-              </div>
-            </div>
           </GlobalCard>
         </div>
       ) : (
@@ -554,7 +548,7 @@ export function CheckoutModal() {
               : 'Order Confirmed!'}
           </h3>
           <p className="confirm-subtitle">
-            Thank you for shopping with <strong>Optional Motors</strong>.
+            Thank you for shopping with <strong>Saturn Light</strong>.
           </p>
           <div
             style={{

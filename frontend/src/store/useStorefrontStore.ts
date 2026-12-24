@@ -1,5 +1,9 @@
 import { create } from 'zustand';
 import { fetchPublicMastersApi } from '@/services/admin.service';
+import {
+  fetchStoreSettingsApi,
+  type StoreSettingsData,
+} from '@/services/cms.service';
 import type {
   CartItem,
   CategoryFilter,
@@ -8,8 +12,8 @@ import type {
 } from '@/types';
 
 const STORAGE_KEYS = {
-  CART: 'optional_motors_cart_v1',
-  THEME: 'optional_motors_theme_v1',
+  CART: 'saturn_light_cart_v1',
+  THEME: 'saturn_light_theme_v1',
 };
 
 function readInitialTheme(): 'dark' | 'light' {
@@ -21,7 +25,7 @@ function readInitialTheme(): 'dark' | 'light' {
   } catch {
     // ignore storage errors
   }
-  return 'dark';
+  return 'light';
 }
 
 function readInitialCart(): CartItem[] {
@@ -56,10 +60,12 @@ interface StorefrontState {
   couponCode: string;
   toastMessage: string | null;
   siteMasters: PublicMastersData | null;
+  storeSettings: StoreSettingsData | null;
 
   initTheme: () => void;
   toggleTheme: () => void;
   loadSiteMasters: () => Promise<void>;
+  loadStoreSettings: () => Promise<void>;
   setActiveCategory: (category: CategoryFilter) => void;
   setSearchQuery: (query: string) => void;
   setCouponCode: (code: string) => void;
@@ -88,6 +94,7 @@ export const useStorefrontStore = create<StorefrontState>((set, get) => ({
   couponCode: '',
   toastMessage: null,
   siteMasters: null,
+  storeSettings: null,
 
   initTheme: () => {
     const theme = get().theme;
@@ -98,6 +105,15 @@ export const useStorefrontStore = create<StorefrontState>((set, get) => ({
     try {
       const data = await fetchPublicMastersApi();
       set({ siteMasters: data });
+    } catch {
+      // keep fallback if offline
+    }
+  },
+
+  loadStoreSettings: async () => {
+    try {
+      const data = await fetchStoreSettingsApi();
+      set({ storeSettings: data });
     } catch {
       // keep fallback if offline
     }

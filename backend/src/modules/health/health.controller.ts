@@ -10,6 +10,6 @@ export const getHealth = (_req: Request, res: Response): void => {
       database: dbReady ? 'connected' : 'disconnected',
       timestamp: new Date().toISOString(),
     },
-    'Optional Motors API is healthy',
+    'Saturn Light API is healthy',
   );
 };

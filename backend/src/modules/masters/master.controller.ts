@@ -5,6 +5,7 @@ import { catchAsync } from '@/shared/utils/catchAsync';
 
 export const getPublicMasters = catchAsync(
   async (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
     const data = await masterService.getPublicSiteMasters();
     res.success(data);
   },
@@ -12,6 +13,7 @@ export const getPublicMasters = catchAsync(
 
 export const listAdminMasters = catchAsync(
   async (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
     const type = masterService.assertValidMasterType(String(req.params.type));
     const items = await masterService.listAdminMasters(type, {
       q: typeof req.query.q === 'string' ? req.query.q : undefined,

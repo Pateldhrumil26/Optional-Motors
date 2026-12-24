@@ -1,38 +1,47 @@
 import { GlobalAccordion } from '@/components/ui';
+import { useStorefrontStore } from '@/store/useStorefrontStore';
 
-const FAQ_ITEMS = [
+const FALLBACK_FAQ_ITEMS = [
   {
-    id: 'faq-compat',
-    question: 'Are Optional Motors accessories compatible with my car model?',
+    id: 'faq-cct',
+    question: 'What is 3CCT lighting and can I adjust the color temperature?',
     answer:
-      'Most electronics, tire inflators, and ambient lighting kits feature universal 12V/USB fitment. For model-specific items like LED bulb sockets (H7/H11) or floor mats, our support team can verify your exact trim before dispatch.',
+      '3CCT luminaires let you switch seamlessly between Warm White (3000K), Neutral White (4000K), and Crisp Daylight (6000K) using your standard wall switch or included remote dimmer to suit any mood or time of day.',
   },
   {
     id: 'faq-shipping',
-    question: 'How long does shipping take and when is delivery free?',
+    question: 'How are crystal chandeliers and glass fixtures packed for pan-India shipping?',
     answer:
-      'Orders are dispatched within 24 hours from our Ahmedabad warehouse and typically arrive in 2–5 business days across India. Orders of ₹2,999 or more qualify for free shipping.',
+      'Every Saturn Light fixture is packed in custom high-density foam molds inside reinforced crates and dispatched within 24–48 hours. Orders above ₹2,999 receive complimentary insured shipping with full 48-hour transit damage replacement.',
   },
   {
     id: 'faq-warranty',
-    question: 'What warranty is included on lighting and car electronics?',
+    question: 'What warranty and installation support comes with Saturn Light fixtures?',
     answer:
-      'All LED headlight kits, dash cams, and CarPlay infotainment displays include a 1-year replacement warranty against manufacturing defects.',
+      'All integrated LED chandeliers, pendant lights, 48V magnetic track modules, COB downlights, and IP65 outdoor lights carry a 1-to-2 year warranty on LED chips and drivers, along with direct phone guidance for your electrician.',
   },
 ];
 
 export function FaqSection() {
+  const storeSettings = useStorefrontStore((s) => s.storeSettings);
+  const items =
+    storeSettings?.faqs && storeSettings.faqs.length > 0
+      ? storeSettings.faqs
+      : FALLBACK_FAQ_ITEMS;
+
   return (
     <section className="section faq-section" id="faq">
       <div className="container">
-        <div className="section-header">
-          <div>
-            <span className="section-tag">Quick Answers</span>
-            <h2 className="section-title">Frequently Asked Questions</h2>
-          </div>
+        <div className="section-header section-header--center" data-reveal="">
+          <span className="section-tag">Lighting Concierge</span>
+          <h2 className="section-title">
+            Frequently Asked <strong>Questions</strong>
+          </h2>
         </div>
 
-        <GlobalAccordion items={FAQ_ITEMS} />
+        <div data-reveal="">
+          <GlobalAccordion items={items} />
+        </div>
       </div>
     </section>
   );

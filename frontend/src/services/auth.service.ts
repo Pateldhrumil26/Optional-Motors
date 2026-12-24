@@ -69,6 +69,45 @@ export async function resendOtpApi(payload: {
   return res.data;
 }
 
+export async function sendDirectEmailOtpApi(payload: {
+  email: string;
+}): Promise<{
+  sent: boolean;
+  isNewUser: boolean;
+  email: string;
+  maskedEmail: string;
+  expiresInSeconds: number;
+  resendCooldownSeconds: number;
+  devOtp?: string;
+}> {
+  const res = await apiRequest<{
+    sent: boolean;
+    isNewUser: boolean;
+    email: string;
+    maskedEmail: string;
+    expiresInSeconds: number;
+    resendCooldownSeconds: number;
+    devOtp?: string;
+  }>(ENDPOINTS.AUTH_EMAIL_OTP_SEND, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function verifyDirectEmailOtpApi(payload: {
+  email: string;
+  otp: string;
+  name?: string;
+  phone?: string;
+}): Promise<AuthResponse> {
+  const res = await apiRequest<AuthResponse>(ENDPOINTS.AUTH_EMAIL_OTP_VERIFY, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
 export async function loginCustomerApi(
   payload: LoginPayload,
 ): Promise<AuthResponse> {

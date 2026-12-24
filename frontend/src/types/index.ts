@@ -1,9 +1,10 @@
 export type ProductCategory =
-  | 'Car Accessories'
-  | 'Interior Accessories'
-  | 'Exterior Accessories'
-  | 'Lighting'
-  | 'Car Electronics';
+  | 'Chandeliers'
+  | 'Pendant Lights'
+  | 'Wall Lights'
+  | 'Table & Floor Lamps'
+  | 'Architectural & Track'
+  | 'Outdoor Lights';
 
 export type CategoryFilter = 'All' | ProductCategory;
 
@@ -78,6 +79,15 @@ export interface Product {
   image: string;
   images?: string[];
   featured: boolean;
+  isNewArrival?: boolean;
+  isBestSeller?: boolean;
+  isHotSelling?: boolean;
+  bodyColor?: string;
+  wattageOptions?: string[];
+  cctOptions?: string[];
+  specSheetUrl?: string;
+  madeToOrder?: boolean;
+  leadTimeText?: string;
   inStock?: boolean;
   originalPrice?: number;
   discountedPrice?: number;
@@ -152,6 +162,7 @@ export interface ShipmentTrackingEvent {
 export interface ShippingDetails {
   shiprocketOrderId?: number;
   shipmentId?: number;
+  trackingId?: string;
   awbCode?: string;
   courierId?: number;
   courierName?: string;
@@ -171,10 +182,11 @@ export interface ShiprocketCourierOption {
   courierName: string;
   rate: number;
   etd: string;
-  estimatedDeliveryDays: number;
+  estimatedDeliveryDays: number | string;
   codAvailable: boolean;
   rating: number;
-  isSurface: boolean;
+  isRecommended?: boolean;
+  isSurface?: boolean;
 }
 
 export interface ServiceabilityResult {

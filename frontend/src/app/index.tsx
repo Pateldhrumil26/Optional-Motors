@@ -10,6 +10,7 @@ import { FeaturedSection } from '@/features/home/FeaturedSection';
 import { HeroSection } from '@/features/home/HeroSection';
 import { NewsletterSection } from '@/features/home/NewsletterSection';
 import { ReviewsSection } from '@/features/home/ReviewsSection';
+import { SpaceSpotlightsSection } from '@/features/home/SpaceSpotlightsSection';
 import { fetchProducts, fetchReviews } from '@/services/storefront.service';
 import type { Product, Review } from '@/types';
 
@@ -48,10 +49,11 @@ function HomePage() {
   return (
     <>
       <HeroSection />
-      <FeaturedSection products={products} />
       <CategoriesSection />
+      <FeaturedSection products={products} />
       <CatalogSection products={products} />
       <AboutSummarySection />
+      <SpaceSpotlightsSection />
       <ReviewsSection reviews={reviews} />
       <FaqSection />
       <NewsletterSection />

@@ -10,6 +10,7 @@ import { OtpVerificationBox } from '@/features/auth/OtpVerificationBox';
 import { resendOtpApi, verifyResetOtpApi } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useStorefrontStore } from '@/store/useStorefrontStore';
+import { validateEmail } from '@/validations';
 
 interface VerifyOtpPageViewProps {
   initialEmail?: string;
@@ -52,7 +53,7 @@ export function VerifyOtpPageView({
       } else {
         await verifyRegistrationOtp({ email: confirmedEmail, otp });
         setSuccess('Email verified and account activated!');
-        showToast('Account verified! Welcome to Optional Motors.');
+        showToast('Account verified! Welcome to Saturn Light.');
         await navigate({ to: '/' });
       }
     } catch (err) {
@@ -103,8 +104,9 @@ export function VerifyOtpPageView({
                 size="lg"
                 fullWidth
                 onClick={() => {
-                  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-                    setError('Enter a valid email address');
+                  const err = validateEmail(email);
+                  if (err) {
+                    setError(err);
                     return;
                   }
                   setError(null);

@@ -177,7 +177,7 @@ export function AdminDashboard() {
         </div>
         <div>
           <div className="om-admin-hero-title">
-            Optional Motors System Administration
+            Saturn Light System Administration
           </div>
           <div className="om-admin-hero-sub">
             Real-time MongoDB storefront telemetry, order fulfillment &amp;

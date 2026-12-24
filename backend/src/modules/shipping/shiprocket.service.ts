@@ -8,6 +8,8 @@ import type {
   ServiceabilityResult,
   ShiprocketAdhocOrderResponse,
   ShiprocketAwbResponse,
+  ShiprocketConnectionStatus,
+  ShiprocketConnectionTestResult,
   ShiprocketCourierOption,
   ShiprocketWebhookPayload,
 } from '@/modules/shipping/shiprocket.types';
@@ -18,11 +20,187 @@ let tokenExpiresAt = 0;
 
 const isTestMode = (): boolean => env.SHIPROCKET_TEST_MODE === 'true';
 
+function maskEmail(rawEmail: string): string | null {
+  const email = rawEmail.trim();
+  if (!email) return null;
+  const [local, domain] = email.split('@');
+  if (!domain) return `${email.slice(0, 2)}***`;
+  const prefix = local.slice(0, Math.min(3, local.length));
+  return `${prefix}***@${domain}`;
+}
+
+function formatShiprocketErrors(errors: unknown): string {
+  if (!errors || typeof errors !== 'object') return '';
+  const messages: string[] = [];
+  for (const [field, val] of Object.entries(errors as Record<string, unknown>)) {
+    if (Array.isArray(val)) {
+      messages.push(`${field}: ${val.join(', ')}`);
+    } else if (typeof val === 'string') {
+      messages.push(`${field}: ${val}`);
+    }
+  }
+  return messages.join(' | ');
+}
+
+export function getShiprocketConnectionStatus(): ShiprocketConnectionStatus {
+  const testMode = isTestMode();
+  const hasEmail = Boolean(env.SHIPROCKET_EMAIL.trim());
+  const hasPassword = Boolean(env.SHIPROCKET_PASSWORD.trim());
+  const hasCredentials = hasEmail && hasPassword;
+  const pickupLocation = env.SHIPROCKET_PICKUP_LOCATION.trim() || 'Primary';
+  const pickupPincode = env.SHIPROCKET_PICKUP_PINCODE.trim();
+  const pickupPincodeValid = /^\d{6}$/.test(pickupPincode);
+  const webhookConfigured = Boolean(env.SHIPROCKET_WEBHOOK_SECRET.trim());
+
+  const issues: string[] = [];
+  if (!pickupPincodeValid) {
+    issues.push(
+      'SHIPROCKET_PICKUP_PINCODE is missing or invalid in backend/.env (must be a 6-digit warehouse PIN code, e.g. 380015).',
+    );
+  }
+  if (!testMode && !hasCredentials) {
+    issues.push(
+      'SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD are required for Live Mode. Create an API User in Shiprocket Panel → Settings → API → Configure → Create API User.',
+    );
+  }
+
+  let mode: 'test' | 'live' | 'unconfigured' = 'live';
+  let statusLabel = 'Live Mode Configured';
+  let summaryMessage =
+    'Shiprocket Live Mode is active. Creating shipments and assigning AWBs will dispatch real courier orders from your Shiprocket account.';
+
+  if (testMode) {
+    mode = 'test';
+    statusLabel = 'Sandbox / Test Mode Active';
+    summaryMessage =
+      'Shiprocket Test Mode is enabled (SHIPROCKET_TEST_MODE=true). Shipments, courier rates, AWB numbers, labels, manifests, and pickups are simulated safely so you can test the full fulfillment flow without billing your Shiprocket wallet.';
+  } else if (!hasCredentials || !pickupPincodeValid) {
+    mode = 'unconfigured';
+    statusLabel = 'Configuration Required';
+    summaryMessage =
+      'Shiprocket is set to Live Mode, but required settings are incomplete in backend/.env. Complete the missing settings below or set SHIPROCKET_TEST_MODE=true for sandbox testing.';
+  }
+
+  return {
+    mode,
+    testMode,
+    hasCredentials,
+    maskedEmail: maskEmail(env.SHIPROCKET_EMAIL),
+    pickupLocation,
+    pickupPincode: pickupPincode || 'Not set',
+    pickupPincodeValid,
+    webhookConfigured,
+    baseUrl: env.SHIPROCKET_BASE_URL,
+    statusLabel,
+    summaryMessage,
+    issues,
+  };
+}
+
+export async function verifyShiprocketConnection(): Promise<ShiprocketConnectionTestResult> {
+  const status = getShiprocketConnectionStatus();
+  const testedAt = new Date().toISOString();
+
+  if (!status.hasCredentials) {
+    if (status.testMode) {
+      return {
+        ...status,
+        liveAuthOk: false,
+        testedAt,
+        testResultTitle: 'Sandbox / Test Mode Ready (No Live API Credentials Set)',
+        testResultMessage:
+          'Simulated Shiprocket fulfillment works right now because SHIPROCKET_TEST_MODE=true. When you are ready for real courier dispatch, add your Shiprocket API User email & password in backend/.env and set SHIPROCKET_TEST_MODE=false.',
+      };
+    }
+    return {
+      ...status,
+      liveAuthOk: false,
+      testedAt,
+      testResultTitle: 'Shiprocket Credentials Missing',
+      testResultMessage:
+        'SHIPROCKET_EMAIL or SHIPROCKET_PASSWORD is empty in backend/.env. Go to Shiprocket Panel → Settings → API → Configure → Create API User, copy the API User email & password into backend/.env, and restart/save.',
+    };
+  }
+
+  try {
+    const token = await getShiprocketToken(true);
+    let availablePickupLocations: string[] | undefined;
+
+    try {
+      const pickupRes = await fetch(
+        `${env.SHIPROCKET_BASE_URL}/settings/company/pickup`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+      if (pickupRes.ok) {
+        const pickupJson = (await pickupRes.json().catch(() => null)) as {
+          data?: {
+            shipping_address?: Array<{ pickup_location?: string; pin_code?: string }>;
+          };
+        } | null;
+        const locs = (pickupJson?.data?.shipping_address || [])
+          .map((a) =>
+            a.pickup_location
+              ? `${a.pickup_location}${a.pin_code ? ` (${a.pin_code})` : ''}`
+              : '',
+          )
+          .filter(Boolean);
+        if (locs.length > 0) {
+          availablePickupLocations = locs;
+        }
+      }
+    } catch {
+      // Optional pickup location check; ignore if account role restricts it
+    }
+
+    const locationNote =
+      availablePickupLocations && availablePickupLocations.length > 0
+        ? ` Available pickup locations on account: ${availablePickupLocations.join(', ')}.`
+        : '';
+
+    return {
+      ...status,
+      liveAuthOk: true,
+      testedAt,
+      availablePickupLocations,
+      testResultTitle: status.testMode
+        ? 'Shiprocket API Login Verified (Currently in Test Mode)'
+        : 'Connected to Shiprocket Live API Successfully',
+      testResultMessage: status.testMode
+        ? `Your Shiprocket API credentials (${status.maskedEmail}) authenticated successfully! Note: SHIPROCKET_TEST_MODE is still set to "true", so shipments remain simulated until you change SHIPROCKET_TEST_MODE=false in backend/.env.${locationNote}`
+        : `Authenticated with Shiprocket API as ${status.maskedEmail}. Live courier rates, AWB assignment, labels, and pickup scheduling are ready.${locationNote}`,
+    };
+  } catch (err) {
+    const reason =
+      err instanceof Error ? err.message : 'Unable to authenticate with Shiprocket.';
+    if (status.testMode) {
+      return {
+        ...status,
+        liveAuthOk: false,
+        testedAt,
+        testResultTitle: 'Test Mode Active — Live Credentials Not Authenticated',
+        testResultMessage: `Sandbox / Test Mode shipments work normally right now, so you can test creating shipments, assigning AWBs, and printing labels. However, live Shiprocket API login with ${status.maskedEmail} returned: "${reason}" — before switching SHIPROCKET_TEST_MODE=false, replace SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD in backend/.env with a valid Shiprocket API User (Settings → API → Create API User).`,
+      };
+    }
+    return {
+      ...status,
+      liveAuthOk: false,
+      testedAt,
+      testResultTitle: 'Shiprocket Live Connection Failed',
+      testResultMessage: `${reason} Check that SHIPROCKET_EMAIL (${status.maskedEmail}) and SHIPROCKET_PASSWORD in backend/.env belong to an active Shiprocket API User (Settings → API → Configure → Create API User), not your Google/SSO dashboard login.`,
+    };
+  }
+}
+
 function ensureShiprocketConfigured(): void {
   if (!env.SHIPROCKET_EMAIL.trim() || !env.SHIPROCKET_PASSWORD.trim()) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      'Shiprocket credentials are not configured in backend/.env.',
+      'Shiprocket API credentials are missing in backend/.env. Set SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD (from Shiprocket Panel → Settings → API → Create API User), or set SHIPROCKET_TEST_MODE=true for sandbox testing.',
     );
   }
 }
@@ -47,7 +225,7 @@ export async function getShiprocketToken(forceRefresh = false): Promise<string> 
   } catch {
     throw new ApiError(
       httpStatus.BAD_GATEWAY,
-      'Unable to reach Shiprocket authentication service.',
+      'Could not connect to Shiprocket server (apiv2.shiprocket.in). Check your internet connection or try again in a moment.',
     );
   }
 
@@ -57,9 +235,10 @@ export async function getShiprocketToken(forceRefresh = false): Promise<string> 
   } | null;
 
   if (!response.ok || !data?.token) {
+    const apiReason = data?.message ? `: ${data.message}` : '.';
     throw new ApiError(
       httpStatus.BAD_GATEWAY,
-      data?.message || 'Shiprocket authentication failed.',
+      `Shiprocket authentication failed${apiReason} Ensure SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD are from a dedicated Shiprocket API User (Settings → API → Create API User).`,
     );
   }
 
@@ -89,7 +268,7 @@ async function shiprocketRequest<T>(
   } catch {
     throw new ApiError(
       httpStatus.BAD_GATEWAY,
-      'Unable to reach Shiprocket API. Please try again.',
+      'Unable to reach Shiprocket API (apiv2.shiprocket.in). Please check network connectivity and try again.',
     );
   }
 
@@ -105,10 +284,15 @@ async function shiprocketRequest<T>(
   };
 
   if (!response.ok) {
-    const msg =
-      (json as { message?: string } | null)?.message ||
-      `Shiprocket request failed (${response.status})`;
-    throw new ApiError(httpStatus.BAD_GATEWAY, msg);
+    const baseMsg = (json as { message?: string } | null)?.message || '';
+    const fieldDetails = formatShiprocketErrors(
+      (json as { errors?: unknown } | null)?.errors,
+    );
+    const combined = [baseMsg, fieldDetails].filter(Boolean).join(' — ');
+    throw new ApiError(
+      httpStatus.BAD_GATEWAY,
+      combined || `Shiprocket API returned HTTP ${response.status} on ${path}.`,
+    );
   }
 
   return json;
@@ -161,17 +345,22 @@ export async function checkServiceability(params: {
   items?: Array<{ productId: string; qty: number }>;
   weightKg?: number;
 }): Promise<ServiceabilityResult> {
-  const pickupPincode = env.SHIPROCKET_PICKUP_PINCODE.trim();
+  const rawPickup = env.SHIPROCKET_PICKUP_PINCODE.trim();
+  const pickupPincode = /^\d{6}$/.test(rawPickup)
+    ? rawPickup
+    : isTestMode()
+      ? '380015'
+      : '';
   if (!/^\d{6}$/.test(pickupPincode)) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      'Pickup PIN code is not configured properly.',
+      'Warehouse pickup PIN code (SHIPROCKET_PICKUP_PINCODE) is missing or invalid in backend/.env. Set a valid 6-digit PIN code (e.g. 380015).',
     );
   }
   if (!/^\d{6}$/.test(params.deliveryPincode.trim())) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      'Please enter a valid 6-digit delivery PIN code.',
+      'Customer delivery PIN code must be a valid 6-digit Indian PIN code.',
     );
   }
 
@@ -181,6 +370,43 @@ export async function checkServiceability(params: {
     weightKg = metrics.weightKg;
   }
   weightKg = Math.max(0.5, weightKg || 0.8);
+
+  if (isTestMode()) {
+    const deliveryPin = params.deliveryPincode.trim();
+    const sameState = deliveryPin.slice(0, 2) === pickupPincode.slice(0, 2);
+    const baseRate = sameState ? 65 : 115;
+    const weightExtra = Math.max(0, Math.ceil(weightKg - 0.5)) * 25;
+    const codFee = params.paymentMethod === 'COD' ? 35 : 0;
+
+    const addDays = (days: number) =>
+      new Date(Date.now() + days * 86400000).toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+
+    const simCouriers: ShiprocketCourierOption[] = [
+      {
+        courierCompanyId: 101,
+        courierName: 'Shiprocket',
+        rate: baseRate + weightExtra + codFee,
+        estimatedDeliveryDays: sameState ? '2-3' : '4-5',
+        etd: addDays(sameState ? 3 : 5),
+        codAvailable: true,
+        isRecommended: true,
+        isSurface: true,
+        rating: 4.8,
+      },
+    ];
+
+    return {
+      pickupPincode,
+      deliveryPincode: deliveryPin,
+      weightKg,
+      recommendedCourier: simCouriers[0],
+      couriers: simCouriers,
+    };
+  }
 
   const cod = params.paymentMethod === 'COD' ? 1 : 0;
   const qs = new URLSearchParams({
@@ -201,6 +427,7 @@ export async function checkServiceability(params: {
         estimated_delivery_days: string;
         etd: string;
         cod: number;
+        is_surface?: boolean;
         rating?: number;
       }>;
     };
@@ -218,6 +445,10 @@ export async function checkServiceability(params: {
       etd: String(c.etd || ''),
       codAvailable: c.cod === 1,
       isRecommended: c.courier_company_id === recommendedId,
+      isSurface:
+        typeof c.is_surface === 'boolean'
+          ? c.is_surface
+          : c.courier_name.toLowerCase().includes('surface'),
       rating: Number(c.rating || 0),
     }))
     .sort((a, b) => {
@@ -228,12 +459,16 @@ export async function checkServiceability(params: {
   const recommendedCourier =
     couriers.find((c) => c.isRecommended) || couriers[0] || null;
 
+  const singleShiprocketOption = recommendedCourier
+    ? { ...recommendedCourier, courierName: 'Shiprocket', isRecommended: true }
+    : null;
+
   return {
     pickupPincode,
     deliveryPincode: params.deliveryPincode.trim(),
     weightKg,
-    recommendedCourier,
-    couriers,
+    recommendedCourier: singleShiprocketOption,
+    couriers: singleShiprocketOption ? [singleShiprocketOption] : [],
   };
 }
 
@@ -321,10 +556,13 @@ export async function createShipmentForOrder(orderIdOrNumber: string) {
         },
       );
 
-  if (!res?.shipment_id) {
+  if (!res?.shipment_id || !res?.order_id) {
+    const srReason = res?.message
+      ? ` Shiprocket message: "${res.message}".`
+      : '';
     throw new ApiError(
       httpStatus.BAD_GATEWAY,
-      'Shiprocket did not return a shipment ID.',
+      `Shiprocket could not create a shipment for this order.${srReason} Verify that SHIPROCKET_PICKUP_LOCATION ("${payload.pickup_location}") matches an active pickup address nickname in your Shiprocket account and that customer PIN/phone are valid.`,
     );
   }
 
@@ -444,9 +682,13 @@ export async function assignAwbForOrder(
 
   const awbData = res.response?.data;
   if (!awbData?.awb_code) {
+    const specificErr =
+      awbData?.awb_assign_error ||
+      res.message ||
+      'Verify your Shiprocket wallet has sufficient balance and the pickup address is verified.';
     throw new ApiError(
       httpStatus.BAD_GATEWAY,
-      'Shiprocket could not assign an AWB number for this shipment.',
+      `Shiprocket could not assign an AWB number: ${specificErr}`,
     );
   }
 
@@ -499,7 +741,7 @@ export async function generateLabelForOrder(orderIdOrNumber: string) {
   const res = isTestShipment
     ? {
         label_url: `data:text/plain;charset=utf-8,${encodeURIComponent(
-          `OPTIONAL MOTORS - TEST SHIPPING LABEL\nOrder: ${order.orderNumber}\nAWB: ${order.shippingDetails?.awbCode || 'N/A'}\nCourier: ${order.shippingDetails?.courierName || 'Test Courier'}\nTo: ${order.customer.name}\n${order.customer.address}, ${order.customer.city}, ${order.customer.state} - ${order.customer.pin}\nPhone: ${order.customer.mobile}\nPayment: ${order.paymentMethod} (INR ${order.total})`,
+          `SATURN LIGHT - TEST SHIPPING LABEL\nOrder: ${order.orderNumber}\nAWB: ${order.shippingDetails?.awbCode || 'N/A'}\nCourier: ${order.shippingDetails?.courierName || 'Test Courier'}\nTo: ${order.customer.name}\n${order.customer.address}, ${order.customer.city}, ${order.customer.state} - ${order.customer.pin}\nPhone: ${order.customer.mobile}\nPayment: ${order.paymentMethod} (INR ${order.total})`,
         )}`,
       }
     : await shiprocketRequest<{ label_url?: string }>(
@@ -539,7 +781,7 @@ export async function generateManifestForOrder(orderIdOrNumber: string) {
   const res = isTestShipment
     ? {
         manifest_url: `data:text/plain;charset=utf-8,${encodeURIComponent(
-          `OPTIONAL MOTORS - TEST MANIFEST\nOrder: ${order.orderNumber}\nShipment ID: ${shipmentId}\nAWB: ${order.shippingDetails?.awbCode || 'N/A'}\nCourier: ${order.shippingDetails?.courierName || 'Test Courier'}\nGenerated: ${new Date().toISOString()}`,
+          `SATURN LIGHT - TEST MANIFEST\nOrder: ${order.orderNumber}\nShipment ID: ${shipmentId}\nAWB: ${order.shippingDetails?.awbCode || 'N/A'}\nCourier: ${order.shippingDetails?.courierName || 'Test Courier'}\nGenerated: ${new Date().toISOString()}`,
         )}`,
       }
     : await shiprocketRequest<{ manifest_url?: string }>(
@@ -663,16 +905,21 @@ export async function trackOrderShipment(
     );
   }
 
-  const awb = order.shippingDetails?.awbCode;
+  const awb =
+    order.shippingDetails?.awbCode || order.shippingDetails?.trackingId;
+  const trackingId = order.shippingDetails?.trackingId || awb || null;
   const shipmentId = order.shippingDetails?.shipmentId;
 
   if (
+    !shipmentId ||
     (!awb && !shipmentId) ||
     isTestMode() ||
     Boolean(awb?.startsWith('TEST-AWB-'))
   ) {
     return {
-      trackingStatus: order.shippingDetails?.trackingStatus || 'Order Placed',
+      trackingStatus:
+        order.shippingDetails?.trackingStatus || order.orderStatus || 'Order Placed',
+      trackingId,
       awbCode: awb || null,
       courierName: order.shippingDetails?.courierName || null,
       estimatedDeliveryDate:

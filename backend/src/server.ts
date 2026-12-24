@@ -14,7 +14,7 @@ const startServer = async (): Promise<void> => {
 
     server = app.listen(env.PORT, () => {
       logger.info(
-        `Optional Motors API listening on http://localhost:${env.PORT}${env.API_PREFIX} (${env.NODE_ENV})`,
+        `Saturn Light API listening on http://localhost:${env.PORT}${env.API_PREFIX} (${env.NODE_ENV})`,
       );
     });
   } catch (err) {

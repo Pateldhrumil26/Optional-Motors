@@ -48,9 +48,9 @@ function FieldWrapper({
         </label>
       )}
       {children}
-      {(msg || error !== undefined) && (
-        <span className={`om-field-message ${msg ? msgType : ''}`}>
-          {msg || ''}
+      {Boolean(msg) && (
+        <span className={`om-field-message ${msgType}`}>
+          {msg}
         </span>
       )}
     </div>

@@ -38,6 +38,29 @@ const clearAuthCookies = (res: Response) => {
   res.clearCookie('om_access_token', { path: '/' });
 };
 
+export const sendDirectEmailOtp = catchAsync(
+  async (req: Request, res: Response) => {
+    const result = await authService.sendDirectEmailOtp(req.body);
+    res.success(result, '6-digit verification code sent to your email.');
+  },
+);
+
+export const verifyDirectEmailOtp = catchAsync(
+  async (req: Request, res: Response) => {
+    const result = await authService.verifyDirectEmailOtp(
+      req.body,
+      getSessionMeta(req, true),
+    );
+    setAuthCookies(
+      res,
+      result.accessToken,
+      result.refreshToken,
+      result.expiresAt,
+    );
+    res.success(result, 'Signed in successfully');
+  },
+);
+
 export const register = catchAsync(async (req: Request, res: Response) => {
   const result = await authService.registerUser(req.body);
   res.success(

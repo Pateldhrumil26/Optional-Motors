@@ -1,5 +1,6 @@
 import express, { Router } from 'express';
 import { adminRouter } from '@/modules/admin/admin.route';
+import { adminCmsRouter, publicCmsRouter } from '@/modules/cms/cms.route';
 import { authRouter } from '@/modules/auth/auth.route';
 import {
   adminContactsRouter,
@@ -38,6 +39,8 @@ const routes: IRoute[] = [
   { path: '/auth', route: authRouter },
   { path: '/users', route: usersRouter },
   { path: '/admin', route: adminRouter },
+  { path: '/admin/cms', route: adminCmsRouter },
+  { path: '/cms', route: publicCmsRouter },
   { path: '/admin/contacts', route: adminContactsRouter },
   { path: '/admin/discounts', route: adminDiscountsRouter },
   { path: '/admin/legal', route: adminLegalRouter },

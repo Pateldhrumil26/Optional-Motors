@@ -95,7 +95,7 @@ export function GlobalConfirmModal({
 }: GlobalConfirmModalProps) {
   return (
     <GlobalModal open={open} onClose={onClose} title={title} size="sm">
-      <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
+      <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>
         {description}
       </p>
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>

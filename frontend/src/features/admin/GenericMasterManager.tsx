@@ -48,10 +48,10 @@ export const MASTER_CONFIGS: Record<MasterType, MasterConfig> = {
   },
   'vehicle-types': {
     type: 'vehicle-types',
-    heading: 'Vehicle Type Master',
-    description: 'Manage vehicle types used in products and catalogs.',
-    itemLabel: 'Vehicle Type',
-    titleLabel: 'Vehicle Type Name',
+    heading: 'Space Type Master',
+    description: 'Manage room & architectural space types used in luminaires and catalogues.',
+    itemLabel: 'Space Type',
+    titleLabel: 'Space Type Name',
   },
   'shipping-charges': {
     type: 'shipping-charges',

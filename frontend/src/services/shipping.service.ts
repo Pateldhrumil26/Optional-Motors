@@ -30,8 +30,33 @@ export interface AdminShipmentsResponse {
   items: CreatedOrder[];
 }
 
+export interface ShiprocketConnectionStatus {
+  mode: 'test' | 'live' | 'unconfigured';
+  testMode: boolean;
+  hasCredentials: boolean;
+  maskedEmail: string | null;
+  pickupLocation: string;
+  pickupPincode: string;
+  pickupPincodeValid: boolean;
+  webhookConfigured: boolean;
+  baseUrl: string;
+  statusLabel: string;
+  summaryMessage: string;
+  issues: string[];
+}
+
+export interface ShiprocketConnectionTestResult
+  extends ShiprocketConnectionStatus {
+  liveAuthOk: boolean;
+  testedAt: string;
+  testResultTitle: string;
+  testResultMessage: string;
+  availablePickupLocations?: string[];
+}
+
 export interface TrackingResponse {
   trackingStatus: string;
+  trackingId?: string | null;
   awbCode: string | null;
   courierName: string | null;
   estimatedDeliveryDate: string | null;
@@ -52,7 +77,7 @@ export function openShippingDocumentUrl(url?: string | null): void {
   const isHtml = url.startsWith('data:text/html');
   const htmlContent = isHtml
     ? rawBody
-    : `<!doctype html><html><head><meta charset="utf-8"><title>Optional Motors Shipping Document</title><style>body{font-family:Arial,sans-serif;padding:32px;background:#f8fafc;color:#111827} .box{max-width:560px;margin:0 auto;background:#fff;border:2px solid #111827;border-radius:10px;padding:24px} pre{white-space:pre-wrap;font-family:monospace;font-size:14px;line-height:1.6;margin:0 0 18px} button{background:#ff5a1f;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer}@media print{button{display:none}}</style></head><body><div class="box"><pre>${rawBody.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre><button onclick="window.print()">Print Label</button></div></body></html>`;
+    : `<!doctype html><html><head><meta charset="utf-8"><title>Saturn Light Shipping Document</title><style>body{font-family:Arial,sans-serif;padding:32px;background:#f8fafc;color:#111827} .box{max-width:560px;margin:0 auto;background:#fff;border:2px solid #111827;border-radius:10px;padding:24px} pre{white-space:pre-wrap;font-family:monospace;font-size:14px;line-height:1.6;margin:0 0 18px} button{background:#ff5a1f;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer}@media print{button{display:none}}</style></head><body><div class="box"><pre>${rawBody.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre><button onclick="window.print()">Print Label</button></div></body></html>`;
   const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
   const blobUrl = URL.createObjectURL(blob);
   window.open(blobUrl, '_blank', 'noopener,noreferrer');
@@ -95,6 +120,21 @@ export async function trackOrderShipmentApi(
 ): Promise<TrackingResponse> {
   const res = await apiRequest<TrackingResponse>(
     `${ENDPOINTS.SHIPPING}/track/${encodeURIComponent(orderId)}`,
+  );
+  return res.data;
+}
+
+export async function fetchShiprocketConnectionApi(): Promise<ShiprocketConnectionStatus> {
+  const res = await apiRequest<ShiprocketConnectionStatus>(
+    `${ENDPOINTS.SHIPPING}/admin/connection`,
+  );
+  return res.data;
+}
+
+export async function testShiprocketConnectionApi(): Promise<ShiprocketConnectionTestResult> {
+  const res = await apiRequest<ShiprocketConnectionTestResult>(
+    `${ENDPOINTS.SHIPPING}/admin/test-connection`,
+    { method: 'POST' },
   );
   return res.data;
 }
